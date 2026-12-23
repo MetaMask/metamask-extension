@@ -1,0 +1,12 @@
+diff --git a/src/buildtime/policyGenerator.js b/src/buildtime/policyGenerator.js
+index 322593a6cb485a47c6ce99f34b05786e1bb6e6c8..2a182c36e7270d2abd1c662e9f27439a4d2090d5 100644
+--- a/src/buildtime/policyGenerator.js
++++ b/src/buildtime/policyGenerator.js
+@@ -204,6 +204,7 @@ module.exports = {
+       if (!policy.resources[packageName]) {
+         return
+       }
++      packageMeta[REEXPORT_WARNING_KEY].sort()
+       policy.resources[packageName].meta = packageMeta
+     })
+     const overriddenPolicy = applyOverride(policy);

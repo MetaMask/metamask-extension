@@ -7,8 +7,8 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import type { Hex } from '@metamask/byte-utils';
 import { TransactionType } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
 import log from 'loglevel';
 import {
   Box,
@@ -18,6 +18,7 @@ import {
   Button,
   ButtonBase,
   ButtonIcon,
+  ButtonVariant,
   Icon,
   IconColor,
   IconName,
@@ -30,28 +31,32 @@ import {
   TextColor,
   TextVariant,
 } from '@metamask/design-system-react';
+import { upsertTransactionUIMetricsFragment } from '../../../store/actions';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
 import { getSelectedInternalAccount } from '../../../../shared/lib/selectors/accounts';
-import { CONFIRM_TRANSACTION_ROUTE } from '../../../helpers/constants/routes';
+import { encodeEvmAssetId } from '../../../../shared/lib/transaction/pay-token';
+import {
+  CONFIRM_TRANSACTION_ROUTE,
+  PERPS_HOME_PAGE_ROUTE,
+} from '../../../helpers/constants/routes';
 import { ScrollContainer } from '../../../contexts/scroll-container';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../hooks/useFiatFormatter';
 import { updateTransactionPaymentToken } from '../../../store/controller-actions/transaction-pay-controller';
-import { upsertTransactionUIMetricsFragment } from '../../../store/actions';
-import { TokenIcon } from '../../../pages/confirmations/components/token-icon/token-icon';
+import { TokenIcon } from '../token-icon/token-icon';
 import { useSendTokens } from '../../../pages/confirmations/hooks/send/useSendTokens';
 import { ConfirmationLoader } from '../../../pages/confirmations/hooks/useConfirmationNavigation';
 import { selectBlockedPayTokens } from '../../../pages/confirmations/selectors/feature-flags';
 import { getAvailableTokens } from '../../../pages/confirmations/utils/transaction-pay';
 import { Asset } from '../../../pages/confirmations/components/send/asset/asset';
 import type { Asset as AssetType } from '../../../pages/confirmations/types/send';
-import { usePerpsHomeRoute } from '../../../hooks/perps/usePerpsHomeRoute';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 import { usePerpsDepositConfirmation } from '../perps/hooks/usePerpsDepositConfirmation';
 import { PERPS_EVENT_VALUE } from '../../../../shared/constants/perps-events';
+import { HYPERLIQUID_DEPOSIT_PROMPT } from '../../../../shared/constants/hyperliquid-deposit-prompt';
 import type {
   HyperliquidDepositPromptProps,
   HyperliquidDepositPromptAction,
@@ -185,7 +190,6 @@ export const HyperliquidDepositPrompt: React.FC<
 > = ({ onActionComplete, selectedAddress }) => {
   const t = useI18nContext();
   const navigate = useNavigate();
-  const perpsHomeRoute = usePerpsHomeRoute();
   const tokens = useHyperliquidDepositTokens();
   const currentAccount = useSelector(getSelectedInternalAccount);
   const { trackEvent, createEventBuilder } = useAnalytics();
@@ -240,7 +244,10 @@ export const HyperliquidDepositPrompt: React.FC<
   // no deposit happens until the user confirms an amount on that screen.
   // Navigation is deferred so the payment token can be pre-selected first.
   const { isLoading: isStartingDeposit, trigger: startPerpsDeposit } =
-    usePerpsDepositConfirmation({ navigateOnCreate: false });
+    usePerpsDepositConfirmation({
+      navigateOnCreate: false,
+      entryPoint: HYPERLIQUID_DEPOSIT_PROMPT,
+    });
 
   const [selectedToken, setSelectedToken] = useState<AssetType>();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -282,7 +289,7 @@ export const HyperliquidDepositPrompt: React.FC<
     upsertTransactionUIMetricsFragment(transactionId, {
       properties: {
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        mm_pay_entry_point: 'hyperliquid_deposit_prompt',
+        mm_pay_entry_point: HYPERLIQUID_DEPOSIT_PROMPT,
       },
     });
 
@@ -290,8 +297,10 @@ export const HyperliquidDepositPrompt: React.FC<
       try {
         await updateTransactionPaymentToken({
           transactionId,
-          tokenAddress: displayToken.address as Hex,
-          chainId: displayToken.chainId as Hex,
+          assetId: encodeEvmAssetId({
+            address: displayToken.address as Hex,
+            chainId: displayToken.chainId as Hex,
+          }),
         });
       } catch (error) {
         // The confirmation falls back to its automatic pay token selection,
@@ -308,7 +317,7 @@ export const HyperliquidDepositPrompt: React.FC<
         pathname: `${CONFIRM_TRANSACTION_ROUTE}/${transactionId}`,
         search: new URLSearchParams({
           loader: ConfirmationLoader.CustomAmount,
-          goBackTo: buildGoBackToWithSource(perpsHomeRoute),
+          goBackTo: buildGoBackToWithSource(PERPS_HOME_PAGE_ROUTE),
         }).toString(),
       },
       { replace: true },
@@ -320,7 +329,6 @@ export const HyperliquidDepositPrompt: React.FC<
     displayToken,
     navigate,
     onActionComplete,
-    perpsHomeRoute,
     startPerpsDeposit,
     trackPromptInteracted,
   ]);
@@ -355,8 +363,15 @@ export const HyperliquidDepositPrompt: React.FC<
         >
           {t('hyperliquidDepositPromptTitle')}
         </Text>
+        <Text
+          variant={TextVariant.BodySm}
+          color={TextColor.TextAlternative}
+          className="mt-2"
+        >
+          {t('hyperliquidDepositPromptDescription')}
+        </Text>
       </Box>
-      <Box flexDirection={BoxFlexDirection.Column} gap={2} className="pt-14">
+      <Box flexDirection={BoxFlexDirection.Column} gap={2} className="pt-8">
         <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
           {t('payWith')}
         </Text>
@@ -376,15 +391,26 @@ export const HyperliquidDepositPrompt: React.FC<
           {t('somethingWentWrong')}
         </Text>
       )}
-      <Button
-        data-testid="hyperliquid-deposit-prompt-continue"
-        onClick={handleContinue}
-        isLoading={isStartingDeposit}
-        isDisabled={!displayToken || isStartingDeposit}
-        isFullWidth
-      >
-        {t('continue')}
-      </Button>
+      <Box flexDirection={BoxFlexDirection.Column} gap={4}>
+        <Button
+          data-testid="hyperliquid-deposit-prompt-continue"
+          onClick={handleContinue}
+          isLoading={isStartingDeposit}
+          isDisabled={!displayToken || isStartingDeposit}
+          isFullWidth
+        >
+          {t('continue')}
+        </Button>
+        <Button
+          data-testid="hyperliquid-deposit-prompt-no-thanks"
+          variant={ButtonVariant.Tertiary}
+          onClick={handleClose}
+          isDisabled={isStartingDeposit}
+          isFullWidth
+        >
+          {t('hyperliquidDepositPromptNoThanks')}
+        </Button>
+      </Box>
       <Modal
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}

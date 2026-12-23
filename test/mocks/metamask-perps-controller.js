@@ -43,9 +43,9 @@ const mockPerpsEventPropertyKeys = {
   SOURCE: 'source',
   HAS_PERP_BALANCE: 'has_perp_balance',
   BUTTON_LOCATION: 'button_location',
-  BUTTON_TYPE: 'button_type',
   OPEN_POSITION: 'open_position',
   OPEN_ORDER: 'open_order',
+  OUTAGE_BANNER_SHOWN: 'outage_banner_shown',
   MAX_SLIPPAGE_PCT: 'max_slippage_pct',
   MAX_SLIPPAGE_SOURCE: 'max_slippage_source',
   ESTIMATED_SLIPPAGE_PCT: 'estimated_slippage_pct',
@@ -154,6 +154,9 @@ const mockPerpsEventValueLiterals = {
     CLOSE_ALL_CANCELLED: 'close_all_cancelled',
     ORDER_BOOK_OPENED: 'order_book_opened',
     ORDER_BOOK_CLOSED: 'order_book_closed',
+    DEPOSIT_FLOW_OPENED: 'deposit_flow_opened',
+    DEPOSIT_CONFIRMED: 'deposit_confirmed',
+    TRADE_SUBMITTED_AFTER_DEPOSIT: 'trade_submitted_after_deposit',
     SLIPPAGE_CONFIG_OPENED: 'slippage_config_opened',
     SLIPPAGE_CONFIG_CHANGED: 'slippage_config_changed',
     SLIPPAGE_LIMIT_BLOCKED_ORDER: 'slippage_limit_blocked_order',
@@ -244,6 +247,7 @@ const mockPerpsEventValueLiterals = {
     PERPS_TAB: 'perps_tab',
     PERPS_HOME: 'perps_home',
     PERPS_HOME_EMPTY_STATE: 'perps_home_empty_state',
+    AMOUNT_INPUT: 'amount_input',
   },
 };
 
@@ -261,6 +265,7 @@ const mockPerpsAnalyticsEventNames = {
 
 const mockMarketCategories = [
   'crypto',
+  'memecoin',
   'stock',
   'pre-ipo',
   'index',
@@ -279,6 +284,25 @@ function mockGetMarketTypeFilter(market) {
   }
 
   return mockIsHip3Market(market) ? 'new' : 'crypto';
+}
+
+function mockMatchesCategory(market, category) {
+  if (category === 'all') {
+    return true;
+  }
+  if (category === 'crypto') {
+    return !mockIsHip3Market(market) || market?.marketType === 'crypto';
+  }
+  if (category === 'memecoin') {
+    return (
+      (!mockIsHip3Market(market) || market?.marketType === 'crypto') &&
+      Boolean(market?.tags?.includes('memecoin'))
+    );
+  }
+  if (category === 'new') {
+    return mockIsHip3Market(market) && market?.marketType === undefined;
+  }
+  return market?.marketType !== undefined && market.marketType === category;
 }
 
 function mockGetPerpsDisplaySymbol(symbol) {
@@ -385,9 +409,123 @@ const mockDefaultProLayoutPreferences = {
   ordersSortField: 'time',
   ordersSortDirection: 'desc',
 };
+const mockDefaultOrderBookPreferences = {
+  currency: 'usd',
+  metric: 'total',
+};
+const mockDefaultVisibleCandleCount = 30;
+const mockPendingTradeConfigurationTtlMs = 30_000;
+
+/**
+ * Read v25 trade settings for the effective venue, including its pre-init fallback.
+ *
+ * @param {object | undefined} state
+ * @param {string} coin
+ * @returns {object | undefined}
+ */
+function mockGetMarketConfig(state, coin) {
+  const network = state?.isTestnet ? 'testnet' : 'mainnet';
+  const venue =
+    state?.effectiveProvider ??
+    (state?.activeProvider === 'aggregated'
+      ? state.defaultProvider
+      : state?.activeProvider);
+  const provider = venue === 'lighter' ? 'lighter' : 'hyperliquid';
+  return state?.tradeConfigurations?.[network]?.[provider]?.[coin];
+}
+
+/**
+ * Mirror `selectPendingTradeConfiguration` so UI tests expire drafts the same
+ * way `PerpsController.getPendingTradeConfiguration` does (`age > TTL`).
+ *
+ * @param {object | undefined} state
+ * @param {string} coin
+ * @returns {object | undefined}
+ */
+function mockSelectPendingTradeConfiguration(state, coin) {
+  const config = mockGetMarketConfig(state, coin)?.pendingConfig;
+  if (!config) {
+    return undefined;
+  }
+  const { timestamp, ...configWithoutTimestamp } = config;
+  if (Date.now() - timestamp > mockPendingTradeConfigurationTtlMs) {
+    return undefined;
+  }
+  return configWithoutTimestamp;
+}
+
+/**
+ * @param {object | undefined} state
+ * @param {string} coin
+ * @returns {{ leverage?: number } | undefined}
+ */
+function mockSelectTradeConfiguration(state, coin) {
+  const leverage = mockGetMarketConfig(state, coin)?.leverage;
+  return leverage ? { leverage } : undefined;
+}
+
+/**
+ * @param {object | undefined} state
+ * @returns {object}
+ */
+function mockSelectOrderBookPreferences(state) {
+  return {
+    ...mockDefaultOrderBookPreferences,
+    ...state?.orderBookPreferences,
+  };
+}
+
+/**
+ * @param {object | undefined} state
+ * @param {string} coin
+ * @returns {number | undefined}
+ */
+function mockSelectOrderBookGrouping(state, coin) {
+  return mockGetMarketConfig(state, coin)?.orderBookGrouping;
+}
+
+/**
+ * @param {object | undefined} state
+ * @returns {number}
+ */
+function mockSelectVisibleCandleCount(state) {
+  return Number.isFinite(state?.visibleCandleCount)
+    ? state.visibleCandleCount
+    : mockDefaultVisibleCandleCount;
+}
+
+// Shared Perps calculations come from the real package so tests assert Core's
+// formulas, not a copy. These modules import only `bignumber.js` and constants,
+// so they load without the Hyperliquid SDK.
+const mockCloseCalculations = require('@metamask/perps-controller/utils/closeCalculations');
+const mockTpslCalculations = require('@metamask/perps-controller/utils/tpslCalculations');
+const mockPerpsConfig = require('@metamask/perps-controller/constants/perpsConfig');
+const mockPerpsFormatters = require('@metamask/perps-controller/utils/perpsFormatters');
+const mockOrderCalculations = require('@metamask/perps-controller/utils/orderCalculations');
 
 module.exports = {
+  ...mockCloseCalculations,
+  ...mockTpslCalculations,
+  CLOSE_POSITION_CONFIG: mockPerpsConfig.CLOSE_POSITION_CONFIG,
+  TP_SL_PRECISION_CONFIG: mockPerpsConfig.TP_SL_PRECISION_CONFIG,
+  formatPerpsFiat: mockPerpsFormatters.formatPerpsFiat,
+  formatPnl: mockPerpsFormatters.formatPnl,
+  calculatePositionSize: mockOrderCalculations.calculatePositionSize,
+  DEFAULT_ORDER_BOOK_PREFERENCES: mockDefaultOrderBookPreferences,
   DEFAULT_PRO_LAYOUT_PREFERENCES: mockDefaultProLayoutPreferences,
+  DEFAULT_SELECTED_ORDER_TYPE: 'market',
+  PERPS_CONSTANTS: {
+    DefaultMaxLeverage: 50,
+    PendingTradeConfigurationTtlMs: mockPendingTradeConfigurationTtlMs,
+  },
+  selectPendingTradeConfiguration: mockSelectPendingTradeConfiguration,
+  selectTradeConfiguration: mockSelectTradeConfiguration,
+  selectOrderBookPreferences: mockSelectOrderBookPreferences,
+  selectOrderBookGrouping: mockSelectOrderBookGrouping,
+  selectVisibleCandleCount: mockSelectVisibleCandleCount,
+  getDefaultPerpsControllerState: () => ({
+    visibleCandleCount: mockDefaultVisibleCandleCount,
+  }),
   PERPS_EVENT_PROPERTY: mockPerpsEventPropertyKeys,
   PERPS_EVENT_VALUE: mockPerpsEventValueLiterals,
   PerpsAnalyticsEvent: mockPerpsAnalyticsEventNames,
@@ -401,6 +539,7 @@ module.exports = {
   MARKET_CATEGORIES: mockMarketCategories,
   isHip3Market: mockIsHip3Market,
   getMarketTypeFilter: mockGetMarketTypeFilter,
+  matchesCategory: mockMatchesCategory,
   getPerpsDisplaySymbol: mockGetPerpsDisplaySymbol,
   AggregatedOrderBookConnection: MockAggregatedOrderBookConnection,
 };

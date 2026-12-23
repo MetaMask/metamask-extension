@@ -109,7 +109,7 @@ const EditModeVisibilityIcon = ({
 }: EditModeVisibilityIconProps) => (
   <ButtonIcon
     iconName={isHidden ? IconName.EyeSlash : IconName.Eye}
-    size={ButtonIconSize.Sm}
+    size={ButtonIconSize.Md}
     ariaLabel={ariaLabel}
     onClick={onClick}
     isDisabled={disabled}
@@ -120,7 +120,7 @@ const EditModeVisibilityIcon = ({
         : 'multichain-account-cell-edit-mode-visible-icon'
     }
     iconProps={{
-      size: IconSize.Sm,
+      size: IconSize.Md,
       color: IconColor.IconAlternative,
     }}
   />
@@ -139,14 +139,14 @@ const EditModeDeleteIcon = ({
 }: EditModeDeleteIconProps) => (
   <ButtonIcon
     iconName={IconName.RemoveMinus}
-    size={ButtonIconSize.Sm}
+    size={ButtonIconSize.Md}
     ariaLabel={ariaLabel}
     onClick={onClick}
     isDisabled={disabled}
     className="multichain-account-cell__edit-mode-action-icon flex-shrink-0"
     data-testid="multichain-account-cell-edit-mode-delete-icon"
     iconProps={{
-      size: IconSize.Sm,
+      size: IconSize.Md,
       className: IconColor.ErrorDefault,
     }}
   />
@@ -155,6 +155,7 @@ const EditModeDeleteIcon = ({
 export type MultichainAccountCellProps = {
   accountId: AccountGroupId;
   accountName: string | React.ReactNode;
+  accountNameAccessory?: React.ReactNode;
   accountNameString?: string; // Optional string version for accessibility labels
   onClick?: (accountGroupId: AccountGroupId) => void;
   /**
@@ -209,6 +210,7 @@ export type MultichainAccountCellProps = {
 export const MultichainAccountCell = ({
   accountId,
   accountName,
+  accountNameAccessory,
   accountNameString,
   onClick,
   balance,
@@ -322,16 +324,24 @@ export const MultichainAccountCell = ({
         />
         <Box marginLeft={3} style={{ overflow: 'hidden' }}>
           {/* Prevent overflow of account name by long account names */}
-          <Text
-            className="multichain-account-cell__account-name"
-            variant={TextVariant.BodyMd}
-            fontWeight={FontWeight.Medium}
-            color={effectiveIsHidden ? TextColor.TextAlternative : undefined}
-            ellipsis
-            data-testid={`multichain-account-cell-name-${ariaLabelName}`}
+          <Box
+            flexDirection={BoxFlexDirection.Row}
+            alignItems={BoxAlignItems.Center}
+            gap={2}
+            className="min-w-0"
           >
-            {accountName}
-          </Text>
+            <Text
+              className="multichain-account-cell__account-name"
+              variant={TextVariant.BodyMd}
+              fontWeight={FontWeight.Medium}
+              color={effectiveIsHidden ? TextColor.TextAlternative : undefined}
+              ellipsis
+              data-testid={`multichain-account-cell-name-${ariaLabelName}`}
+            >
+              {accountName}
+            </Text>
+            {accountNameAccessory}
+          </Box>
           {balancePosition === 'subtitle' && (
             <BalanceDisplay
               balance={balance}
@@ -362,6 +372,7 @@ export const MultichainAccountCell = ({
         </Box>
       </Box>
       <Box
+        className="multichain-account-cell__trailing"
         flexDirection={BoxFlexDirection.Row}
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Center}

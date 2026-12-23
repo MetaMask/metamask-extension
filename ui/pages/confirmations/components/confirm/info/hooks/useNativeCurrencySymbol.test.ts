@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { useSelector } from 'react-redux';
-import { CaipChainId, Hex } from '@metamask/utils';
+import { CaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { getAllMultichainNetworkConfigurations } from '../../../../../../selectors';
 import { useNativeCurrencySymbol } from './useNativeCurrencySymbol';
 
@@ -77,9 +78,9 @@ describe('useNativeCurrencySymbol', () => {
     expect(result.current).toEqual({ nativeCurrencySymbol: 'ETH' });
   });
 
-  it('returns pathUSD when chainId is CAIP Tempo Mainnet chainId', () => {
+  it('returns OUSD when chainId is CAIP Tempo Mainnet chainId', () => {
     const { result } = renderWithMock({ chainId: 'eip155:4217' });
-    expect(result.current).toEqual({ nativeCurrencySymbol: 'pathUSD' });
+    expect(result.current).toEqual({ nativeCurrencySymbol: 'OUSD' });
   });
 
   it('returns pathUSD when chainId is CAIP Tempo Testnet chainId', () => {
@@ -87,9 +88,9 @@ describe('useNativeCurrencySymbol', () => {
     expect(result.current).toEqual({ nativeCurrencySymbol: 'pathUSD' });
   });
 
-  it('returns pathUSD when chainId is Hex Tempo Mainnet chainId', () => {
+  it('returns OUSD when chainId is Hex Tempo Mainnet chainId', () => {
     const { result } = renderWithMock({ chainId: '0x1079' });
-    expect(result.current).toEqual({ nativeCurrencySymbol: 'pathUSD' });
+    expect(result.current).toEqual({ nativeCurrencySymbol: 'OUSD' });
   });
 
   it('returns pathUSD when chainId is Hex Tempo Testnet chainId', () => {

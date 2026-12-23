@@ -30,7 +30,7 @@ class LoginPage {
 
   private readonly incorrectPasswordMessage: object = {
     testId: 'unlock-page-help-text',
-    text: 'Password is incorrect. Please try again.',
+    text: 'Incorrect password. Try again.',
   };
 
   private readonly parentSelector: object = {
@@ -80,14 +80,22 @@ class LoginPage {
     }
   }
 
-  async checkPageIsLoaded(): Promise<void> {
+  /**
+   * Waits for the login page to be visible.
+   *
+   * @param timeout - Maximum time in milliseconds to wait. Defaults to the driver timeout.
+   */
+  async checkPageIsLoaded(timeout?: number): Promise<void> {
     try {
-      await this.driver.waitForMultipleSelectors([
-        this.forgotPasswordButton,
-        this.parentSelector,
-        this.passwordInput,
-        this.unlockButton,
-      ]);
+      await this.driver.waitForMultipleSelectors(
+        [
+          this.forgotPasswordButton,
+          this.parentSelector,
+          this.passwordInput,
+          this.unlockButton,
+        ],
+        { timeout },
+      );
     } catch (e) {
       console.log('Timeout while waiting for login page to be loaded', e);
       throw e;
@@ -123,6 +131,13 @@ class LoginPage {
     await this.driver.clickElement(this.forgotPasswordButton);
     await this.driver.clickElementAndWaitToDisappear(
       this.resetPasswordModalButton,
+    );
+  }
+
+  async isPageLoaded(): Promise<boolean> {
+    return await this.driver.isElementPresentAndVisible(
+      this.parentSelector,
+      200,
     );
   }
 

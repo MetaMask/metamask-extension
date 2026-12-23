@@ -71,6 +71,7 @@ export const PRIVACY_ITEMS = {
   metametrics: 'participateInMetaMetrics',
   'data-collection': 'dataCollectionForMarketing',
   'delete-metametrics-data': 'deleteMetaMetricsData',
+  'remember-support-preference': 'rememberSupportPreference',
   'download-state-logs': 'downloadStateLogs',
   'export-your-data': 'exportYourData',
 } as const;
@@ -88,6 +89,7 @@ export const SECURITY_ITEMS = {
   'manage-wallet-recovery': 'manageWalletRecovery',
   password: 'password',
   passkey: 'unlockWithPasskey',
+  mfa: 'mfaSettingsTitle',
   'auto-lock': 'autoLock',
   'phishing-detection': 'usePhishingDetection',
 } as const;

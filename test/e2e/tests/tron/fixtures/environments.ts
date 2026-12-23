@@ -1,8 +1,16 @@
-import { TRON_ACCOUNT_ADDRESS, TRX_TO_USD_RATE } from '../mocks/common-tron';
+import {
+  TRX_BALANCE,
+  TRON_ACCOUNT_ADDRESS,
+  TRX_TO_USD_RATE,
+} from '../mocks/common-tron';
 import { TronFixtureAccount } from './with-tron-fixtures';
 import { GAS_FREE, HTX, SEED, TRX, USDD, USDT } from './tokens';
 
 export const TRON_PORTFOLIO_TRX_BALANCE_IN_SUN = 6_072_392;
+
+/** Funded on the local node so it is already activated when used as a recipient. */
+export const TRON_ACTIVE_RECIPIENT_ADDRESS =
+  'TYWc7X6YHpp2YrFXwLRsofdiL78JRvDd6u';
 
 /** Mirrors `LOW_VALUE_ASSET_FIAT_THRESHOLD` in token-list.tsx ($1 USD). */
 export const LOW_VALUE_FIAT_THRESHOLD_USD = 1;
@@ -51,4 +59,16 @@ export const TRON_LOW_TRX_WITH_USDT_ACCOUNT: TronFixtureAccount = {
     { ...TRX, balance: 1, priceUsd: TRX_TO_USD_RATE },
     { ...USDT, balance: '2000000', priceUsd: 0.999176 },
   ],
+};
+
+export const TRON_CHECK_BALANCE_ACCOUNT: TronFixtureAccount = {
+  address: TRON_ACCOUNT_ADDRESS,
+  assets: (TRON_PORTFOLIO_ACCOUNT.assets ?? []).map((asset) =>
+    asset.type === 'native' ? { ...asset, balance: TRX_BALANCE } : { ...asset },
+  ),
+};
+
+export const TRON_ACTIVE_RECIPIENT_ACCOUNT: TronFixtureAccount = {
+  address: TRON_ACTIVE_RECIPIENT_ADDRESS,
+  assets: [{ ...TRX, balance: 1_000_000, priceUsd: TRX_TO_USD_RATE }],
 };

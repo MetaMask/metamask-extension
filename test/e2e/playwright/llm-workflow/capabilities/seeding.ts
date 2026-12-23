@@ -18,9 +18,6 @@ export const AVAILABLE_CONTRACTS: SmartContractName[] = [
   'piggybank',
   'failing',
   'multisig',
-  'entrypoint',
-  'simpleAccountFactory',
-  'verifyingPaymaster',
 ];
 
 export type MetaMaskContractSeedingCapabilityOptions = {
@@ -44,8 +41,10 @@ export class MetaMaskContractSeedingCapability implements ContractSeedingCapabil
       );
     }
 
-    const provider = anvil.getProvider();
-    this.seeder = new AnvilSeederWrapper(provider);
+    this.seeder = new AnvilSeederWrapper(
+      anvil.getProvider(),
+      anvil.getHardfork(),
+    );
   }
 
   getSeeder(): AnvilSeederWrapper {

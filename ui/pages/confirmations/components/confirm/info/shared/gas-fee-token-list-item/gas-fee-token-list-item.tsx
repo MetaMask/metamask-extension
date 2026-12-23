@@ -1,7 +1,7 @@
 import React from 'react';
 import { GasFeeToken } from '@metamask/transaction-controller';
 import classnames from 'clsx';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { useSelector } from 'react-redux';
 import { BigNumber } from 'bignumber.js';
 

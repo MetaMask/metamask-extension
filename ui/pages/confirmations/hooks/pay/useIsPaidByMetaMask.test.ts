@@ -5,28 +5,35 @@ import {
 } from '@metamask/transaction-controller';
 import type { TransactionPayTotals } from '@metamask/transaction-pay-controller';
 import { useTransactionMetadataRequestOptional } from '../transactions/useTransactionMetadataRequest';
+import { useTransactionPayToken } from './useTransactionPayToken';
 import {
-  useTransactionPayHasPositiveRequiredAmount,
+  useTransactionPayFiatPayment,
   useTransactionPayQuotes,
   useTransactionPaySourceAmounts,
   useTransactionPayTotals,
 } from './useTransactionPayData';
-import { useIsPaidByMetaMask } from './useIsPaidByMetaMask';
+import {
+  useIsNetworkFeePaidByMetaMask,
+  useIsPaidByMetaMask,
+  useSponsoredNetworkFeeFlags,
+} from './useIsPaidByMetaMask';
 
 jest.mock('../transactions/useTransactionMetadataRequest');
 jest.mock('./useTransactionPayData');
+jest.mock('./useTransactionPayToken');
 
 const useTransactionMetadataRequestOptionalMock = jest.mocked(
   useTransactionMetadataRequestOptional,
 );
 const useTransactionPayTotalsMock = jest.mocked(useTransactionPayTotals);
-const useTransactionPayHasPositiveRequiredAmountMock = jest.mocked(
-  useTransactionPayHasPositiveRequiredAmount,
-);
 const useTransactionPayQuotesMock = jest.mocked(useTransactionPayQuotes);
 const useTransactionPaySourceAmountsMock = jest.mocked(
   useTransactionPaySourceAmounts,
 );
+const useTransactionPayFiatPaymentMock = jest.mocked(
+  useTransactionPayFiatPayment,
+);
+const useTransactionPayTokenMock = jest.mocked(useTransactionPayToken);
 
 function mockConfirmation(
   type: TransactionType,
@@ -55,9 +62,15 @@ describe('useIsPaidByMetaMask', () => {
     jest.resetAllMocks();
     mockConfirmation(TransactionType.musdConversion);
     mockTotals();
-    useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(true);
     useTransactionPayQuotesMock.mockReturnValue([{}] as never);
     useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
+    useTransactionPayFiatPaymentMock.mockReturnValue(undefined);
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: {
+        assetId: 'eip155:1/erc20:0x0000000000000000000000000000000000000abc',
+      },
+      setPayToken: jest.fn(),
+    } as never);
   });
 
   it('returns true when all fees are zero for musdConversion', () => {
@@ -101,11 +114,11 @@ describe('useIsPaidByMetaMask', () => {
     expect(result.current).toBe(false);
   });
 
-  it('returns false for unsupported transaction types', () => {
+  it('returns true for any transaction type when all fees are zero', () => {
     mockConfirmation(TransactionType.simpleSend);
 
     const { result } = renderHook(() => useIsPaidByMetaMask());
-    expect(result.current).toBe(false);
+    expect(result.current).toBe(true);
   });
 
   it('returns true when all fees are zero for moneyAccountDeposit', () => {
@@ -122,8 +135,42 @@ describe('useIsPaidByMetaMask', () => {
     expect(result.current).toBe(true);
   });
 
-  it('returns true for a sponsored withdraw with no quotes', () => {
-    mockConfirmation(TransactionType.moneyAccountWithdraw, {
+  it('returns true for a perps deposit when every fee is zero', () => {
+    mockConfirmation(TransactionType.perpsDeposit);
+
+    const { result } = renderHook(() => useIsPaidByMetaMask());
+    expect(result.current).toBe(true);
+  });
+
+  it('returns true for a perps withdraw when every fee is zero', () => {
+    mockConfirmation(TransactionType.perpsWithdraw);
+
+    const { result } = renderHook(() => useIsPaidByMetaMask());
+    expect(result.current).toBe(true);
+  });
+
+  it('returns false for a perps deposit with a provider fee', () => {
+    mockConfirmation(TransactionType.perpsDeposit);
+    mockTotals({
+      provider: { usd: '0.10' },
+    } as TransactionPayTotals['fees']);
+
+    const { result } = renderHook(() => useIsPaidByMetaMask());
+    expect(result.current).toBe(false);
+  });
+
+  it('returns false for a perps withdraw with a network fee', () => {
+    mockConfirmation(TransactionType.perpsWithdraw);
+    mockTotals({
+      targetNetwork: { usd: '0.05' },
+    } as TransactionPayTotals['fees']);
+
+    const { result } = renderHook(() => useIsPaidByMetaMask());
+    expect(result.current).toBe(false);
+  });
+
+  it('returns true for a sponsored transaction with no quotes and no source amounts', () => {
+    mockConfirmation(TransactionType.perpsDeposit, {
       isGasFeeSponsored: true,
     });
     useTransactionPayQuotesMock.mockReturnValue([]);
@@ -134,7 +181,7 @@ describe('useIsPaidByMetaMask', () => {
     expect(result.current).toBe(true);
   });
 
-  it('returns true for a sponsored withdraw whose quote only has network gas', () => {
+  it('returns false when sponsored source amounts exist and a network fee is non-zero', () => {
     mockConfirmation(TransactionType.moneyAccountWithdraw, {
       isGasFeeSponsored: true,
     });
@@ -146,73 +193,16 @@ describe('useIsPaidByMetaMask', () => {
     } as TransactionPayTotals['fees']);
 
     const { result } = renderHook(() => useIsPaidByMetaMask());
-    expect(result.current).toBe(true);
-  });
-
-  it('returns false for a sponsored withdraw with a provider fee', () => {
-    mockConfirmation(TransactionType.moneyAccountWithdraw, {
-      isGasFeeSponsored: true,
-    });
-    useTransactionPaySourceAmountsMock.mockReturnValue([
-      {},
-    ] as unknown as ReturnType<typeof useTransactionPaySourceAmounts>);
-    mockTotals({
-      sourceNetwork: { estimate: { usd: '0.15' } },
-      provider: { usd: '1.00' },
-    } as TransactionPayTotals['fees']);
-
-    const { result } = renderHook(() => useIsPaidByMetaMask());
     expect(result.current).toBe(false);
   });
 
-  it('returns true for a money-account withdraw with no required amount', () => {
-    mockConfirmation(TransactionType.moneyAccountWithdraw);
-    useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(false);
-
-    const { result } = renderHook(() => useIsPaidByMetaMask());
-    expect(result.current).toBe(true);
-  });
-
-  it('returns true when gas is sponsored and there are no source amounts yet', () => {
-    mockConfirmation(TransactionType.moneyAccountDeposit, {
-      isGasFeeSponsored: true,
+  it('returns false when a fiat payment method is selected', () => {
+    useTransactionPayFiatPaymentMock.mockReturnValue({
+      selectedPaymentMethodId: 'apple-pay',
     });
-    useTransactionPayTotalsMock.mockReturnValue(undefined);
-    useTransactionPaySourceAmountsMock.mockReturnValue([]);
-
-    const { result } = renderHook(() => useIsPaidByMetaMask());
-    expect(result.current).toBe(true);
-  });
-
-  it('does not short-circuit when sponsored but source amounts exist with a provider fee', () => {
-    mockConfirmation(TransactionType.moneyAccountDeposit, {
-      isGasFeeSponsored: true,
-    });
-    useTransactionPaySourceAmountsMock.mockReturnValue([
-      {},
-    ] as unknown as ReturnType<typeof useTransactionPaySourceAmounts>);
-    mockTotals({
-      provider: { usd: '1.00' },
-    } as TransactionPayTotals['fees']);
 
     const { result } = renderHook(() => useIsPaidByMetaMask());
     expect(result.current).toBe(false);
-  });
-
-  it('returns true for sponsored deposits after quoting even when target gas estimate is non-zero', () => {
-    mockConfirmation(TransactionType.moneyAccountDeposit, {
-      isGasFeeSponsored: true,
-    });
-    useTransactionPaySourceAmountsMock.mockReturnValue([
-      {},
-    ] as unknown as ReturnType<typeof useTransactionPaySourceAmounts>);
-    mockTotals({
-      targetNetwork: { usd: '0.05' },
-      sourceNetwork: { estimate: { usd: '0.01' } },
-    } as TransactionPayTotals['fees']);
-
-    const { result } = renderHook(() => useIsPaidByMetaMask());
-    expect(result.current).toBe(true);
   });
 
   it('returns false when totals are undefined', () => {
@@ -229,11 +219,18 @@ describe('useIsPaidByMetaMask', () => {
     expect(result.current).toBe(false);
   });
 
-  it('returns false when transaction metadata is undefined', () => {
-    useTransactionMetadataRequestOptionalMock.mockReturnValue(undefined);
+  it('returns false when there are no quotes', () => {
+    useTransactionPayQuotesMock.mockReturnValue([]);
 
     const { result } = renderHook(() => useIsPaidByMetaMask());
     expect(result.current).toBe(false);
+  });
+
+  it('returns true when transaction metadata is undefined and every fee is zero', () => {
+    useTransactionMetadataRequestOptionalMock.mockReturnValue(undefined);
+
+    const { result } = renderHook(() => useIsPaidByMetaMask());
+    expect(result.current).toBe(true);
   });
 
   it('handles missing metaMask fee gracefully (undefined)', () => {
@@ -253,11 +250,116 @@ describe('useIsPaidByMetaMask', () => {
     const { result } = renderHook(() => useIsPaidByMetaMask());
     expect(result.current).toBe(true);
   });
+});
 
-  it('returns false when there is no positive required amount, despite all fees being zero', () => {
-    useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(false);
+describe('useIsNetworkFeePaidByMetaMask', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    mockConfirmation(TransactionType.moneyAccountDeposit, {
+      isGasFeeSponsored: true,
+    });
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: {
+        assetId: 'eip155:1/erc20:0x0000000000000000000000000000000000000abc',
+      },
+      setPayToken: jest.fn(),
+    } as never);
+  });
 
-    const { result } = renderHook(() => useIsPaidByMetaMask());
+  it('returns true for a sponsored moneyAccountDeposit', () => {
+    const { result } = renderHook(() => useIsNetworkFeePaidByMetaMask());
+    expect(result.current).toBe(true);
+  });
+
+  it('returns true for a sponsored moneyAccountWithdraw', () => {
+    mockConfirmation(TransactionType.moneyAccountWithdraw, {
+      isGasFeeSponsored: true,
+    });
+
+    const { result } = renderHook(() => useIsNetworkFeePaidByMetaMask());
+    expect(result.current).toBe(true);
+  });
+
+  it('returns true for a sponsored musdConversion', () => {
+    mockConfirmation(TransactionType.musdConversion, {
+      isGasFeeSponsored: true,
+    });
+
+    const { result } = renderHook(() => useIsNetworkFeePaidByMetaMask());
+    expect(result.current).toBe(true);
+  });
+
+  it('returns false when gas is not sponsored', () => {
+    mockConfirmation(TransactionType.moneyAccountDeposit, {
+      isGasFeeSponsored: false,
+    });
+
+    const { result } = renderHook(() => useIsNetworkFeePaidByMetaMask());
     expect(result.current).toBe(false);
+  });
+
+  it('returns false for unsupported transaction types even when sponsored', () => {
+    mockConfirmation(TransactionType.simpleSend, {
+      isGasFeeSponsored: true,
+    });
+
+    const { result } = renderHook(() => useIsNetworkFeePaidByMetaMask());
+    expect(result.current).toBe(false);
+  });
+
+  it('returns false for perps even when gas is sponsored', () => {
+    mockConfirmation(TransactionType.perpsDeposit, {
+      isGasFeeSponsored: true,
+    });
+
+    const { result } = renderHook(() => useIsNetworkFeePaidByMetaMask());
+    expect(result.current).toBe(false);
+  });
+
+  it('returns false when transaction metadata is undefined', () => {
+    useTransactionMetadataRequestOptionalMock.mockReturnValue(undefined);
+
+    const { result } = renderHook(() => useIsNetworkFeePaidByMetaMask());
+    expect(result.current).toBe(false);
+  });
+});
+
+describe('useSponsoredNetworkFeeFlags', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    mockConfirmation(TransactionType.moneyAccountDeposit, {
+      isGasFeeSponsored: true,
+      chainId: '0x1',
+    });
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: {
+        assetId: 'eip155:1/erc20:0x0000000000000000000000000000000000000abc',
+      },
+      setPayToken: jest.fn(),
+    } as never);
+  });
+
+  it('marks source and target as sponsored on same-chain routes', () => {
+    const { result } = renderHook(() => useSponsoredNetworkFeeFlags());
+    expect(result.current).toEqual({
+      isSourceNetworkSponsored: true,
+      isTargetNetworkSponsored: true,
+    });
+  });
+
+  it('keeps source unsponsored on cross-chain routes', () => {
+    useTransactionPayTokenMock.mockReturnValue({
+      payToken: {
+        assetId:
+          'eip155:59144/erc20:0x0000000000000000000000000000000000000abc',
+      },
+      setPayToken: jest.fn(),
+    } as never);
+
+    const { result } = renderHook(() => useSponsoredNetworkFeeFlags());
+    expect(result.current).toEqual({
+      isSourceNetworkSponsored: false,
+      isTargetNetworkSponsored: true,
+    });
   });
 });

@@ -4,14 +4,13 @@ import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import { withFixtures } from '../../helpers';
 import { login } from '../../page-objects/flows/login.flow';
 import AccountListPage from '../../page-objects/pages/accounts/list-page';
-import AccountDetailsModal from '../../page-objects/pages/dialog/account-details-modal';
-import HeaderNavbar from '../../page-objects/pages/home/header-navbar';
 import AccountAddressModal from '../../page-objects/pages/accounts/address-modal';
 import AccountAddressListPage from '../../page-objects/pages/accounts/address-list-page';
 import AccountDetailsPage from '../../page-objects/pages/accounts/details-page';
 import WalletDetailsPage from '../../page-objects/pages/accounts/wallet-details-page';
 import PrivateKeyModal from '../../page-objects/pages/accounts/private-key-modal';
 import { Driver } from '../../webdriver/driver';
+import { openAccountMenu } from '../../page-objects/flows/account-menu.flow';
 
 const account1 = {
   name: 'Account 1',
@@ -32,8 +31,7 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
         },
         async ({ driver }: { driver: Driver }) => {
           await login(driver, { validateBalance: false });
-          const headerNavbar = new HeaderNavbar(driver);
-          await headerNavbar.openAccountMenu();
+          await openAccountMenu(driver);
 
           const accountListPage = new AccountListPage(driver);
           await accountListPage.checkPageIsLoaded();
@@ -101,7 +99,7 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
   });
 
   describe('Show account details', function () {
-    it('should show the correct private key from account menu', async function () {
+    it('copies the private key without revealing it', async function () {
       await withFixtures(
         {
           fixtures: new FixtureBuilderV2()
@@ -113,8 +111,7 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
         },
         async ({ driver }: { driver: Driver }) => {
           await login(driver, { validateBalance: false });
-          const headerNavbar = new HeaderNavbar(driver);
-          await headerNavbar.openAccountMenu();
+          await openAccountMenu(driver);
 
           const accountListPage = new AccountListPage(driver);
           await accountListPage.checkPageIsLoaded();
@@ -132,9 +129,8 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
           await privateKeyModal.checkPageIsLoaded();
           await privateKeyModal.typePassword(WALLET_PASSWORD);
           await privateKeyModal.clickConfirm();
-          const accountDetailsModal = new AccountDetailsModal(driver);
-          await accountDetailsModal.clickCopyPrivateKeyButton();
-          await accountDetailsModal.checkAddressIsCopied();
+          await privateKeyModal.clickCopyPrivateKeyButton();
+          await privateKeyModal.checkPrivateKeyIsCopied();
         },
       );
     });
@@ -152,8 +148,7 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
         },
         async ({ driver }: { driver: Driver }) => {
           await login(driver, { validateBalance: false });
-          const headerNavbar = new HeaderNavbar(driver);
-          await headerNavbar.openAccountMenu();
+          await openAccountMenu(driver);
 
           const accountListPage = new AccountListPage(driver);
           await accountListPage.checkPageIsLoaded();
@@ -189,8 +184,7 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
         },
         async ({ driver }: { driver: Driver }) => {
           await login(driver, { validateBalance: false });
-          const headerNavbar = new HeaderNavbar(driver);
-          await headerNavbar.openAccountMenu();
+          await openAccountMenu(driver);
 
           const accountListPage = new AccountListPage(driver);
           await accountListPage.checkPageIsLoaded();
@@ -224,8 +218,7 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
         },
         async ({ driver }: { driver: Driver }) => {
           await login(driver, { validateBalance: false });
-          const headerNavbar = new HeaderNavbar(driver);
-          await headerNavbar.openAccountMenu();
+          await openAccountMenu(driver);
 
           const accountListPage = new AccountListPage(driver);
           await accountListPage.checkPageIsLoaded();
@@ -263,8 +256,7 @@ describe('Multichain Accounts - Account Details', function (this: Suite) {
         },
         async ({ driver }: { driver: Driver }) => {
           await login(driver, { validateBalance: false });
-          const headerNavbar = new HeaderNavbar(driver);
-          await headerNavbar.openAccountMenu();
+          await openAccountMenu(driver);
 
           const accountListPage = new AccountListPage(driver);
           await accountListPage.checkPageIsLoaded();

@@ -6,9 +6,11 @@ import {
 } from '@metamask/transaction-controller';
 import { TransactionPayStrategy } from '@metamask/transaction-pay-controller';
 import { TransactionMetaMetricsEvent } from '../../../../../shared/constants/transaction';
+import { HYPERLIQUID_DEPOSIT_PROMPT } from '../../../../../shared/constants/hyperliquid-deposit-prompt';
 import { getManifestFlags } from '../../../../../shared/lib/manifestFlags';
 import { createBuilderRequest } from './test-utils';
 import { getMetaMaskPayProperties } from './metamask-pay';
+import { getBuilderMetrics } from '.';
 
 jest.mock('../../../../../shared/lib/manifestFlags', () => ({
   getManifestFlags: jest.fn(),
@@ -140,6 +142,41 @@ describe('getMetaMaskPayProperties', () => {
       expect(result.properties.mm_pay_use_case).toBe('perps_withdraw');
     });
 
+    (
+      [
+        [TransactionType.predictDeposit, 'predict_deposit'],
+        [TransactionType.predictDepositAndOrder, 'predict_deposit_and_order'],
+        [TransactionType.predictWithdraw, 'predict_withdraw'],
+        [TransactionType.moneyAccountDeposit, 'money_account_deposit'],
+        [TransactionType.moneyAccountWithdraw, 'money_account_withdraw'],
+      ] as const
+    ).forEach(([type, useCase]) => {
+      it(`sets ${useCase} for ${type} transactions`, async () => {
+        const request = createPayRequest({
+          transactionMeta: {
+            ...createPayRequest().transactionMeta,
+            type,
+          },
+        });
+        const result = await getMetaMaskPayProperties(request);
+
+        expect(result.properties.mm_pay_use_case).toBe(useCase);
+      });
+    });
+
+    it('sets money_account_deposit for batch transactions with a nested money account deposit', async () => {
+      const request = createPayRequest({
+        transactionMeta: {
+          ...createPayRequest().transactionMeta,
+          type: TransactionType.batch,
+          nestedTransactions: [{ type: TransactionType.moneyAccountDeposit }],
+        },
+      });
+      const result = await getMetaMaskPayProperties(request);
+
+      expect(result.properties.mm_pay_use_case).toBe('money_account_deposit');
+    });
+
     it('sets musd_conversion for musdConversion transactions', async () => {
       const request = createPayRequest({
         transactionMeta: {
@@ -185,7 +222,9 @@ describe('getMetaMaskPayProperties', () => {
         transactionMetricsRequest: {
           ...base.transactionMetricsRequest,
           getTransactionUIMetricsFragment: jest.fn().mockReturnValue({
-            properties: { mm_pay_entry_point: 'hyperliquid_deposit_prompt' },
+            properties: {
+              mm_pay_entry_point: HYPERLIQUID_DEPOSIT_PROMPT,
+            },
           }),
         },
       });
@@ -193,7 +232,7 @@ describe('getMetaMaskPayProperties', () => {
       const result = await getMetaMaskPayProperties(request);
 
       expect(result.properties.mm_pay_entry_point).toBe(
-        'hyperliquid_deposit_prompt',
+        HYPERLIQUID_DEPOSIT_PROMPT,
       );
     });
 
@@ -296,15 +335,16 @@ describe('getMetaMaskPayProperties', () => {
       expect(result.properties.mm_pay_amount_input_type).toBeUndefined();
     });
 
-    it('does not tag pay types without prefill support even when the flag default is enabled', async () => {
+    it('copies prefill metrics for perps deposits', async () => {
       const base = createPayRequest();
       const request = createBuilderRequest({
         transactionMeta: base.transactionMeta,
         transactionMetricsRequest: {
           ...base.transactionMetricsRequest,
-          getFeatureFlags: jest.fn().mockReturnValue({
-            confirmations_pay_extended: {
-              prefilledAmount: { default: { enabled: true } },
+          getTransactionUIMetricsFragment: jest.fn().mockReturnValue({
+            properties: {
+              mm_pay_amount_input_type: 'prefilled_50',
+              mm_pay_prefilled_amount: 250,
             },
           }),
         },
@@ -313,7 +353,8 @@ describe('getMetaMaskPayProperties', () => {
       const result = await getMetaMaskPayProperties(request);
 
       expect(result.properties.mm_pay_use_case).toBe('perps_deposit');
-      expect(result.properties.mm_pay_amount_input_type).toBeUndefined();
+      expect(result.properties.mm_pay_amount_input_type).toBe('prefilled_50');
+      expect(result.properties.mm_pay_prefilled_amount).toBe(250);
     });
 
     it('prefers the input type recorded on the UI metrics fragment', async () => {
@@ -417,6 +458,26 @@ describe('getMetaMaskPayProperties', () => {
       });
       const result = await getMetaMaskPayProperties(request);
 
+      expect(result.properties.mm_pay_receiving_value_usd).toBe(99);
+    });
+
+    it('falls back to persisted USD values when transaction pay data is unavailable', async () => {
+      const request = createPayRequest({
+        transactionMeta: {
+          ...createPayRequest().transactionMeta,
+          assetsFiatValues: {
+            sending: '100',
+            receiving: '98',
+          },
+          metamaskPay: {
+            ...createPayRequest().transactionMeta.metamaskPay,
+            targetFiat: '99',
+          },
+        },
+      });
+      const result = await getMetaMaskPayProperties(request);
+
+      expect(result.properties.mm_pay_sending_value_usd).toBe(100);
       expect(result.properties.mm_pay_receiving_value_usd).toBe(99);
     });
 
@@ -561,6 +622,53 @@ describe('getMetaMaskPayProperties', () => {
       const result = await getMetaMaskPayProperties(request);
 
       expect(result.properties).not.toHaveProperty('mm_pay_time_to_complete_s');
+    });
+  });
+
+  describe('mm_pay_quote_skipped', () => {
+    const noop = {
+      dust: { usd: '0' },
+      request: { targetTokenAddress: '0xabc' },
+      strategy: TransactionPayStrategy.None,
+    };
+    const req = (quotes: unknown[], ui?: Record<string, unknown>) =>
+      createPayRequest({
+        eventName: TransactionMetaMetricsEvent.approved,
+        transactionMetricsRequest: {
+          ...createPayRequest().transactionMetricsRequest,
+          getTransactionPayData: () => ({
+            paymentToken: PAY_TOKEN_MOCK,
+            quotes,
+            tokens: TOKENS_MOCK,
+            totals: TOTALS_MOCK,
+          }),
+          getTransactionUIMetricsFragment: () =>
+            ui && ({ properties: ui } as never),
+        },
+      });
+    it('computes mm_pay_quote_skipped and merges UI fragment properties', async () => {
+      expect(
+        (await getMetaMaskPayProperties(req([RELAY_QUOTE_MOCK]))).properties,
+      ).toMatchObject({
+        mm_pay_quote_skipped: false,
+        mm_pay_strategy: 'relay',
+      });
+      const r2 = (await getMetaMaskPayProperties(req([noop]))).properties;
+      expect(r2).toMatchObject({
+        mm_pay_quote_skipped: true,
+        mm_pay_transaction_step: 1,
+        mm_pay_transaction_step_total: 1,
+      });
+      expect(r2).not.toHaveProperty('mm_pay_strategy');
+      const ui = { mm_pay: true, mm_pay_token_list_opened: true };
+      expect(
+        (await getBuilderMetrics(req([noop, RELAY_QUOTE_MOCK], ui))).properties,
+      ).toMatchObject({
+        ...ui,
+        mm_pay_quote_skipped: true,
+        mm_pay_strategy: 'relay',
+        mm_pay_transaction_step: 2,
+      });
     });
   });
 });

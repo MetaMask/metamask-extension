@@ -42,8 +42,8 @@ function createController(
   }> = {},
 ): InstallLifecycleDependencies['controller'] {
   return {
-    metaMetricsController: {
-      updateTraits: jest.fn(),
+    appMetadataController: {
+      setInstallAttribution: jest.fn(),
     },
     appStateController: {
       setDeferredDeepLink: jest.fn(),
@@ -56,6 +56,9 @@ function createController(
       consentDecisionMade: overrides.consentDecisionMade ?? false,
       optedIn: overrides.optedIn ?? true,
     }),
+    remoteFeatureFlagController: {
+      state: { remoteFeatureFlags: {} },
+    },
     store: {} as MetaMaskController['store'],
   };
 }
@@ -106,7 +109,7 @@ describe('install-lifecycle', () => {
 
   describe('handleOnInstalled', () => {
     describe('install', () => {
-      it('updates install traits and tracks AppInstalled', async () => {
+      it('records install attribution and tracks AppInstalled', async () => {
         const deps = createDeps();
         getInstallAttributionMock.mockResolvedValue({
           deferredDeepLink: null,
@@ -120,10 +123,10 @@ describe('install-lifecycle', () => {
         await handlePromise;
 
         expect(
-          deps.controller.metaMetricsController.updateTraits,
+          deps.controller.appMetadataController.setInstallAttribution,
         ).toHaveBeenCalledWith({
-          [MetaMetricsUserTrait.InstallDateExt]: '2026-08-20',
-          [MetaMetricsUserTrait.CookieId]: 'cookie-id',
+          cookieId: 'cookie-id',
+          gaClientId: undefined,
         });
         expect(trackEventMock).toHaveBeenCalledWith(
           createEventBuilder(MetaMetricsEventName.AppInstalled)
@@ -137,7 +140,7 @@ describe('install-lifecycle', () => {
         const deps = createDeps();
         const deferredDeepLink = {
           createdAt: 1,
-          referringLink: 'https://metamask.io/deeplink',
+          originalUrl: 'https://metamask.io/deeplink',
         };
         getInstallAttributionMock.mockResolvedValue({
           deferredDeepLink,
@@ -156,7 +159,7 @@ describe('install-lifecycle', () => {
         expect(trackedEvent.name).toBe(MetaMetricsEventName.AppInstalled);
         expect(trackedEvent.properties?.install_source).toBe('deeplink');
         expect(trackedEvent.properties?.deeplink_path).toBe(
-          deferredDeepLink.referringLink,
+          deferredDeepLink.originalUrl,
         );
       });
 

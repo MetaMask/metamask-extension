@@ -1,12 +1,15 @@
-import { Hex, Json } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json } from '@metamask/type-utils';
 import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
 import {
+  QuoteErrorInfo,
   TransactionPayQuote,
   TransactionPayRequiredToken,
   TransactionPaySourceAmount,
+  TransactionPayStrategy,
   TransactionPaymentToken,
 } from '@metamask/transaction-pay-controller';
 import {
@@ -20,6 +23,7 @@ import {
   useIsTransactionPayQuotePending,
   useTransactionPayHasExecutableQuote,
   useTransactionPayHasPositiveRequiredAmount,
+  useTransactionPayQuoteError,
   useTransactionPayQuotes,
   useTransactionPayRequiredTokens,
   useTransactionPaySourceAmounts,
@@ -27,17 +31,16 @@ import {
 import { AlertsName } from '../constants';
 import { RowAlertKey } from '../../../../../components/app/confirm/info/row/constants';
 import { Severity } from '../../../../../helpers/constants/design-system';
+import { NoQuoteAlert } from '../../../components/no-quote-alert';
 import { useNoPayTokenQuotesAlert } from './useNoPayTokenQuotesAlert';
 
 jest.mock('../../pay/useTransactionPayToken');
 jest.mock('../../pay/useTransactionPayData');
 
 const ADDRESS_MOCK = '0x1234567890abcdef1234567890abcdef12345678' as Hex;
-const CHAIN_ID_MOCK = '0x1' as Hex;
 
 const PAY_TOKEN_MOCK = {
-  address: ADDRESS_MOCK,
-  chainId: CHAIN_ID_MOCK,
+  assetId: `eip155:1/erc20:${ADDRESS_MOCK}`,
 } as TransactionPaymentToken;
 
 const SOURCE_AMOUNT_MOCK = {
@@ -49,6 +52,12 @@ const REQUIRED_TOKEN_MOCK = {
   amountRaw: '1000000',
   skipIfBalance: false,
 } as TransactionPayRequiredToken;
+
+const QUOTE_ERROR_MOCK: QuoteErrorInfo = {
+  detail: ['Custom Error - 0xdb42144d'],
+  message: 'Quote simulation failed',
+  reason: 'simulation-failed',
+};
 
 function runHook(state = getMockConfirmState()) {
   return renderHookWithConfirmContextProvider(
@@ -84,6 +93,9 @@ describe('useNoPayTokenQuotesAlert', () => {
   const useTransactionPayRequiredTokensMock = jest.mocked(
     useTransactionPayRequiredTokens,
   );
+  const useTransactionPayQuoteErrorMock = jest.mocked(
+    useTransactionPayQuoteError,
+  );
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -100,6 +112,7 @@ describe('useNoPayTokenQuotesAlert', () => {
     useTransactionPayQuotesMock.mockReturnValue(undefined);
     useTransactionPaySourceAmountsMock.mockReturnValue([SOURCE_AMOUNT_MOCK]);
     useTransactionPayRequiredTokensMock.mockReturnValue([REQUIRED_TOKEN_MOCK]);
+    useTransactionPayQuoteErrorMock.mockReturnValue(undefined);
   });
 
   it('returns alert if pay token selected and no quotes available', () => {
@@ -128,6 +141,16 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
+  it('returns no alerts if a dummy no-op quote is available', () => {
+    useTransactionPayQuotesMock.mockReturnValue([
+      { strategy: TransactionPayStrategy.None } as TransactionPayQuote<Json>,
+    ]);
+
+    const { result } = runHook();
+
+    expect(result.current).toStrictEqual([]);
+  });
+
   it('returns no alerts if quotes loading', () => {
     useIsTransactionPayQuotePendingMock.mockReturnValue(true);
 
@@ -148,7 +171,8 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
-  it('returns no alerts if no source amounts', () => {
+  it('returns no alerts when required amount is not positive', () => {
+    useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(false);
     useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
 
     const { result } = runHook();
@@ -156,16 +180,11 @@ describe('useNoPayTokenQuotesAlert', () => {
     expect(result.current).toStrictEqual([]);
   });
 
-  it('returns alert for moneyAccountDeposit when source amounts are missing', () => {
+  it('returns alert when pay token selected, positive required amount, and quotes are missing without source amounts', () => {
     useTransactionPaySourceAmountsMock.mockReturnValue(undefined);
     useTransactionPayHasPositiveRequiredAmountMock.mockReturnValue(true);
 
-    const transaction = {
-      ...genUnapprovedContractInteractionConfirmation(),
-      type: TransactionType.moneyAccountDeposit,
-    } as TransactionMeta;
-
-    const { result } = runHook(getMockConfirmStateForTransaction(transaction));
+    const { result } = runHook();
 
     expect(result.current).toStrictEqual([
       expect.objectContaining({
@@ -174,6 +193,52 @@ describe('useNoPayTokenQuotesAlert', () => {
         isBlocking: true,
       }),
     ]);
+  });
+
+  describe('Quote error', () => {
+    beforeEach(() => {
+      useTransactionPayQuotesMock.mockReturnValue([
+        {} as TransactionPayQuote<Json>,
+      ]);
+      useTransactionPayQuoteErrorMock.mockReturnValue(QUOTE_ERROR_MOCK);
+    });
+
+    it('returns alert if a quote failed validation', () => {
+      const { result } = runHook();
+
+      expect(result.current).toStrictEqual([
+        {
+          key: AlertsName.NoPayTokenQuotes,
+          field: RowAlertKey.PayWith,
+          content: expect.objectContaining({
+            type: NoQuoteAlert,
+            props: { error: QUOTE_ERROR_MOCK },
+          }),
+          message: QUOTE_ERROR_MOCK.message,
+          reason: 'No quotes',
+          severity: Severity.Danger,
+          isBlocking: true,
+        },
+      ]);
+    });
+
+    it('returns alert if a quote failed validation while no pay token is selected', () => {
+      useTransactionPayTokenMock.mockReturnValue({
+        payToken: undefined,
+        isNative: false,
+        setPayToken: jest.fn(),
+      });
+
+      const { result } = runHook();
+
+      expect(result.current).toStrictEqual([
+        expect.objectContaining({
+          key: AlertsName.NoPayTokenQuotes,
+          message: QUOTE_ERROR_MOCK.message,
+          isBlocking: true,
+        }),
+      ]);
+    });
   });
 
   it('returns no alerts if all source amounts have skipIfBalance', () => {

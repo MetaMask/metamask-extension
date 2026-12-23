@@ -16,14 +16,22 @@ export function useGasTooLowAlerts(): Alert[] {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
 
   const gas = currentConfirmation?.txParams?.gas;
-
-  const gasTooLow =
-    gas && Number(hexToDecimal(gas)) < Number(MIN_GAS_LIMIT_DEC);
+  const isBelowMinimumGas = Boolean(
+    gas && Number(hexToDecimal(gas)) < Number(MIN_GAS_LIMIT_DEC),
+  );
+  const isDappGasLimitTooLow = Boolean(
+    currentConfirmation?.isDappGasLimitTooLow,
+  );
+  const gasTooLow = isBelowMinimumGas || isDappGasLimitTooLow;
 
   return useMemo(() => {
     if (!gasTooLow) {
       return [];
     }
+
+    const message = isDappGasLimitTooLow
+      ? t('alertMessageGasLimitTooLow')
+      : t('alertMessageGasLimitBelowMinimum');
 
     return [
       {
@@ -36,10 +44,10 @@ export function useGasTooLowAlerts(): Alert[] {
         field: RowAlertKey.EstimatedFee,
         isBlocking: true,
         key: 'gasTooLow',
-        message: t('alertMessageGasTooLow'),
+        message,
         reason: t('alertReasonGasTooLow'),
         severity: Severity.Warning,
       },
     ];
-  }, [gasTooLow, t]);
+  }, [gasTooLow, isDappGasLimitTooLow, t]);
 }

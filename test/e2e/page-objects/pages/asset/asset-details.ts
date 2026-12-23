@@ -1,4 +1,7 @@
+import type { CaipAssetType } from '@metamask/utils';
+import { buildAssetRoutePath } from '../../../../../shared/lib/asset-route';
 import { Driver } from '../../../webdriver/driver';
+import { readResolvedAssetActionsLayout } from './asset-actions-layout';
 
 const SECTION_TITLES = [
   'Your balance',
@@ -25,12 +28,24 @@ type SectionTitle = (typeof SECTION_TITLES)[number];
  * @see ui/components/app/wallet-overview/coin-overview.tsx
  */
 class AssetDetailsPage {
+  private readonly assetActivateButton =
+    '[data-testid="asset-activate-button"]';
+
+  private readonly assetActivateCard = '[data-testid="asset-activate-card"]';
+
+  private readonly assetInactiveBadge = '[data-testid="asset-inactive-badge"]';
+
   private readonly assetName = '[data-testid="asset-name"]';
 
   private driver: Driver;
 
+  private readonly nativeBuyButton = '[data-testid="coin-overview-buy"]';
+
   private readonly nativeOverflowBatchSellInMenu =
     '[data-testid="coin-overview-batchSell"]';
+
+  private readonly nativeOverflowBuyInMenu =
+    '[data-testid="coin-overview-more-buy"]';
 
   /**
    * Native coin overflow when `batchSell` remote flag is enabled (latest UI):
@@ -46,6 +61,9 @@ class AssetDetailsPage {
   private readonly nativeOverflowSoleAction =
     '[data-testid="coin-overview-default"]';
 
+  private readonly nativeOverflowSwapInMenu =
+    '[data-testid="coin-overview-more-swap"]';
+
   private readonly nativeReceiveButton =
     '[data-testid="coin-overview-default"], [data-testid="coin-overview-more"]';
 
@@ -60,6 +78,14 @@ class AssetDetailsPage {
   private readonly priceHeader = '[data-testid="asset-hovered-price"]';
 
   private readonly tokenBuyButton = '[data-testid="token-overview-buy"]';
+
+  /**
+   * Present when a Stellar classic trustline is active (`canDeactivate`).
+   * Stronger readiness signal than the page shell for absence checks of the
+   * activate card / inactive badge.
+   */
+  private readonly tokenDeactivateButton =
+    '[data-testid="token-overview-deactivate-asset"]';
 
   private readonly tokenSendButton = '[data-testid="eth-overview-send"]';
 
@@ -90,17 +116,31 @@ class AssetDetailsPage {
     this.driver = driver;
   }
 
+  /**
+   * Verifies the native CTAs against the layout the asset page settled on. On a
+   * Perps asset the row is Long / Short plus Send, so Swap counts as available
+   * from the More menu rather than the row.
+   *
+   * @param options - Expected availability per action.
+   * @param options.swap - Whether Swap must be reachable.
+   * @param options.send - Whether Send must be on the row.
+   * @param options.receive - Whether the overflow entry point must be present.
+   */
   async checkActionButtons(options: {
     swap?: boolean;
     send?: boolean;
     receive?: boolean;
   }): Promise<void> {
+    const layout = await readResolvedAssetActionsLayout(this.driver);
+
     if (options.send === true) {
       await this.driver.waitForSelector(this.nativeSendButton);
     } else if (options.send === false) {
       await this.driver.assertElementNotPresent(this.nativeSendButton);
     }
-    if (options.swap === true) {
+    if (options.swap === true && layout.type === 'perps') {
+      await this.checkNativeActionInMoreMenu(this.nativeOverflowSwapInMenu);
+    } else if (options.swap === true) {
       await this.driver.waitForSelector(this.nativeSwapButton);
     } else if (options.swap === false) {
       await this.driver.assertElementNotPresent(this.nativeSwapButton);
@@ -110,6 +150,24 @@ class AssetDetailsPage {
     } else if (options.receive === false) {
       await this.driver.assertElementNotPresent(this.nativeReceiveButton);
     }
+  }
+
+  /**
+   * Asserts the Stellar trustline activation card is not present.
+   */
+  async checkActivateCardIsAbsent(): Promise<void> {
+    await this.driver.assertElementNotPresent(this.assetActivateCard, {
+      findElementGuard: this.tokenDeactivateButton,
+    });
+  }
+
+  /**
+   * Asserts the Stellar trustline activation card is visible on the asset page.
+   */
+  async checkActivateCardIsDisplayed(): Promise<void> {
+    await this.checkPageIsLoaded();
+    await this.driver.waitForSelector(this.assetActivateCard);
+    await this.driver.waitForSelector(this.assetActivateButton);
   }
 
   async checkAllStandardSections(): Promise<void> {
@@ -150,6 +208,52 @@ class AssetDetailsPage {
   }
 
   /**
+   * Asserts the Inactive trustline badge is not present.
+   */
+  async checkInactiveBadgeIsAbsent(): Promise<void> {
+    await this.driver.assertElementNotPresent(this.assetInactiveBadge, {
+      findElementGuard: this.tokenDeactivateButton,
+    });
+  }
+
+  /**
+   * Asserts the Inactive trustline badge is visible on the asset page header.
+   */
+  async checkInactiveBadgeIsDisplayed(): Promise<void> {
+    await this.checkPageIsLoaded();
+    await this.driver.waitForSelector(this.assetInactiveBadge);
+  }
+
+  /**
+   * Opens the More menu, asserts an action moved there by the Perps row, then
+   * closes it so the dropdown does not cover later assertions.
+   *
+   * @param selector - Test id selector of the menu entry.
+   */
+  private async checkNativeActionInMoreMenu(selector: string): Promise<void> {
+    await this.driver.clickElement(this.nativeOverflowMoreButton);
+    await this.driver.waitForSelector(selector);
+    await this.driver.clickElement(this.nativeOverflowMoreButton);
+    await this.driver.assertElementNotPresent(selector);
+  }
+
+  /**
+   * Asserts Buy is reachable: a primary button on the standard row, or a More
+   * menu entry once the Perps row replaced Buy / Swap with Long / Short.
+   */
+  async checkNativeBuyIsAvailable(): Promise<void> {
+    console.log('Verify the buy/sell action is available');
+    const layout = await readResolvedAssetActionsLayout(this.driver);
+
+    if (layout.type === 'perps') {
+      await this.checkNativeActionInMoreMenu(this.nativeOverflowBuyInMenu);
+      return;
+    }
+
+    await this.driver.waitForSelector(this.nativeBuyButton);
+  }
+
+  /**
    * Asserts Receive is available via the batch-sell-enabled More overflow menu.
    * Requires `batchSell: { enabled: true }` in test fixtures.
    */
@@ -182,6 +286,20 @@ class AssetDetailsPage {
     await this.driver.waitForSelector(this.tokenSwapButton);
     await this.driver.assertElementNotPresent(this.nativeOverflowReceiveInMenu);
     await this.driver.assertElementNotPresent(this.nativeOverflowSoleAction);
+  }
+
+  /**
+   * Opens an asset details route by full hash navigation so createHashRouter
+   * mounts on the target path (needed when the asset is absent from the list).
+   *
+   * @param assetId - CAIP-19 asset id for the details route.
+   */
+  async navigateToAsset(assetId: CaipAssetType): Promise<void> {
+    await this.driver.openNewURL(
+      `${this.driver.extensionUrl}/home.html#${buildAssetRoutePath(assetId)}`,
+    );
+    await this.driver.waitForControllersLoaded();
+    await this.checkPageIsLoaded();
   }
 }
 

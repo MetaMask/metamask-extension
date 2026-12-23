@@ -7,7 +7,8 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { Hex, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { ExecutionStruct } from '../../../../../shared/lib/delegation';
 import {
   findAtomicBatchSupportForChain,
@@ -20,6 +21,8 @@ import {
   submitRelayTransaction,
   waitForRelayResult,
 } from '../transaction-relay';
+import { getSentinelSigners } from '../sentinel-api';
+import { getAccountHardwareType } from '../../../../../shared/lib/hardware-wallets';
 import {
   getClientForTransactionMetadata,
   getClientVersionForTransactionMetadata,
@@ -144,6 +147,13 @@ export class Delegation7702PublishHook {
       throw new Error('Selected gas fee token not found');
     }
 
+    const redeemers = await getSentinelSigners(chainId);
+
+    if (!redeemers.length) {
+      // Fail closed rather than sign a delegation any address could redeem.
+      throw new Error(`No relay signers found for chain ${chainId}`);
+    }
+
     const includeTransfer =
       !isGasFeeIncluded && !transactionMeta.isGasFeeSponsored;
 
@@ -177,6 +187,8 @@ export class Delegation7702PublishHook {
               upgradeContractAddress:
                 (upgradeContractAddress as Hex) ?? undefined,
             },
+        // Only the Sentinel relay signers may submit the redeem.
+        redeemers,
         // Same as mobile's publish hook: relay the parent `execute()` as a
         // single execution. Expanding `nestedTransactions` into a batch
         // redeem is a shape mobile never publishes — on Monad it mined
@@ -184,16 +196,24 @@ export class Delegation7702PublishHook {
         useParentExecution: true,
       });
 
+    const accountHardwareType = getAccountHardwareType(this.#messenger, from);
+
+    const metadata: NonNullable<RelaySubmitRequest['metadata']> = {
+      txType: transactionMeta.type as RelayTransactionTxType,
+      client: getClientForTransactionMetadata(),
+      clientVersion: getClientVersionForTransactionMetadata(),
+      origin: sanitizeOrigin(transactionMeta.origin),
+    };
+
+    if (accountHardwareType) {
+      metadata.accountHardwareType = accountHardwareType;
+    }
+
     const relayRequest: RelaySubmitRequest = {
       chainId,
       data,
       to,
-      metadata: {
-        txType: transactionMeta.type as RelayTransactionTxType,
-        client: getClientForTransactionMetadata(),
-        clientVersion: getClientVersionForTransactionMetadata(),
-        origin: sanitizeOrigin(transactionMeta.origin),
-      },
+      metadata,
     };
 
     if (authorizationList) {

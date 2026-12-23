@@ -26,7 +26,7 @@ describe('Metrics', function () {
         dappOptions: { numberOfTestDapps: 1 },
         fixtures: new FixtureBuilderV2()
           .withPermissionControllerConnectedToTestDapp()
-          .withMetaMetricsController({
+          .withAnalyticsController({
             analyticsId: MOCK_ANALYTICS_ID,
             consentDecisionMade: true,
             optedIn: true,
@@ -54,7 +54,7 @@ describe('Metrics', function () {
         );
         await deploymentConfirmation.checkTitle();
         await deploymentConfirmation.checkDeploymentSiteInfo();
-        await deploymentConfirmation.clickFooterConfirmButton();
+        await deploymentConfirmation.clickFooterButton({ button: 'confirm' });
 
         // check activity list
         await driver.switchToWindowWithTitle(
@@ -79,7 +79,7 @@ describe('Metrics', function () {
           'Account 1',
         );
         await transactionConfirmation.checkGasFeeSymbol('ETH');
-        await transactionConfirmation.checkGasFee('0.0009');
+        await transactionConfirmation.checkGasFee('0.0028');
 
         // Wait for Transaction Added events before enabling advanced view
         // This ensures contract interaction "Added" events have transaction_advanced_view: undefined
@@ -98,7 +98,10 @@ describe('Metrics', function () {
         );
 
         await assertAdvancedGasDetails(driver);
-        await transactionConfirmation.clickFooterConfirmButtonAndAndWaitForWindowToClose();
+        await transactionConfirmation.clickFooterButton({
+          button: 'confirm',
+          waitUntil: 'windowClose',
+        });
         await driver.switchToWindowWithTitle(
           WINDOW_TITLES.ExtensionInFullScreenView,
         );

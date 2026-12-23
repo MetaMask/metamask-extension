@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { decimalToPrefixedHex } from '../../../../../shared/lib/conversion.utils';
 import { login } from '../../../page-objects/flows/login.flow';
 import { DEFAULT_FIXTURE_ACCOUNT, WINDOW_TITLES } from '../../../constants';
@@ -43,7 +43,7 @@ describe('Speed Up and Cancel Transaction Tests', function () {
           await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
 
           const confirmationPage = new Confirmation(driver);
-          await confirmationPage.clickFooterConfirmButton();
+          await confirmationPage.clickFooterButton({ button: 'confirm' });
 
           // Switch to extension and handle transaction
           await driver.switchToWindowWithTitle(
@@ -103,7 +103,7 @@ describe('Speed Up and Cancel Transaction Tests', function () {
           await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
 
           const confirmationPage = new Confirmation(driver);
-          await confirmationPage.clickFooterConfirmButton();
+          await confirmationPage.clickFooterButton({ button: 'confirm' });
           await driver.switchToWindowWithTitle(
             WINDOW_TITLES.ExtensionInFullScreenView,
           );

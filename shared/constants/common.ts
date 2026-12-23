@@ -1,4 +1,5 @@
-import { type CaipChainId, isStrictHexString } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import { isStrictHexString } from '@metamask/byte-utils';
 import { toEvmCaipChainId } from '@metamask/multichain-network-controller';
 import { CHAIN_IDS } from './network';
 
@@ -38,6 +39,11 @@ const MEGAETH_DEFAULT_BLOCK_EXPLORER_URL = 'https://megaeth.blockscout.com/';
 const MEGAETH_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL = 'MegaETH Explorer';
 const TEMPO_DEFAULT_BLOCK_EXPLORER_URL = 'https://explore.tempo.xyz/';
 const TEMPO_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL = 'Tempo Explorer';
+const ARC_DEFAULT_BLOCK_EXPLORER_URL = 'https://explorer.arc.io/';
+const ARC_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL = 'Arc Explorer';
+const ROBINHOOD_DEFAULT_BLOCK_EXPLORER_URL = 'https://robin.etherscan.io/';
+const ROBINHOOD_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL =
+  'Robinhood Explorer';
 
 type BlockExplorerUrlMap = {
   [key: string]: string;
@@ -59,6 +65,8 @@ export const CHAINID_DEFAULT_BLOCK_EXPLORER_URL_MAP: BlockExplorerUrlMap = {
   [CHAIN_IDS.HYPE]: HYPEREVM_DEFAULT_BLOCK_EXPLORER_URL,
   [CHAIN_IDS.MEGAETH_MAINNET]: MEGAETH_DEFAULT_BLOCK_EXPLORER_URL,
   [CHAIN_IDS.TEMPO_MAINNET]: TEMPO_DEFAULT_BLOCK_EXPLORER_URL,
+  [CHAIN_IDS.ARC]: ARC_DEFAULT_BLOCK_EXPLORER_URL,
+  [CHAIN_IDS.ROBINHOOD_CHAIN]: ROBINHOOD_DEFAULT_BLOCK_EXPLORER_URL,
 } as const;
 
 export const CAIP_CHAINID_DEFAULT_BLOCK_EXPLORER_URL_MAP = Object.entries(
@@ -92,4 +100,7 @@ export const CHAINID_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL_MAP: BlockExplore
     [CHAIN_IDS.MEGAETH_MAINNET]:
       MEGAETH_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL,
     [CHAIN_IDS.TEMPO_MAINNET]: TEMPO_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL,
+    [CHAIN_IDS.ARC]: ARC_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL,
+    [CHAIN_IDS.ROBINHOOD_CHAIN]:
+      ROBINHOOD_DEFAULT_BLOCK_EXPLORER_HUMAN_READABLE_URL,
   } as const;

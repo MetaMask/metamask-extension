@@ -1,5 +1,6 @@
 import type { StorageAdapter } from '@metamask/storage-service';
-import { isObject, isValidJson, type Json } from '@metamask/utils';
+import { isObject, isValidJson } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import browser from 'webextension-polyfill';
 import { StorageAdapter as ExtensionStorageAdapter } from '../wallet-init/instance-options/storage-service';
 

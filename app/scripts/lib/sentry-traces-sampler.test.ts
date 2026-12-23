@@ -2,8 +2,10 @@ import {
   applySentryRemoteRates,
   resetSentryRemoteRates,
 } from '../../../shared/lib/sentry-remote-rates';
+import { TraceName } from '../../../shared/lib/trace';
 import {
   DEFAULT_TRANSACTION_SAMPLE_RATES,
+  SWAP_QUOTE_FETCH_SAMPLE_RATE,
   createTracesSampler,
   getTransactionSampleRate,
 } from './sentry-traces-sampler';
@@ -123,6 +125,73 @@ describe('createTracesSampler', () => {
     }
   });
 
+  it('keeps already-measured State Persist writes at full sample rate', () => {
+    delete process.env.SENTRY_SAMPLE_RATE_OVERRIDES;
+    const sampler = createTracesSampler({ defaultSampleRate });
+
+    expect(sampler({ name: 'State Persist' })).toBe(1);
+    expect(sampler({ name: 'State Persist' })).toBeGreaterThan(
+      defaultSampleRate,
+    );
+  });
+
+  it('samples each boot-time root at 0.1%', () => {
+    delete process.env.SENTRY_SAMPLE_RATE_OVERRIDES;
+    const sampler = createTracesSampler({ defaultSampleRate });
+
+    for (const name of [
+      TraceName.AccountsApiSupportedNetworksFetch,
+      TraceName.GeolocationFetch,
+      TraceName.PhishingListsUpdate,
+      TraceName.RampsInit,
+      TraceName.RemoteFeatureFlagsFetch,
+    ]) {
+      expect(sampler({ name })).toBe(0.001);
+    }
+  });
+
+  it('defaults useful-screen readiness to 1% regardless of parent sampling', () => {
+    delete process.env.SENTRY_SAMPLE_RATE_OVERRIDES;
+    const sampler = createTracesSampler({ defaultSampleRate });
+
+    expect(sampler({ name: TraceName.UsefulScreenReady })).toBe(0.01);
+    expect(
+      sampler({ name: TraceName.UsefulScreenReady, parentSampled: true }),
+    ).toBe(0.01);
+    expect(
+      sampler({ name: TraceName.UsefulScreenReady, parentSampled: false }),
+    ).toBe(0.01);
+  });
+
+  it('samples Perps preload transactions at 0.1% even with a sampled parent', () => {
+    delete process.env.SENTRY_SAMPLE_RATE_OVERRIDES;
+    const sampler = createTracesSampler({ defaultSampleRate });
+
+    for (const name of [
+      TraceName.PerpsMarketDataPreload,
+      TraceName.PerpsUserDataPreload,
+      TraceName.PerpsGetMarketDataWithPrices,
+    ]) {
+      expect(sampler({ name })).toBe(0.001);
+      // A pinned rate must not be bypassed by a sampled parent transaction.
+      expect(sampler({ name, parentSampled: true })).toBe(0.001);
+    }
+  });
+
+  it('pins the SwapBridge quote-fetch transaction to its own budget', () => {
+    delete process.env.SENTRY_SAMPLE_RATE_OVERRIDES;
+    const sampler = createTracesSampler({ defaultSampleRate });
+
+    expect(sampler({ name: TraceName.SwapQuoteFetch })).toBe(
+      SWAP_QUOTE_FETCH_SAMPLE_RATE,
+    );
+    // Without a pinned rate the `parentSampled` path returns 1, so a quote
+    // fetch nested under a sampled parent would be recorded at full rate.
+    expect(
+      sampler({ name: TraceName.SwapQuoteFetch, parentSampled: true }),
+    ).toBe(SWAP_QUOTE_FETCH_SAMPLE_RATE);
+  });
+
   it('throttles a transaction supplied purely via the env override', () => {
     process.env.SENTRY_SAMPLE_RATE_OVERRIDES = JSON.stringify({
       'Flagged Transaction': 0,
@@ -203,13 +272,13 @@ describe('sample-rate ceiling (emergency throttle)', () => {
     ).toBe(0);
   });
 
-  it('caps a positive parent decision (forceTransaction path) at the ceiling', () => {
+  it('keeps a positive parent decision whole, above the ceiling', () => {
     expect(
       getTransactionSampleRate(
         { name: 'Unlisted Transaction', parentSampled: true },
         ceilingOptions,
       ),
-    ).toBe(0.005);
+    ).toBe(1);
   });
 
   it('does not resurrect a negative parent decision', () => {
@@ -289,13 +358,29 @@ describe('createTracesSampler with the remote tracesSampleRate flag', () => {
     expect(sampler({ name: 'Boosted Transaction' })).toBe(0.001);
   });
 
-  it('caps a positive parent decision at the remote ceiling', async () => {
+  it('samples a span continuing a sampled parent at 1 under a remote rate of 0.01', async () => {
     const sampler = createTracesSampler({ defaultSampleRate });
-    await applyRemoteTracesSampleRate(0.001);
+    await applyRemoteTracesSampleRate(0.01);
 
     expect(sampler({ name: 'Unlisted Transaction', parentSampled: true })).toBe(
-      0.001,
+      1,
     );
+  });
+
+  it('sheds continued spans through the root decision under a remote throttle', async () => {
+    // The UI and the background both build their sampler with
+    // `createTracesSampler`, so one sampler stands in for both here.
+    const sampler = createTracesSampler({ defaultSampleRate });
+    await applyRemoteTracesSampleRate(0.01);
+
+    const rootRate = sampler({ name: 'UI Root' });
+    const keptContinuations =
+      rootRate * sampler({ name: 'Background Span', parentSampled: true }) +
+      (1 - rootRate) *
+        sampler({ name: 'Background Span', parentSampled: false });
+
+    expect(rootRate).toBe(0.01);
+    expect(keptContinuations).toBe(0.01);
   });
 
   it('leaves a zero-pinned transaction at zero under the ceiling', async () => {
@@ -303,6 +388,13 @@ describe('createTracesSampler with the remote tracesSampleRate flag', () => {
     await applyRemoteTracesSampleRate(0.001);
 
     expect(sampler({ name: 'AssetsDataSourceTiming' })).toBe(0);
+  });
+
+  it('keeps State Persist at 1 under a remote tracesSampleRate ceiling', async () => {
+    const sampler = createTracesSampler({ defaultSampleRate });
+    await applyRemoteTracesSampleRate(0.001);
+
+    expect(sampler({ name: 'State Persist' })).toBe(1);
   });
 
   it('falls back to build-time behavior when no remote rate is set', () => {
@@ -396,6 +488,16 @@ describe('createTracesSampler with the remote transactionSampleRates flag', () =
     });
 
     expect(sampler({ name: 'Boosted Transaction' })).toBe(0.001);
+  });
+
+  it('keeps State Persist at 1 under a remote per-name rate', async () => {
+    const sampler = createTracesSampler({ defaultSampleRate });
+    await applyRemoteRates({
+      tracesSampleRate: 0.01,
+      transactionSampleRates: { 'State Persist': 0.5 },
+    });
+
+    expect(sampler({ name: 'State Persist' })).toBe(1);
   });
 
   it('ignores a malformed flag value (safe no-op, build-time fallback)', async () => {

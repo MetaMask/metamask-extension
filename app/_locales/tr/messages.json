@@ -1,4 +1,8 @@
 {
+  "24hChange": {
+    "message": "24sa değişim",
+    "description": "Title for the 24 hour change of the token price"
+  },
   "CSS_loadingTakingTooLongActionText": {
     "message": "Sorun devam ederse MetaMask'i yeniden başlatın.",
     "description": "Second line of the message that is shown when the initial loading of the MetaMask UI takes a very long time."
@@ -8,7 +12,7 @@
     "description": "First line of the message that is shown when the initial loading of the MetaMask UI takes a very long time."
   },
   "QRHardwarePubkeyAccountOutOfRange": {
-    "message": "Başka hesap yok. Aşağıda listelenmeyen başka bir hesaba erişmek istiyorsanız lütfen donanım cüzdanınızı yeniden bağlayın ve seçin."
+    "message": "Başka hesap yok. Aşağıda listelenmeyen başka bir hesaba erişmek için donanım cüzdanınızı yeniden bağlayın ve seçin."
   },
   "QRHardwareScanInstructions": {
     "message": "QR kodunu kameranızın önüne getirin. Ekran bulanık, ancak bu okumayı etkilemeyecektir."
@@ -48,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "1 hesabı göster"
   },
-  "about": {
-    "message": "Hakkında"
-  },
   "aboutMetaMask": {
     "message": "MetaMask Hakkında"
   },
@@ -59,10 +60,6 @@
   },
   "acceptAndClose": {
     "message": "Kabul et ve kapat"
-  },
-  "acceptTermsOfUse": {
-    "message": "$1 bölümünü okudum ve kabul ediyorum",
-    "description": "$1 is the `terms` message"
   },
   "accessRestrictedContactSupport": {
     "message": "Destek ile iletişime geç"
@@ -104,6 +101,10 @@
   },
   "accountIdenticon": {
     "message": "Hesap simgesi"
+  },
+  "accountImported": {
+    "message": "Hesap içe aktarıldı",
+    "description": "Success toast shown after a private key or JSON account is imported"
   },
   "accountName": {
     "message": "Hesap adı"
@@ -167,6 +168,9 @@
   },
   "activity": {
     "message": "İşlem Geçmişi"
+  },
+  "activityAndNonceDataDeleted": {
+    "message": "İşlem geçmişi ve nonce verileri silindi"
   },
   "activityEmptyDescription": {
     "message": "İlk token takas işleminizi bugün yapın."
@@ -476,6 +480,46 @@
   },
   "activity_marketShort_success_title": {
     "message": "Short kapatıldı - piyasa"
+  },
+  "activity_moneyAccountDeposit_failed_description": {
+    "message": "Alıcı: Money account hesabı"
+  },
+  "activity_moneyAccountDeposit_failed_title": {
+    "message": "Para yatırma işlemi başarısız oldu"
+  },
+  "activity_moneyAccountDeposit_pending_description": {
+    "message": "Alıcı: Money account hesabı"
+  },
+  "activity_moneyAccountDeposit_pending_title": {
+    "message": "$1 yatırılıyor",
+    "description": "$1 is the token symbol"
+  },
+  "activity_moneyAccountDeposit_success_description": {
+    "message": "Alıcı: Money account hesabı"
+  },
+  "activity_moneyAccountDeposit_success_title": {
+    "message": "$1 yatırıldı",
+    "description": "$1 is the token symbol"
+  },
+  "activity_moneyAccountWithdraw_failed_description": {
+    "message": "Gönderen: Money account hesabı"
+  },
+  "activity_moneyAccountWithdraw_failed_title": {
+    "message": "Alınamadı"
+  },
+  "activity_moneyAccountWithdraw_pending_description": {
+    "message": "Gönderen: Money account hesabı"
+  },
+  "activity_moneyAccountWithdraw_pending_title": {
+    "message": "$1 alınıyor",
+    "description": "$1 is the token symbol"
+  },
+  "activity_moneyAccountWithdraw_success_description": {
+    "message": "Gönderen: Money account hesabı"
+  },
+  "activity_moneyAccountWithdraw_success_title": {
+    "message": "$1 alındı",
+    "description": "$1 is the token symbol"
   },
   "activity_nftBuy_failed_title": {
     "message": "Alış işlemi başarısız oldu"
@@ -1100,9 +1144,6 @@
   "addAUrl": {
     "message": "URL ekle"
   },
-  "addAWallet": {
-    "message": "Bir cüzdan ekleyin"
-  },
   "addAccount": {
     "message": "Hesap ekleyin"
   },
@@ -1210,82 +1251,14 @@
   "addWallet": {
     "message": "Cüzdan ekle"
   },
-  "add_device_error_connection": {
-    "message": "Telefonunuzla güvenli bir bağlantı sürdüremedik. İnternet bağlantınızı kontrol edip tekrar deneyin."
-  },
-  "add_device_error_expired": {
-    "message": "Bu senkronizasyon oturumunun süresi doldu. Yeni bir QR kodu oluşturmak için yeniden başlatın."
-  },
-  "add_device_error_generic": {
-    "message": "Telefonunuzla senkronizasyon gerçekleştirilirken bir şeyler ters gitti. Lütfen tekrar deneyin."
-  },
   "add_device_error_invalid_code": {
-    "message": "Doğrulama kodu yanlıştı. Telefonunuzla senkronizasyonu denemek için yeniden başlatın."
-  },
-  "add_device_error_rejected": {
-    "message": "Senkronizasyon telefonunuzda iptal edildi. Senkronizasyonu denemek için yeniden başlatın."
-  },
-  "add_device_error_sync_failed": {
-    "message": "Hesaplarınızı telefonunuza senkronize etme işlemini tamamlayamadık. Lütfen tekrar deneyin."
-  },
-  "add_device_error_title": {
-    "message": "Senkronizasyon tamamlanamadı"
-  },
-  "add_device_success_desc_imported_plural": {
-    "message": "$1 içe aktarılan hesap telefonunuza senkronize edildi.",
-    "description": "$1 is the number of imported accounts. Used when only imported accounts were synced"
-  },
-  "add_device_success_desc_imported_singular": {
-    "message": "1 içe aktarılan hesap telefonunuza senkronize edildi.",
-    "description": "Used when a single imported account was synced"
-  },
-  "add_device_success_desc_wallet_plural": {
-    "message": "$1 cüzdan telefonunuza senkronize edildi.",
-    "description": "$1 is the number of wallets. Used when only wallets were synced"
-  },
-  "add_device_success_desc_wallet_plural_imported_plural": {
-    "message": "$1 cüzdan ve $2 içe aktarılan hesap telefonunuza senkronize edildi.",
-    "description": "$1 is the number of wallets, $2 is the number of imported accounts"
-  },
-  "add_device_success_desc_wallet_plural_imported_singular": {
-    "message": "$1 cüzdan ve 1 içe aktarılan hesap telefonunuza senkronize edildi.",
-    "description": "$1 is the number of wallets. Used when multiple wallets and a single imported account were synced"
-  },
-  "add_device_success_desc_wallet_singular": {
-    "message": "1 cüzdan telefonunuza senkronize edildi.",
-    "description": "Used when a single wallet was synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_plural": {
-    "message": "1 cüzdan ve $1 içe aktarılan hesap telefonunuza senkronize edildi.",
-    "description": "$1 is the number of imported accounts. Used when a single wallet and multiple imported accounts were synced"
-  },
-  "add_device_success_desc_wallet_singular_imported_singular": {
-    "message": "1 cüzdan ve 1 içe aktarılan hesap telefonunuza senkronize edildi.",
-    "description": "Used when a single wallet and a single imported account were synced"
-  },
-  "add_device_success_title": {
-    "message": "Cihaz eşleştirildi"
-  },
-  "add_device_syncing_desc": {
-    "message": "Seçili hesaplarınız telefonunuza gönderiliyor."
+    "message": "Bu kod yanlış. Tekrar deneyin."
   },
   "add_device_syncing_title": {
     "message": "Hesaplar içe aktarılıyor"
   },
   "add_device_try_again": {
-    "message": "Tekrar deneyin"
-  },
-  "add_device_validating_desc": {
-    "message": "Telefonunuzla güvenli, şifrelenmiş bağlantı kuruluyor."
-  },
-  "add_device_validating_title": {
-    "message": "Cihazlar eşleştiriliyor"
-  },
-  "add_wallets": {
-    "message": "Nelerin senkronize edileceğini seçin"
-  },
-  "add_wallets_desc": {
-    "message": "Telefonunuza aktarılacak cüzdanları ve hesapları seçin. Bunu daha sonra değiştirebilirsiniz."
+    "message": "Yeni kod al"
   },
   "added": {
     "message": "Eklendi"
@@ -1380,9 +1353,6 @@
   "advancedGasPriceModalTitle": {
     "message": "Gelişmiş ağ ücreti"
   },
-  "advancedGasPriceTitle": {
-    "message": "Gaz fiyatı"
-  },
   "advancedPermissionSmallCase": {
     "message": "gelişmiş izin"
   },
@@ -1438,6 +1408,9 @@
   "alertDisableTooltip": {
     "message": "\"Ayarlar > Uyarılar\" kısmında değiştirilebilir"
   },
+  "alertInsufficientPayMethodBalance": {
+    "message": "Daha az miktar girin veya farklı bir ödeme yöntemi kullanın."
+  },
   "alertInsufficientPayTokenBalance": {
     "message": "Yetersiz bakiye"
   },
@@ -1457,6 +1430,12 @@
   "alertMessageAddressTrustSignalMalicious": {
     "message": "Güvenlik ortakları bu adresi kötü amaçlı faaliyet olarak işaretledi."
   },
+  "alertMessageAddressTrustSignalMaliciousWithAddress": {
+    "message": "Güvenlik ortakları bu adresi $1 kötü amaçlı faaliyet olarak işaretledi."
+  },
+  "alertMessageAddressTrustSignalWarningWithAddress": {
+    "message": "Güvenlik ortaklarının bu adresi doğrulamak için yeterli geçmişi yok $1."
+  },
   "alertMessageBurnAddress": {
     "message": "Varlıklarınızı bir yakım adresine gönderiyorsunuz. Devam ederseniz varlıklarınızı kaybedeceksiniz."
   },
@@ -1469,11 +1448,17 @@
   "alertMessageGasFeeLow": {
     "message": "Düşük bir ücret seçerken işlemlerin daha yavaş olmasını ve bekleme sürelerinin daha uzun olmasını bekleyebilirsiniz. Daha hızlı işlemler için Piyasa veya Agresif ücret seçeneklerini seçin."
   },
-  "alertMessageGasTooLow": {
-    "message": "Bu işlemle devam etmek için gaz limitini 21000 veya üzeri olacak şekilde artırmanız gerekecek."
+  "alertMessageGasLimitBelowMinimum": {
+    "message": "Bu işlemle devam etmek için gaz limitini 12000 veya üzeri olacak şekilde artırmanız gerekecek."
   },
   "alertMessageInsufficientBalanceWithNativeCurrency": {
     "message": "Hesabınızda ağ ücretlerini ödemek için yeterli $1 yok."
+  },
+  "alertMessageNestedAddressTrustSignalMaliciousWithAddress": {
+    "message": "Güvenlik ortakları iç içe geçmiş bir adresi $1 kötü amaçlı faaliyet olarak işaretledi."
+  },
+  "alertMessageNestedAddressTrustSignalWarningWithAddress": {
+    "message": "Güvenlik ortaklarının bu iç içe geçmiş adresi doğrulamak için yeterli geçmişi yok $1."
   },
   "alertMessageNoGasPrice": {
     "message": "Siz ücreti manuel olarak güncelleyene dek bu işleme devam edemiyoruz."
@@ -1550,6 +1535,12 @@
   "alertReasonMultipleApprovals": {
     "message": "Gereksiz izin"
   },
+  "alertReasonNestedAddressTrustSignalMalicious": {
+    "message": "İç içe geçmiş adres yüksek riskli olarak işaretlendi"
+  },
+  "alertReasonNestedAddressTrustSignalWarning": {
+    "message": "Sınırlı iç içe geçmiş adres sinyali"
+  },
   "alertReasonNoGasPrice": {
     "message": "Ücret tahmini mevcut değil"
   },
@@ -1623,12 +1614,6 @@
   "amount": {
     "message": "Tutar"
   },
-  "amountReceived": {
-    "message": "Alınan tutar"
-  },
-  "amountSent": {
-    "message": "Gönderilen tutar"
-  },
   "andForListItems": {
     "message": "$1 ve $2",
     "description": "$1 is the first item, $2 is the last item in a list of items. Used in Snap Install Warning modal."
@@ -1688,6 +1673,12 @@
     "message": "$2 için $1 üzerinde onaylandı",
     "description": "$1 is the approval date for a permission. $2 is the AvatarGroup component displaying account images."
   },
+  "arcUsageNoticeDescription": {
+    "message": "Arc'a hoş geldiniz! Arc zincirini kullanımınızı kolaylaştırmak ve doğrulamak amacıyla Arc ekibi ile bilgi paylaşabiliriz."
+  },
+  "arcUsageNoticeTitle": {
+    "message": "Uyarı"
+  },
   "areYouSure": {
     "message": "Emin misiniz?"
   },
@@ -1731,15 +1722,9 @@
   "assets": {
     "message": "Varlıklar"
   },
-  "assetsDescription": {
-    "message": "Cüzdanınızdaki tokenlar otomatik algılansın, NFT'ler gösterilsin ve toplu hesap bakiye güncellemeleri alınsın"
-  },
   "asterdexReferralSubtitle": {
     "message": "MetaMask referans kodu ile işlemlerde %4'e varan iade alın.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
-  },
-  "attemptToCancelSwapForFree": {
-    "message": "Swap işlemini ücretsiz iptal etme girişimi"
   },
   "attributes": {
     "message": "Özellikler"
@@ -1783,14 +1768,14 @@
   "available": {
     "message": "kullanılabilir"
   },
-  "average": {
-    "message": "Ortalama"
-  },
   "back": {
     "message": "Geri"
   },
   "backToSafety": {
     "message": "Güvenliğe geri dön"
+  },
+  "backToWallet": {
+    "message": "Cüzdana geri dön"
   },
   "backUpIncomplete": {
     "message": "Yedekleme tamamlanmadı"
@@ -1828,6 +1813,9 @@
   "backupAndSyncFeatureContacts": {
     "message": "Kişiler"
   },
+  "backupAndSyncFeatureRamps": {
+    "message": "Al ve sat emirleri"
+  },
   "backupAndSyncManageWhatYouSync": {
     "message": "Neleri senkronize ettiğinizi yönetin"
   },
@@ -1852,6 +1840,9 @@
   "balanceOutdated": {
     "message": "Bakiye güncel olmayabilir"
   },
+  "balanceUnavailable": {
+    "message": "Bakiye kullanılamıyor"
+  },
   "baseFee": {
     "message": "Baz ücret"
   },
@@ -1860,11 +1851,11 @@
   },
   "basicConfigurationDescription": {
     "message": "MetaMask, internet hizmetleri üzerinden token bilgileri ve gaz ayarları gibi temel özellikler sunar. İnternet hizmetlerini kullandığınızda IP adresiniz, bu durumda MetaMask ile, paylaşılır. Bu tıpkı herhangi bir web sitesini ziyaret ettiğinizde olduğu gibidir. MetaMask bu verileri geçici olarak kullanır ve verilerinizi hiçbir zaman satmaz. Bir VPN kullanabilir veya bu hizmetleri kapatabilirsiniz ancak bu durum MetaMask deneyiminizi etkileyebilir. Daha fazla bilgi için $1 bölümümüzü okuyun.",
-    "description": "$1 is to be replaced by the message for privacyMsg, and will link to https://consensys.io/privacy-policy"
+    "description": "$1 is to be replaced by the message for privacyMsg, and will link to https://metamask.com/privacy-notice"
   },
   "basicConfigurationDescriptionV2": {
     "message": "Token bilgileri ve gaz ayarları gibi temel özellikleri içerir. En iyi deneyim için bu özelliği açık tutun. Daha fazla bilgi almak için $1 bölümümüzü okuyun.",
-    "description": "$1 is to be replaced by the message for privacyMsg, and will link to https://consensys.io/privacy-policy"
+    "description": "$1 is to be replaced by the message for privacyMsg, and will link to https://metamask.com/privacy-notice"
   },
   "basicConfigurationLabel": {
     "message": "Temel işlevsellik"
@@ -1886,6 +1877,44 @@
   },
   "basicConfigurationModalHeadingOn": {
     "message": "Temel işlevselliği aç"
+  },
+  "basicFunctionalityIsOn": {
+    "message": "Temel işlevsellik açık"
+  },
+  "basicFunctionalityMigrationModalTitle": {
+    "message": "Ayarlarımızı güncelledik"
+  },
+  "basicFunctionalityMigrationSocialModalBlogPostLink": {
+    "message": "blog yayınımızda okuyabilirsiniz"
+  },
+  "basicFunctionalityMigrationSocialModalBody1": {
+    "message": "Google, Apple veya Telegram ile giriş yaptığınız için e-posta adresiniz (veya Telegram kullanıcı adınız) artık cüzdan adreslerinizle birlikte MetaMask profilinize kaydedilir. Bu, hesabınızın MetaMask özellikleri genelinde tutarlı bir şekilde çalışmasını sağlar. Sosyal medya hesabı ile yapılan girişler için Temel İşlevsellik açık kalmaya devam eder. Anahtarlarınız ise hâlä sadece size aittir."
+  },
+  "basicFunctionalityMigrationSocialModalBody2": {
+    "message": "Daha fazla bilgi için $1 ve $2 bölümlerimizi okuyabilirsiniz.",
+    "description": "$1 is the blog post link, $2 is the Privacy Notice link"
+  },
+  "basicFunctionalityMigrationSocialModalPrivacyNoticeLink": {
+    "message": "Gizlilik Bildirisi"
+  },
+  "basicFunctionalityMigrationSocialModalTitle": {
+    "message": "Sosyal medya hesapları ile giriş konusunda yapılan güncellemeler"
+  },
+  "basicFunctionalityMigrationToastDescription": {
+    "message": "Gizlilik seçenekleriniz artık \"Temel İşlevsellik\" adı altında tek bir ayarda toplandı. Önceki ayarlarınıza göre $1 olarak ayarlandı. $2 bölümünde dilediğiniz zaman değiştirebilirsiniz. $3.",
+    "description": "$1 is the Basic Functionality state. $2 is the Settings > Privacy link. $3 is the blog post link."
+  },
+  "basicFunctionalityMigrationToastDisabled": {
+    "message": "kapalı"
+  },
+  "basicFunctionalityMigrationToastEnabled": {
+    "message": "açık"
+  },
+  "basicFunctionalityMigrationToastLearnMore": {
+    "message": "Daha fazla bilgi edin"
+  },
+  "basicFunctionalityMigrationToastSettingsLink": {
+    "message": "Ayarlar > Gizlilik"
   },
   "basicFunctionalityRequired_description": {
     "message": "Bu özellik temel işlevsellik kapalıyken kullanılamaz. Açmak için aşağıdaki aç-kapa düğmesini kullanın."
@@ -1997,15 +2026,8 @@
     "message": "Varlık",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
   },
-  "blockExplorerSwapAction": {
-    "message": "Takas",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
-  },
   "blockExplorerUrl": {
     "message": "Blok Gezgini URL adresi"
-  },
-  "blockExplorerUrlDefinition": {
-    "message": "Bu ağ için blok gezgini olarak kullanılan URL adresi."
   },
   "blockExplorerView": {
     "message": "Hesabı şurada görüntüleyin: $1",
@@ -2146,9 +2168,6 @@
   "bridgeLowestCost": {
     "message": "En düşük maliyet"
   },
-  "bridgeMalicious": {
-    "message": "Kötü amaçlı"
-  },
   "bridgeMaliciousTokenTitle": {
     "message": "Kötü amaçlı tokenlar"
   },
@@ -2226,7 +2245,7 @@
     "message": "İşleminizin boyutundan ve kullanılabilir likiditeden dolayı piyasa fiyatından yaklaşık $1 daha az alacaksınız. Bu zaten teklifinize dahil edilmiştir."
   },
   "bridgePriceImpactNormalDescription": {
-    "message": "Bu, işleminizin bir tokenın piyasa fiyatını nasıl değiştirdiğini gösterir. İşlem boyutuna, mevcut likiditeye ve sağlayıcı ücretlerine bağlıdır. MetaMask fiyat etkisini kontrol etmez."
+    "message": "Bu, işleminizin bir tokenın piyasa fiyatını nasıl değiştirdiğini ifade eder. Bu durum; işlem boyutuna, mevcut likiditeye ve sağlayıcı ücretlerine bağlıdır. MetaMask fiyat etkisini kontrol etmez."
   },
   "bridgePriceImpactTooltipTitle": {
     "message": "Fiyat etkisi"
@@ -2392,7 +2411,7 @@
     "message": "Hedef hesap seçin"
   },
   "bridgeSelectDifferentQuote": {
-    "message": "Lütfen farklı bir teklif seçin."
+    "message": "Farklı bir teklif seçin."
   },
   "bridgeSelectNetwork": {
     "message": "Ağ seç"
@@ -2429,9 +2448,6 @@
     "message": "Önce Stellar ağında $1 varlığını etkinleştirin",
     "description": "Title of the Stellar trustline warning on cross-chain swaps. $1 is the destination token symbol."
   },
-  "bridgeSuspicious": {
-    "message": "Şüpheli"
-  },
   "bridgeSuspiciousTokenTitle": {
     "message": "Şüpheli tokenlar"
   },
@@ -2454,7 +2470,7 @@
     "message": "İzin verilen maksimumu kullanın"
   },
   "bridgeValidationInsufficientGasMessage": {
-    "message": "Bu köprü için gaz ücretini ödemeye yetecek $1 yok. Daha küçük bir tutar girin veya daha fazla $1 satın alın."
+    "message": "Bu köprü için ağ ücretini ödemeye yetecek $1 yok. Daha küçük bir tutar girin veya daha fazla $1 satın alın."
   },
   "bridgeValidationInsufficientGasTitle": {
     "message": "Gaz için daha fazla $1 gerekli"
@@ -2525,14 +2541,19 @@
   "chainId": {
     "message": "Zincir Kimliği"
   },
-  "chainIdDefinition": {
-    "message": "Zincir kimliği, bu ağda işlemleri imzalamak için kullanılır."
-  },
   "chainIdExistsErrorMsg": {
     "message": "Bu Zincir Kimliği şu anda $1 ağı tarafından kullanılıyor."
   },
   "chainListReturnedDifferentTickerSymbol": {
     "message": "Bu token sembolü, girilen ağ adı veya zincir kimliği ile eşleşmiyor. Pek çok popüler token benzer sembolleri kullanır ve dolandırıcılar, karşılığında daha değerli bir token gönderecekleri yönünde sizi kandırmak için bunları kullanabilirler. Devam etmeden önce her şeyi doğrulayın."
+  },
+  "chainlistEnterNetworkDetailsManually": {
+    "message": "Ağ bilgilerini manuel olarak girin",
+    "description": "Subtitle for keeping a typed network name that is not on Chainlist."
+  },
+  "chainlistEnterRpcUrlManually": {
+    "message": "RPC bilgilerini manuel olarak girin",
+    "description": "Subtitle for keeping a typed RPC URL that is not on Chainlist."
   },
   "chainlistLearnHowToStaySafe": {
     "message": "Nasıl güvende kalacağınızı öğrenin.",
@@ -2545,6 +2566,22 @@
   "chainlistNetworkDetails": {
     "message": "Sembol: $1 · Kimlik: $2",
     "description": "$1 is the native currency symbol and $2 is the network chain ID."
+  },
+  "chainlistNoMatches": {
+    "message": "ChainList'ten eşleşme yok",
+    "description": "Shown when Chainlist has no match for the text typed in the network name or RPC URL field."
+  },
+  "chainlistRpcDataSourceBanner": {
+    "message": "RPC verileri ChainList'ten alınır. Eklemeden önce her zaman doğrulayın. $1",
+    "description": "Informational banner in the Add RPC URL Chainlist suggestions. $1 is the 'Learn how to stay safe.' link."
+  },
+  "chainlistUseTypedNetworkName": {
+    "message": "Ağ adı olarak \"$1\" kullanın",
+    "description": "Action that keeps the typed network name and closes Chainlist suggestions. $1 is the typed name."
+  },
+  "chainlistUseTypedRpcUrl": {
+    "message": "RPC URL olarak \"$1\" kullanın",
+    "description": "Action that keeps the typed RPC URL and closes Chainlist suggestions. $1 is the typed URL."
   },
   "changeInSettings": {
     "message": "Ayarlarda değiştir"
@@ -2564,12 +2601,32 @@
   "changePasswordWarningDescription": {
     "message": "Burada şifrenizi değiştirdiğinizde MetaMask kullandığınız diğer cihazlarda kilitlenir. Yeni şifrenizle tekrar oturum açmanız gerekir."
   },
+  "chartNoData": {
+    "message": "Grafik verileri yok",
+    "description": "Title shown when advanced chart fails to load"
+  },
+  "chartNoDataDescription": {
+    "message": "Grafiği yükleyemedik. Çizgi moduna geçmeyi deneyin.",
+    "description": "Description shown when advanced chart fails to load, suggesting user switch to line chart"
+  },
+  "chartTypeCandlestick": {
+    "message": "Mum grafiği",
+    "description": "Accessible label for the candlestick chart type toggle button on the token details page chart"
+  },
+  "chartTypeLine": {
+    "message": "Çizgi grafiği",
+    "description": "Accessible label for the line chart type toggle button on the token details page chart"
+  },
   "checkNetworkConnectivity": {
     "message": "Ağ bağlantısını kontrol edin."
   },
   "checkNetworkConnectivityOr": {
     "message": "Ağ bağlantısını kontrol edin veya $1.",
     "description": "$1 is a link to update the network."
+  },
+  "chooseJsonFile": {
+    "message": "JSON dosyası seçin",
+    "description": "Button to select a JSON file when importing an account"
   },
   "chromeRequiredForHardwareWallets": {
     "message": "Donanım Cüzdanınıza bağlamak için MetaMask'ı Google Chrome'da kullanmanız gerekir."
@@ -2583,15 +2640,24 @@
   "clearActivityDescription": {
     "message": "Bu işlem hesabın nonce verilerini sıfırlar ve cüzdanınızdaki aktivite sekmesinden verileri siler. Sadece geçerli hesap ve ağ etkilenecektir. Bakiyeleriniz ve gelen işlemleriniz değişmeyecektir."
   },
+  "clearClipboard": {
+    "message": "Panoyu temizle"
+  },
   "clearFilters": {
     "message": "Filtreleri temizle"
   },
   "click": {
     "message": "Daha fazla bilgi için"
   },
-  "clickToConnectLedgerViaWebHID": {
-    "message": "WebHID üzerinden Ledger'ınızı bağlamak için tıklayın",
-    "description": "Text that can be clicked to open a browser popup for connecting the ledger device via webhid"
+  "clickHere": {
+    "message": "Buraya tıklayın",
+    "description": "Link to help when a JSON account import is not working"
+  },
+  "clipboardClearFailed": {
+    "message": "Pano temizlenemedi. Tekrar deneyin."
+  },
+  "clipboardCleared": {
+    "message": "Pano temizlendi"
   },
   "close": {
     "message": "Kapat"
@@ -2671,9 +2737,6 @@
   "confirmFieldNeverExpires": {
     "message": "Asla süresi dolmaz"
   },
-  "confirmFieldPaymaster": {
-    "message": "Ücreti ödeyen taraf"
-  },
   "confirmFieldPeriodDurationBiWeekly": {
     "message": "İki Haftada Bir"
   },
@@ -2698,9 +2761,6 @@
   },
   "confirmFieldTooltipJustification": {
     "message": "Web sitesi tarafından taleple ilgili sağlanan gerekçe"
-  },
-  "confirmFieldTooltipPaymaster": {
-    "message": "Bu işlemin ücreti paymaster akıllı sözleşmesi tarafından ödenecektir."
   },
   "confirmFieldTotalExposure": {
     "message": "Toplam risk"
@@ -2865,7 +2925,7 @@
     "message": "Bir donanım cüzdanı bağlayın"
   },
   "connectAHardwareWalletDescription": {
-    "message": "USB veya QR Kodu kullanımı"
+    "message": "USB veya QR kodu kullanarak"
   },
   "connectAnyway": {
     "message": "Yine de bağlan"
@@ -3000,8 +3060,9 @@
   "contractInteraction": {
     "message": "Sözleşme Etkileşimi"
   },
-  "convertAgain": {
-    "message": "Tekrar dönüştür"
+  "convert": {
+    "message": "Dönüştür",
+    "description": "Label for the source token row in deposit confirmations"
   },
   "convertTokenToNFTDescription": {
     "message": "Bu varlığın bir NFT olduğunu tespit ettik. MetaMask artık NFT'ler için tam yerel desteğe sahiptir. Bunu token listenizden çıkarmak ve NFT olarak eklemek ister misiniz?"
@@ -3015,14 +3076,14 @@
   "copiedToClipboard": {
     "message": "Panoya kopyalandı"
   },
+  "copy": {
+    "message": "Kopyala"
+  },
   "copyAddress": {
     "message": "Adresi panoya kopyala"
   },
   "copyAddressShort": {
     "message": "Adresi kopyala"
-  },
-  "copyPrivateKey": {
-    "message": "Özel anahtarı kopyala"
   },
   "copyToClipboard": {
     "message": "Panoya kopyala"
@@ -3079,8 +3140,20 @@
     "message": "Yukarıdakilerin hiçbiri işe yaramazsa $1",
     "description": "Footer on the critical error screen. $1 is the 'contact support' link."
   },
+  "criticalErrorRecoverAccounts": {
+    "message": "Hesapları kurtar"
+  },
   "criticalErrorReinstallMetamask": {
     "message": "MetaMask'i geri yükleyin"
+  },
+  "criticalErrorResetMetaMaskState": {
+    "message": "MetaMask Durumunu Sıfırla"
+  },
+  "criticalErrorStateCorruptionRecoverMessage": {
+    "message": "Hesap kurtarma işlemi mevcut ayarlarınızı ve tercihlerinizi siler."
+  },
+  "criticalErrorStateCorruptionResetMessage": {
+    "message": "MetaMask durumu sıfırlandığında mevcut hesaplarınız, ayarlarınız ve tercihleriniz silinir."
   },
   "criticalErrorStillHavingIssues": {
     "message": "Hala sorun mu yaşıyorsunuz?"
@@ -3098,14 +3171,8 @@
   "currencySymbol": {
     "message": "Para birimi sembolü"
   },
-  "currencySymbolDefinition": {
-    "message": "Bu ağın para birimi için görüntülenen sembol."
-  },
   "current": {
     "message": "Mevcut"
-  },
-  "currentAccountNotConnected": {
-    "message": "Mevcut hesabınız bağlı değil"
   },
   "currentEstimatedBaseFee": {
     "message": "Geçerli: $1 GWEI"
@@ -3157,9 +3224,6 @@
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Mevcut tokenların sahteleri de dahil olmak üzere herkes bir token oluşturabilir. $1 hakkında bilgi edinin"
   },
-  "customerSupport": {
-    "message": "müşteri hizmetleri"
-  },
   "dappSuggested": {
     "message": "Önerilen site"
   },
@@ -3198,7 +3262,7 @@
     "message": "Pazarlama amacıyla veri toplama"
   },
   "dataCollectionForMarketingDescription": {
-    "message": "MetaMetrics'i, pazarlama iletişimlerimizle nasıl etkileşimde bulunduğunuzu öğrenmek için kullanacağız. İlgili haberleri (ürün özellikleri ve diğer materyaller gibi) paylaşabiliriz."
+    "message": "Size gönderdiğimiz güncellemeleri kişiselleştirmek için pazarlama iletişimlerimizle etkileşiminiz hakkında veri toplarız."
   },
   "dataCollectionForMarketingDescriptionSocialLogin": {
     "message": "E-posta yoluyla dahil olmak üzere ürün güncellemeleri, ipuçları ve haberleri alın. Etkileşimlerinizi yaptığımız paylaşımları iyileştirmek için kullanabiliriz."
@@ -3250,6 +3314,12 @@
   "deepLinkQrBatchSellTitle": {
     "message": "Mobilde toplu satışı aç"
   },
+  "deepLinkQrLimitOrderDescription": {
+    "message": "Limit Emirleri MetaMask mobilde kullanılabilir. Kullanmak için bu kodu mobil cihazınızla tarayın."
+  },
+  "deepLinkQrLimitOrderTitle": {
+    "message": "Limit Emirlerini mobilde aç"
+  },
   "deepLinkQrPredictDescription": {
     "message": "MetaMask Tahmin Piyasalarına erişim sağlamak için mobil cihazınızda QR kodunu tarayın."
   },
@@ -3287,7 +3357,7 @@
   },
   "deepLink_Error404_CTA_LinkText": {
     "message": "MetaMask’in en son sürümüne güncelleyin",
-    "description": "Part of `deepLink_Error404_CTA`. The text links to https://support.metamask.io/configure/wallet/how-to-update-the-version-of-metamask/"
+    "description": "Part of `deepLink_Error404_CTA`. The text links to https://support.metamask.com/configure/wallet/how-to-update-the-version-of-metamask/"
   },
   "deepLink_ErrorMissingUrl": {
     "message": "Gidilecek url adresi sunulmadı."
@@ -3300,6 +3370,12 @@
   },
   "deepLink_GoToTheHomePageButton": {
     "message": "Ana sayfaya git"
+  },
+  "deepLink_MobileShareDescription": {
+    "message": "Bu bağlantıyı MetaMask Mobil'de açmak için mobil cihazınızla bu QR kodunu tarayın."
+  },
+  "deepLink_MobileShareTitle": {
+    "message": "MetaMask Mobil'de devam et"
   },
   "deepLink_RedirectingToMetaMask": {
     "message": "Yeniden MetaMask'e yönlendiriliyor"
@@ -3323,6 +3399,9 @@
   "deepLink_theHomePage": {
     "message": "ana sayfa"
   },
+  "deepLink_theMoneyDepositPage": {
+    "message": "Para yatırma sayfası"
+  },
   "deepLink_theMoneyPage": {
     "message": "Para sayfası"
   },
@@ -3335,6 +3414,9 @@
   "deepLink_theNotificationsPage": {
     "message": "bildirimler sayfası"
   },
+  "deepLink_theNotificationsSettingsPage": {
+    "message": "bildirim ayarları sayfası"
+  },
   "deepLink_theOnboardingPage": {
     "message": "hesap kurulum sayfası"
   },
@@ -3346,6 +3428,9 @@
   },
   "deepLink_thePredictPage": {
     "message": "tahmin piyasaları sayfası"
+  },
+  "deepLink_thePrivacySettingsPage": {
+    "message": "gizlilik ayarları sayfası"
   },
   "deepLink_theRewardsPage": {
     "message": "MetaMask Ödüller sayfası"
@@ -3419,28 +3504,21 @@
   "deleteMetaMetricsData": {
     "message": "MetaMetrics verilerini sil"
   },
-  "deleteMetaMetricsDataDescription": {
-    "message": "Bu işlem, bu cihazdaki kullanımınızla ilişkili geçmiş MetaMetrics verilerini silecektir. Bu veriler silindikten sonra cüzdanınız ve hesaplarınız tam olarak şu anda oldukları gibi kalacaktır. Bu süreç 30 güne kadar sürebilir. $1 bölümümüzü görüntüleyin.",
-    "description": "$1 will have text saying Privacy Policy "
-  },
   "deleteMetaMetricsDataDescriptionV2": {
-    "message": "Bu işlem, cüzdanınızla ilişkili geçmiş MetaMetrics verilerini siler. MetaMetrics, anonimleştirilmiş kullanım ve tanı verilerini içerir. Cüzdanınız ve hesaplarınız aynı kalır. Bu işlem 30 güne kadar sürebilir. $1 bölümümüzü görüntüleyin.",
+    "message": "Bu işlem, cüzdanınızla ilişkilendirilmiş geçmiş MetaMetrics verilerini siler. MetaMetrics, anonimleştirilmiş kullanım ve tanılama verilerini içerir. Cüzdanınız ve hesaplarınız tam olarak şu anda olduğu gibi kalacaktır. Bu işlem 30 güne kadar sürebilir. Bakınız: $1.",
     "description": "$1 will have text saying Privacy Policy "
   },
   "deleteMetaMetricsDataErrorDesc": {
-    "message": "Bu talep analitik bir sistem sunucusu sorunundan dolayı şu anda tamamlanamıyor, lütfen daha sonra tekrar deneyin."
-  },
-  "deleteMetaMetricsDataErrorTitle": {
-    "message": "Şu anda bu verileri silemiyoruz"
+    "message": "Bu istek, bir analitik sistem sunucusu sorunu nedeniyle şu anda tamamlanamıyor. Daha sonra tekrar deneyin."
   },
   "deleteMetaMetricsDataErrorToast": {
     "message": "Silinemiyor"
   },
-  "deleteMetaMetricsDataModalDesc": {
-    "message": "Tüm MetaMetrics verilerini kaldırmak üzeresiniz. Emin misiniz?"
-  },
   "deleteMetaMetricsDataModalTitle": {
     "message": "MetaMetrics verilerini sil?"
+  },
+  "deleteMetaMetricsDataPrivacyNotice": {
+    "message": "Gizlilik Bildirisi"
   },
   "deleteMetaMetricsDataRequestedDescription": {
     "message": "$1 tarihinde bir silme işlemi başlattınız. Bu işlem 30 güne kadar sürebilir. $2 bölümünü görüntüleyin.",
@@ -3497,7 +3575,7 @@
     "message": "Devre dışı bırak"
   },
   "disabledGasOptionToolTipMessage": {
-    "message": "Orijinal gas ücretinden minimum %10 artışı karşılamadığından \"$1\" devre dışı bırakıldı.",
+    "message": "Orijinal ağ ücretine göre minimum %10 artış şartını karşılamadığı için “$1” devre dışı bırakıldı.",
     "description": "$1 is gas estimate type which can be market or aggressive"
   },
   "disconnect": {
@@ -3516,7 +3594,7 @@
     "message": "Bu işlem tüm hesaplarınızın tüm dapp'lerle bağlantısını keser. Tekrar kullanmak için yeniden bağlamanız gerekir."
   },
   "disconnectAllSitesError": {
-    "message": "Bazı dapp'lerin bağlantısı kesilemedi. Lütfen tekrar deneyin."
+    "message": "Bazı dapp'lerin bağlantısı kesilemedi. Tekrar deneyin."
   },
   "disconnectAllSitesQuestion": {
     "message": "Tümünün bağlantısını kes?"
@@ -3670,7 +3748,7 @@
     "message": "Kişiyi düzenle"
   },
   "editGasFeeModalTitle": {
-    "message": "Gaz ücretini düzenle"
+    "message": "Ağ ücretini düzenle"
   },
   "editGasLimitOutOfBounds": {
     "message": "Gaz limiti en az $1 olmalıdır"
@@ -3737,13 +3815,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "Desteklenen ağlarda daha hızlı işlemler, daha düşük ağ ücretleri ve daha fazla güvenlik."
-  },
-  "enableSnap": {
-    "message": "Etkinleştir"
-  },
-  "enableToken": {
-    "message": "şunu etkinleştir: $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Etkinleştirildi"
@@ -3819,30 +3890,21 @@
   "enterYourPasswordSocialLoginFlow": {
     "message": "MetaMask şifresini girin"
   },
+  "enterYourPrivateKey": {
+    "message": "Özel anahtarınızı girin",
+    "description": "Placeholder for the private key field when importing an account"
+  },
   "enter_verification_code": {
     "message": "Doğrulama kodunu girin"
   },
-  "enter_verification_code_desc": {
-    "message": "Güvenlik için cihazınızda MetaMask uygulamasında gösterilen kodu girin."
-  },
   "enter_verification_code_error": {
-    "message": "Kod yanlış. Lütfen tekrar deneyin."
+    "message": "Bu kod yanlış. Tekrar deneyin."
   },
-  "enter_verification_code_expired": {
-    "message": "Doğrulama kodunun süresi doldu"
-  },
-  "enter_verification_code_expires_in": {
-    "message": "Süresinin dolmasına kalan: $1sn",
-    "description": "$1 is the number of seconds remaining before the verification code expires"
-  },
-  "enter_verification_code_max_attempts": {
-    "message": "Çok sayıda yanlış deneme yapıldı. Yeni bir QR kodu ile başlayın."
+  "enter_verification_code_try_again": {
+    "message": "Tekrar deneyin"
   },
   "enter_your_password": {
     "message": "Şifrenizi girin"
-  },
-  "enter_your_password_desc": {
-    "message": "Hesap güvenliği için şifrenizi girerek QR kodunu görüntüleyin."
   },
   "enteredMalicious": {
     "message": "Girdiğiniz Adres"
@@ -3850,9 +3912,6 @@
   "errorCode": {
     "message": "Kod: $1",
     "description": "Displayed error code for debugging purposes. $1 is the error code"
-  },
-  "errorGettingSafeChainList": {
-    "message": "Güvenli zincir listesi alınırken hata oluştu, lütfen dikkatli bir şekilde devam edin."
   },
   "errorLegalTextFirstInfo": {
     "message": "Teknik tanılama verileri."
@@ -4016,18 +4075,18 @@
   "fieldRequired": {
     "message": "$1 gereklidir"
   },
-  "fileImportFail": {
-    "message": "Dosya içe aktarma çalışmıyor mu? Buraya tıklayın!",
-    "description": "Helps user import their account from a JSON file"
+  "fileImportNotWorking": {
+    "message": "Dosya içe aktarımı çalışmıyor mu?",
+    "description": "Prompt shown above the JSON import help link"
   },
   "fileUploaderDescription": {
     "message": "Yüklemek için tıkla veya sürükle ve bırak"
   },
   "fileUploaderInvalidFileTypeError": {
-    "message": "Dosya türü geçersiz. Lütfen desteklenen bir dosya biçimi yükleyin."
+    "message": "Dosya türü geçersiz. Desteklenen biçimde bir dosya yükleyin."
   },
   "fileUploaderMaxFileSizeError": {
-    "message": "Dosya boyutu $1 MB sınırını aşıyor. Lütfen daha küçük bir dosya yükleyin.",
+    "message": "Dosya $1MB boyutu aşıyor. Daha küçük bir dosya yükleyin.",
     "description": "$1 is the maximum file size in MB"
   },
   "flaskWelcomeUninstall": {
@@ -4058,7 +4117,7 @@
     "message": "Token miktarı tam sayı olmalıdır"
   },
   "forbiddenIpfsGateway": {
-    "message": "Yasaklı IPFS Ağ Geçidi: Lütfen bir CID ağ geçidi belirtin"
+    "message": "Yasaklı IPFS Ağ Geçidi: Bir CID ağ geçidi belirtin"
   },
   "forgetDevice": {
     "message": "Bu cihazı unut"
@@ -4113,6 +4172,9 @@
   "from": {
     "message": "Kimden"
   },
+  "fullyDiluted": {
+    "message": "Tamamen seyreltilmiş"
+  },
   "function": {
     "message": "İşlev: $1"
   },
@@ -4126,14 +4188,17 @@
   "gasLimit": {
     "message": "Gaz limiti"
   },
-  "gasLimitTooLow": {
-    "message": "Gaz limiti en az 21000 olmalıdır"
+  "gasLimitBelowMinimum": {
+    "message": "Gaz limiti en az 12000 olmalıdır"
+  },
+  "gasLimitEditingUnavailable": {
+    "message": "MetaMask bir tahmin sunana kadar gaz limiti düzenleme özelliği kullanılamaz."
   },
   "gasPrice": {
     "message": "Gaz fiyatı"
   },
   "gasPriceExcessive": {
-    "message": "Gaz ücretiniz gereksiz bir şekilde yüksek. Tutarı azaltmayı göz önünde bulundurun."
+    "message": "Ağ ücretiniz gereksiz bir şekilde yüksek. Tutarı azaltmayı göz önünde bulundurun."
   },
   "gasPriceFetchFailed": {
     "message": "Gaz fiyatı tahmini ağ hatası nedeniyle başarısız oldu."
@@ -4145,8 +4210,12 @@
     "message": "MetaMask bu işlem için ağ ücretini karşılamaktadır. Buna tek seferlik akıllı hesap aktivasyonu da dahildir."
   },
   "gasSponsorshipReserveBalanceWarning": {
-    "message": "Bu ağ için hesabınızda $1 $2 rezerv bulunmalıdır.",
+    "message": "Bu ağ için işlemin ardından hesabınızda en az $1 $2 tutmanız gerekir. Akıllı hesaplar bu rezervin altına düşemez.",
     "description": "$1 is the minimum required balance and $2 is the native currency symbol."
+  },
+  "gasSponsorshipSponsorTooltip": {
+    "message": "$1 bu işlem için ağ ücretini karşılamaktadır. Buna tek seferlik akıllı hesap aktivasyonu da dahildir.",
+    "description": "$1 is the name of the party paying the network fee, such as a dapp."
   },
   "gasTimingHoursShort": {
     "message": "$1 sa.",
@@ -4162,9 +4231,6 @@
   "gasTimingSecondsShort": {
     "message": "$1 sn",
     "description": "$1 represents a number of seconds"
-  },
-  "gasUsed": {
-    "message": "Kullanılan gaz"
   },
   "gatorNoJustificationProvided": {
     "message": "İzin için gerekçe sağlanmadı"
@@ -4280,16 +4346,10 @@
     "message": "Genel"
   },
   "generalCameraError": {
-    "message": "Kameranıza erişemedik. Lütfen bir defa daha deneyin."
+    "message": "Kameranıza erişemedik. Bir kez daha deneyin."
   },
   "generalCameraErrorTitle": {
     "message": "Bir şeyler ters gitti...."
-  },
-  "generalDescription": {
-    "message": "Cihazlar genelindeki ayarları senkronize edin, ağ tercihlerini seçin ve token verilerini takip edin"
-  },
-  "generateNewQrCode": {
-    "message": "Yeni bir QR kodu oluştur"
   },
   "genericExplorerView": {
     "message": "Hesabı $1 üzerinde görüntüleyin"
@@ -4404,6 +4464,14 @@
   "hardwareWalletErrorContinueButton": {
     "message": "Devam Et"
   },
+  "hardwareWalletErrorDeviceLockedDescription": {
+    "message": "Devam etmek için kilidini açın ve tekrar deneyin",
+    "description": "Description shown when a hardware wallet is locked during an operation"
+  },
+  "hardwareWalletErrorOnlyV4SupportedDescription": {
+    "message": "$1 yalnızca sürüm 4 (V4) türündeki verileri imzalayabilir. Bu site desteklenmeyen eski bir imza türü talep etti",
+    "description": "$1 is the hardware wallet type"
+  },
   "hardwareWalletErrorReconnectButton": {
     "message": "Yeniden bağlayıp tekrar deneyin",
     "description": "Button label shown when a hardware wallet is disconnected during signing."
@@ -4422,7 +4490,7 @@
     "description": "$1 is the hardware wallet type"
   },
   "hardwareWalletErrorRecoveryTitle": {
-    "message": "Devam edin ve aşağıdakilerden emin olun:"
+    "message": "Devam etmek için şunlardan emin olun:"
   },
   "hardwareWalletErrorRecoveryUnlock1": {
     "message": "$1 cihazınızın kilidi açıldı",
@@ -4473,7 +4541,7 @@
     "message": "Cihaz algılanıyor..."
   },
   "hardwareWalletRepairDeviceNotDetected": {
-    "message": "Cihaz algılanmadı. Lütfen önceki adımları kontrol edip tekrar deneyin."
+    "message": "Cihaz algılanmadı. Önceki adımları kontrol edip tekrar deneyin."
   },
   "hardwareWalletRepairLink": {
     "message": "Baştan yeniden bağla"
@@ -4578,52 +4646,6 @@
   "history": {
     "message": "Geçmiş"
   },
-  "holdToRevealContent1": {
-    "message": "Gizli Kurtarma İfadeniz: $1",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContent2'"
-  },
-  "holdToRevealContent2": {
-    "message": "cüzdanınıza ve paranıza tam erişim.",
-    "description": "Is the bolded text in 'holdToRevealContent1'"
-  },
-  "holdToRevealContent3": {
-    "message": "Hiç kimseyle paylaşmayın. $1 $2",
-    "description": "$1 is a message from 'holdToRevealContent4' and $2 is a text link with the message from 'holdToRevealContent5'"
-  },
-  "holdToRevealContent4": {
-    "message": "MetaMask Destek tarafından bu talep edilmez,",
-    "description": "Part of 'holdToRevealContent3'"
-  },
-  "holdToRevealContent5": {
-    "message": "ancak dolandırıcılar tarafından talep edilebilir.",
-    "description": "The text link in 'holdToRevealContent3'"
-  },
-  "holdToRevealContentPrivateKey1": {
-    "message": "Özel Anahtarınız $1 sağlar",
-    "description": "$1 is a bolded text with the message from 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealContentPrivateKey2": {
-    "message": "cüzdanınıza ve paranıza tam erişim sağlar.",
-    "description": "Is the bolded text in 'holdToRevealContentPrivateKey2'"
-  },
-  "holdToRevealLockedLabel": {
-    "message": "kilitli daireyi açığa çıkarmak için tut"
-  },
-  "holdToRevealPrivateKey": {
-    "message": "Özel Anahtarı açığa çıkarmak için tut"
-  },
-  "holdToRevealPrivateKeyTitle": {
-    "message": "Özel anahtarınızı güvende tutun"
-  },
-  "holdToRevealSRP": {
-    "message": "GKİ'yi göstermek için basılı tut"
-  },
-  "holdToRevealSRPTitle": {
-    "message": "GKİ'nizi güvende tutun"
-  },
-  "holdToRevealUnlockedLabel": {
-    "message": "kilidi açılmış daireyi açığa çıkarmak için tut"
-  },
   "home": {
     "message": "Ana Sayfa",
     "description": "Label for the Home tab in the bottom navigation bar"
@@ -4633,6 +4655,25 @@
   },
   "honeypotTitle": {
     "message": "Bal tuzağı"
+  },
+  "hyperliquidBalance": {
+    "message": "Hyperliquid bakiyesi"
+  },
+  "hyperliquidDepositPromptDescription": {
+    "message": "Dilediğiniz tokenı yatırın. Tokenınızı otomatik olarak takas edip Hyperliquid hesabınıza gönderelim; üstelik MetaMask ücreti ödemeden.",
+    "description": "The description of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
+  },
+  "hyperliquidDepositPromptNoThanks": {
+    "message": "Hayır, teşekkürler, manuel olarak yatır",
+    "description": "The label of the dismiss button in the Hyperliquid deposit prompt screen"
+  },
+  "hyperliquidDepositPromptTitle": {
+    "message": "MetaMask ile HyperLiquid'e fon ekle",
+    "description": "The title of the Hyperliquid deposit prompt screen shown after enabling trading on Hyperliquid"
+  },
+  "hyperliquidDepositToastSuccessDescription": {
+    "message": "Fonlar; Hyperliquid ve MetaMask Perps üzerinde işlem yapmaya hazır.",
+    "description": "Description shown in the success toast after a perps deposit initiated from the Hyperliquid deposit prompt"
   },
   "hyperliquidReferralCheckboxLabel": {
     "message": "Hyperliquid'in $1 bölümü uyarınca gelecekteki tüm işlemlere MetaMask referans kodunu uygulayın. MetaMask bir ücret kazanır.",
@@ -4667,7 +4708,7 @@
     "message": "Bir cüzdanı içe aktarın"
   },
   "importAWalletDescription": {
-    "message": "12, 18 veya 24 sözcükten oluşan anahtar cümle kullanarak"
+    "message": "Gizli Kurtarma İfadesi kullanarak"
   },
   "importAccountError": {
     "message": "Hesap içe aktarılırken hata oluştu."
@@ -4688,7 +4729,7 @@
     "message": "Özür dileriz, bunu gelecekte daha hızlı hale getireceğiz."
   },
   "importAccountMsg": {
-    "message": "İçe aktarılan hesaplar ilk olarak oluşturduğunuz MetaMask hesabı Gizli Kurtarma ifadenizle ilişkilendirilmez. İçe aktarılan hesaplar hakkında daha fazla bilgi edinin"
+    "message": "İçe aktarılan hesaplar MetaMask Gizli Kurtarma İfadenizle ilişkilendirilmeyecektir."
   },
   "importAccountWithSocialMsg": {
     "message": "İçe aktarılan özel anahtarlar hesabınıza yedeklenir ve aynı Google veya Apple oturumu ile giriş yaptığınızda otomatik olarak senkronize olur."
@@ -4701,7 +4742,7 @@
     "message": "Bir hesabı içe aktar"
   },
   "importAnAccountDescription": {
-    "message": "Özel anahtar ile"
+    "message": "Özel anahtar kullanarak"
   },
   "importNFT": {
     "message": "NFT'yi içe aktar"
@@ -4719,7 +4760,7 @@
     "message": "Gizli Kurtarma İfadesini İçe Aktar"
   },
   "importTokensError": {
-    "message": "Tokenları içe aktaramadık. Lütfen daha sonra tekrar deneyin."
+    "message": "Tokenları içe aktaramadık. Daha sonra tekrar deneyin."
   },
   "importWalletSuccess": {
     "message": "Cüzdan $1 içe aktarıldı",
@@ -4782,9 +4823,6 @@
   },
   "insufficientTokens": {
     "message": "Token yetersiz."
-  },
-  "interactWithSmartContract": {
-    "message": "Akıllı sözleşme"
   },
   "interactingWith": {
     "message": "Etkileşimde"
@@ -4880,8 +4918,20 @@
     "message": "Jazzicons"
   },
   "jsonFile": {
-    "message": "JSON Dosyası",
+    "message": "JSON dosyası",
     "description": "format for importing an account"
+  },
+  "jsonImportPasswordIncorrect": {
+    "message": "Bu şifre işe yaramadı.",
+    "description": "Shown under the JSON import password field when a password was entered after a blank attempt already failed"
+  },
+  "jsonImportPasswordIncorrectOrOptional": {
+    "message": "Bu şifre işe yaramadı. Dosyanızın şifresi yoksa burayı boş bırakın.",
+    "description": "Shown under the JSON import password field when a password was entered and no blank attempt has failed yet"
+  },
+  "jsonImportPasswordRequired": {
+    "message": "Bu dosya için şifre gerekiyor.",
+    "description": "Shown under the JSON import password field when importing with the password left blank fails"
   },
   "keyringAccountName": {
     "message": "Hesap adı"
@@ -4923,9 +4973,6 @@
     "message": "Lattice",
     "description": "Hardware device name"
   },
-  "lavaDomeCopyWarning": {
-    "message": "Güvenliğiniz için bu metin şu anda seçilemez."
-  },
   "learnHow": {
     "message": "Nasıl olduğunu öğrenin"
   },
@@ -4961,20 +5008,8 @@
   "ledgerAccountRestriction": {
     "message": "Yeni bir hesap ekleyebilmeniz için önce son hesabınızı kullanmanız gerekir."
   },
-  "ledgerConnectionInstructionCloseOtherApps": {
-    "message": "Cihazınızla bağlantılı her türlü yazılımı kapatın ve ardından yenilemek için buraya tıklayın."
-  },
-  "ledgerConnectionInstructionHeader": {
-    "message": "Onayla düğmesine tıklamadan önce:"
-  },
-  "ledgerConnectionInstructionStepFour": {
-    "message": "Kayıt Defteri cihazınızda \"akıllı sözleşme verileri\" ya da \"kör imzalama\" özelliğini etkinleştirin."
-  },
-  "ledgerConnectionInstructionStepThree": {
-    "message": "Ledger'ınızın bağlı olduğundan emin olun ve Ethereum uygulamasını seçin."
-  },
   "ledgerConnectionStatusAppClosedDescription": {
-    "message": "Devam etmek için lütfen Ledger cihazınızda açın"
+    "message": "Devam etmek için Ledger cihazınızda açın"
   },
   "ledgerConnectionStatusAppClosedTitle": {
     "message": "Ethereum uygulaması kapatıldı"
@@ -4983,7 +5018,7 @@
     "message": "Ledger cihazı bulundu"
   },
   "ledgerConnectionStatusDeviceLockedDescription": {
-    "message": "Devam etmek için lütfen Ledger cihazınızın kilidini açın"
+    "message": "Devam etmek için Ledger cihazınızın kilidini açın"
   },
   "ledgerConnectionStatusDeviceLockedTitle": {
     "message": "Ledger kilitli"
@@ -5004,7 +5039,7 @@
     "message": "Cihaz bulunamadı"
   },
   "ledgerConnectionStatusDeviceUnresponsiveDescription": {
-    "message": "Lütfen cihazın bağlantısını kesip yeniden bağlayın"
+    "message": "Cihazınızın bağlantısını kesip yeniden bağlayın"
   },
   "ledgerConnectionStatusDeviceUnresponsiveTitle": {
     "message": "Ledger yanıt vermiyor"
@@ -5022,7 +5057,7 @@
     "message": "Cihazınız aranıyor"
   },
   "ledgerDeviceOpenFailureMessage": {
-    "message": "Ledger cihazı açılamadı. Ledger'ınız başka bir yazılıma bağlanmış olabilir. Lütfen Ledger Live'ı ya da Ledger cihazınızla bağlantılı diğer uygulamaları kapatıp tekrar bağlanmayı deneyin."
+    "message": "Ledger cihazı açılamadı. Ledger cihazınız başka bir yazılıma bağlanmış olabilir. Ledger Live'i ya da Ledger cihazınıza bağlı diğer uygulamaları kapatıp yeniden bağlamayı deneyin."
   },
   "ledgerErrorConnectionIssue": {
     "message": "Ledger'ınızı tekrar bağlayın, ETH uygulamasını açın ve tekrar deneyin."
@@ -5055,13 +5090,13 @@
     "message": "Firefox Desteklenmiyor"
   },
   "ledgerLocked": {
-    "message": "Ledger cihazına bağlanılamıyor. Lütfen cihazınızın kilidinin açık ve Ethereum uygulamasının açık olduğundan emin olun."
+    "message": "Ledger cihazına bağlanılamıyor. Cihazınızın kilidinin açık ve Ethereum uygulamasının açık olduğundan emin olun."
   },
   "ledgerTimeout": {
     "message": "Ledger Live'ın yanıt vermesi çok uzun sürdü ya da bağlantı zaman aşımına uğradı. Ledger Live uygulamasının açık olduğundan ve cihazınızın kilidinin açık olduğundan emin olun."
   },
   "ledgerWebHIDNotConnectedErrorMessage": {
-    "message": "Ledger cihazı bağlı değil. Kayıt Defterinizi bağlamak istiyorsanız lütfen \"Devam Et\" düğmesine yeniden tıklayın ve HID bağlantısını onaylayın",
+    "message": "Ledger cihazı bağlı değil. Kayıt Defterinizi bağlamak istiyorsanız \"Devam Et\" düğmesine yeniden tıklayın ve HID bağlantısını onaylayın",
     "description": "An error message shown to the user during the hardware connect flow."
   },
   "lightTheme": {
@@ -5084,9 +5119,6 @@
   },
   "loading": {
     "message": "Yükleniyor..."
-  },
-  "loadingScreenSnapMessage": {
-    "message": "Lütfen işlemi Snap üzerinde tamamlayın."
   },
   "loadingTokenList": {
     "message": "Token listesi yükleniyor"
@@ -5133,7 +5165,7 @@
     "message": "Oturum aç"
   },
   "loginErrorSessionExpiredDescription": {
-    "message": "Oturumunuz sona erdi. Devam etmek için lütfen tekrar oturum açın."
+    "message": "Oturumunuz süresi doldu. Devam etmek için tekrar oturum açın."
   },
   "loginErrorSessionExpiredTitle": {
     "message": "Oturum sona erdi"
@@ -5142,7 +5174,7 @@
     "message": "Telegram'ı Güncelle"
   },
   "loginErrorTelegramOutdatedDescription": {
-    "message": "Telegram'a bağlanamadık. Bu durum Telegram uygulamanız güncel olmadığında meydana gelir. Lütfen Telegram'ı güncelleyip tekrar deneyin."
+    "message": "Telegram'a bağlanamadık. Bu durum Telegram uygulamanız güncel olmadığında meydana gelir. Telegram'ı güncelleyip tekrar deneyin."
   },
   "loginErrorTelegramOutdatedTitle": {
     "message": "Telegram ile giriş yapılamadı"
@@ -5162,17 +5194,14 @@
     "message": "düşük"
   },
   "lowValueAssets": {
-    "message": "Düşük değerli tokenlar ($1)",
-    "description": "$1 is the number of low value assets in the collapsed home token list section."
+    "message": "Düşük bakiyeli tokenlar ($1)",
+    "description": "$1 is the number of low balance assets in the collapsed home token list section."
   },
   "mainnet": {
     "message": "Ethereum Mainnet"
   },
   "mainnetToken": {
     "message": "Bu adres bilinen bir Ethereum Mainnet token adresi ile eşleşiyor. Eklemek istediğiniz token için sözleşme adresini ve ağı tekrar kontrol edin."
-  },
-  "makeAnotherSwap": {
-    "message": "Yeni bir swap oluştur"
   },
   "makeSmartContractsEasier": {
     "message": "Akıllı sözleşmelerin okunmasını kolaylaştırın"
@@ -5182,6 +5211,10 @@
   },
   "manage": {
     "message": "Yönet"
+  },
+  "manageAccounts": {
+    "message": "Hesapları yönet",
+    "description": "Title of the account list page while edit mode is active, and label for the control that toggles it"
   },
   "manageConnectedAccounts": {
     "message": "Bağlı hesapları yönet"
@@ -5215,6 +5248,94 @@
   },
   "marketDetails": {
     "message": "Piyasa bilgileri"
+  },
+  "marketInsightsCarouselPause": {
+    "message": "Başlıkları duraklat",
+    "description": "Button to pause automatic Market Insights headline rotation"
+  },
+  "marketInsightsCarouselResume": {
+    "message": "Başlıkları sürdür",
+    "description": "Button to resume automatic Market Insights headline rotation"
+  },
+  "marketInsightsDisclaimerBody": {
+    "message": "Bu özet, üçüncü bir tarafça yapay zeka ile oluşturulmuştur ve doğru veya kişiselleştirilmiş olmayabilir. İşlem, yatırım, hukuk veya vergi kararları için kullanmayın. Geçmiş performans, gelecekteki sonuçlara yönelik tahmin teşkil etmez.",
+    "description": "Body of the market insights disclaimer modal"
+  },
+  "marketInsightsDisclaimerTitle": {
+    "message": "Yapay zeka ile oluşturulmuş içerik",
+    "description": "Title of the market insights disclaimer modal"
+  },
+  "marketInsightsFeedbackAdditionalLabel": {
+    "message": "Daha fazla geri bildirim",
+    "description": "Label for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackAdditionalPlaceholder": {
+    "message": "Nasıl gelişebiliriz?",
+    "description": "Placeholder for the free-text feedback field in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackCharactersRemaining": {
+    "message": "$1 karakter kaldı",
+    "description": "Remaining character count for the market insights feedback text. $1 is the number of characters"
+  },
+  "marketInsightsFeedbackDescription": {
+    "message": "Cevabınız yapay zeka özetlerimizi iyileştirmemize yardımcı olur.",
+    "description": "Description shown at the top of the market insights feedback modal"
+  },
+  "marketInsightsFeedbackHardToUnderstand": {
+    "message": "Anlaşılması zor",
+    "description": "Feedback option for insights that are hard to understand"
+  },
+  "marketInsightsFeedbackHarmfulOrOffensive": {
+    "message": "Zararlı veya rahatsız edici",
+    "description": "Feedback option for harmful or offensive insights"
+  },
+  "marketInsightsFeedbackNotAccurate": {
+    "message": "Doğru değil",
+    "description": "Feedback option for inaccurate insights"
+  },
+  "marketInsightsFeedbackNotRelevant": {
+    "message": "İlgili değil",
+    "description": "Feedback option for irrelevant insights"
+  },
+  "marketInsightsFeedbackSomethingElse": {
+    "message": "Başka bir şey",
+    "description": "Feedback option for other feedback"
+  },
+  "marketInsightsFeedbackSubmit": {
+    "message": "Gönder",
+    "description": "Submit button in the market insights feedback modal"
+  },
+  "marketInsightsFeedbackTitle": {
+    "message": "Geri Bildirim",
+    "description": "Title of the market insights feedback modal"
+  },
+  "marketInsightsFooterDisclaimer": {
+    "message": "Yapay zeka ile oluşturulmuş",
+    "description": "Footer disclaimer on the market insights entry card"
+  },
+  "marketInsightsSourcesTitle": {
+    "message": "Haber kaynakları",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
+  "marketInsightsTimeAgoDays": {
+    "message": "$1g önce",
+    "description": "Relative age of a market insights report in days. $1 is the number of days"
+  },
+  "marketInsightsTimeAgoHours": {
+    "message": "$1sa önce",
+    "description": "Relative age of a market insights report in hours. $1 is the number of hours"
+  },
+  "marketInsightsTimeAgoMinutes": {
+    "message": "$1ay önce",
+    "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
+  },
+  "marketInsightsTimeAgoNow": {
+    "message": "az önce",
+    "description": "Relative age of a market insights report when it is less than a minute old"
+  },
+  "marketInsightsTitle": {
+    "message": "Piyasa içgörüleri",
+    "description": "Title of the AI market insights entry card on the asset page"
   },
   "marketRate": {
     "message": "Piyasa fiyatı"
@@ -5274,9 +5395,6 @@
   "metaMaskConnectStatusParagraphTwo": {
     "message": "Bağlantı durumu düğmesi ziyaret ettiğiniz web sitesinin şu anda seçilen hesabınıza bağlı olup olmadığını gösterir."
   },
-  "metaMetricsIdNotAvailableError": {
-    "message": "Hiçbir zaman MetaMetrics'e dahil olmadığınız için burada silinecek veri yok."
-  },
   "metadataModalSourceTooltip": {
     "message": "$1 npm'de barındırılmaktadır ve $2 bu Snap'in eşsiz tanımlayıcısıdır.",
     "description": "$1 is the snap name and $2 is the snap NPM id."
@@ -5289,9 +5407,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Takas"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Takas İşlemleri bakımda. Lütfen daha sonra tekrar kontrol edin."
   },
   "metamaskVersion": {
     "message": "MetaMask Sürümü"
@@ -5308,25 +5423,316 @@
   "metrics": {
     "message": "Metrikler"
   },
+  "mfaEmailEntryContinue": {
+    "message": "Devam Et"
+  },
+  "mfaEmailEntryDescription": {
+    "message": "E-posta adresinizi hesabınızı doğrulamak ve zaman zaman size hesap güncellemesi göndermek için kullanacağız."
+  },
+  "mfaEmailEntryInvalid": {
+    "message": "Geçerli bir e-posta adresi girin."
+  },
+  "mfaEmailEntryPlaceholder": {
+    "message": "E-posta adresi"
+  },
+  "mfaEmailEntryTitle": {
+    "message": "E-postanızı doğrulayın"
+  },
+  "mfaErrorCodeExpired": {
+    "message": "Doğrulama kodunun süresi doldu, yeni bir kod alın."
+  },
+  "mfaErrorCooldown": {
+    "message": "Çok fazla istek. Biraz bekleyin ve tekrar deneyin."
+  },
+  "mfaErrorEmailTaken": {
+    "message": "Bu e-posta zaten kullanılıyor. Farklı bir tane deneyin."
+  },
+  "mfaErrorFlowInProgress": {
+    "message": "Başka bir doğrulama zaten sürüyor."
+  },
+  "mfaErrorGeneric": {
+    "message": "Bir şeyler ters gitti. Tekrar deneyin."
+  },
+  "mfaErrorInvalidCode": {
+    "message": "Bu kod doğru değil. Tekrar deneyin"
+  },
+  "mfaErrorInvalidPasskey": {
+    "message": "Geçiş anahtarınız doğrulanamadı. Tekrar deneyin."
+  },
+  "mfaErrorInvalidTotpCode": {
+    "message": "Bu kod doğru değil. Tekrar deneyin"
+  },
+  "mfaErrorLimitReached": {
+    "message": "Bu yöntem için limite ulaştınız."
+  },
+  "mfaErrorPasskeyCancelled": {
+    "message": "Geçiş anahtarı talebi iptal edildi."
+  },
+  "mfaErrorSignedOut": {
+    "message": "Devam etmek için giriş yapın."
+  },
+  "mfaErrorTooManyAttempts": {
+    "message": "Çok sayıda yanlış kod girildi. Yeni bir kod alın."
+  },
+  "mfaErrorTotpExpired": {
+    "message": "Bu işlem çok uzun sürdü. Mevcut kodu uygulamanızdan girin."
+  },
+  "mfaErrorTotpTaken": {
+    "message": "Bu hesap için zaten bir kimlik doğrulama uygulaması ayarlandı."
+  },
+  "mfaErrorTotpTooManyAttempts": {
+    "message": "Çok sayıda deneme yapıldı. Uygulamanızda yeni bir kod bekleyip tekrar deneyin."
+  },
+  "mfaErrorUnsupported": {
+    "message": "Bu yöntem bu cihazda desteklenmiyor."
+  },
+  "mfaFailureClose": {
+    "message": "Kapat"
+  },
+  "mfaFailureContactSupport": {
+    "message": "Destek ile iletişime geç"
+  },
+  "mfaFailureDone": {
+    "message": "Bitti"
+  },
+  "mfaFailureRetry": {
+    "message": "Tekrar deneyin"
+  },
+  "mfaFailureSupportDescription": {
+    "message": "Devam etmek için destek bölümüyle iletişime geçin."
+  },
+  "mfaFailureSupportTitle": {
+    "message": "Bilgilerinizi doğrulayamadık"
+  },
+  "mfaFailureTitle": {
+    "message": "Bir şeyler ters gitti"
+  },
+  "mfaIntroContinue": {
+    "message": "Başla"
+  },
+  "mfaIntroDescription": {
+    "message": "Bunu yapanın siz olduğunuzu doğrulamanız için birkaç yol belirleyeceğiz. Bir yönteme erişimi kaybederseniz diğerini kullanabilirsiniz."
+  },
+  "mfaIntroEmailDescription": {
+    "message": "Gelen kutunuza gönderilen 6 haneli kodu alın"
+  },
+  "mfaIntroPasskeyDescription": {
+    "message": "Cihazınızla veya şifre yöneticisi ile doğrulayın"
+  },
+  "mfaIntroPasskeyDone": {
+    "message": "Şifre yöneticinize kaydedildi."
+  },
+  "mfaIntroTitle": {
+    "message": "2 aşamalı doğrulama ayarlayın"
+  },
+  "mfaIntroTotpDescription": {
+    "message": "Google Authenticator gibi bir uygulamadan 6 haneli bir kod alın"
+  },
+  "mfaIntroTotpDone": {
+    "message": "Kimlik doğrulama uygulamanızda ayarlayın"
+  },
+  "mfaMethodEmail": {
+    "message": "E-posta"
+  },
+  "mfaMethodPasskey": {
+    "message": "Geçiş anahtarı"
+  },
+  "mfaMethodTotp": {
+    "message": "Kimlik doğrulama uygulaması"
+  },
+  "mfaOtpDescription": {
+    "message": "E-postanıza 6 haneli bir kod gönderdik. E-postanızı doğrulamak için aşağıya girin."
+  },
+  "mfaOtpDescriptionTotp": {
+    "message": "Kimlik doğrulama uygulamanızı açıp 6 haneli kodu girin."
+  },
+  "mfaOtpDescriptionUnsent": {
+    "message": "E-postanıza 6 haneli bir kod göndereceğiz. E-postanızı doğrulamak için kodu aşağıya girin."
+  },
+  "mfaOtpDescriptionUnsentWithEmail": {
+    "message": "Şuraya 6 haneli bir kod göndereceğiz: $1. E-postanızı doğrulamak için kodu aşağıya girin.",
+    "description": "$1 is the user's masked email address"
+  },
+  "mfaOtpDescriptionWithEmail": {
+    "message": "Şuraya 6 haneli bir kod gönderdik: $1. E-postanızı doğrulamak için aşağıya girin.",
+    "description": "$1 is the email address the code was sent to"
+  },
+  "mfaOtpGetNewCode": {
+    "message": "Yeni kod al"
+  },
+  "mfaOtpGetNewCodeIn": {
+    "message": "Yeni kod almak için kalan süre: $1sn",
+    "description": "$1 is a number of seconds"
+  },
+  "mfaOtpResend": {
+    "message": "Kodu tekrar gönder"
+  },
+  "mfaOtpResendIn": {
+    "message": "Kodun tekrar gönderilmesine kalan süre: $1sn",
+    "description": "$1 is a number of seconds"
+  },
+  "mfaOtpResent": {
+    "message": "Size yeni bir kod gönderdik."
+  },
+  "mfaOtpRetry": {
+    "message": "Tekrar deneyin"
+  },
+  "mfaOtpRetryIn": {
+    "message": "$1sn sonra tekrar deneyin"
+  },
+  "mfaOtpSend": {
+    "message": "Kod gönder"
+  },
+  "mfaOtpSendIn": {
+    "message": "Kod göndermek için kalan süre: $1sn",
+    "description": "$1 is a number of seconds"
+  },
+  "mfaOtpSending": {
+    "message": "Kod gönderiliyor..."
+  },
+  "mfaOtpTitle": {
+    "message": "Doğrulama kodunuzu girin"
+  },
+  "mfaOtpVerifying": {
+    "message": "Kod doğrulanıyor"
+  },
+  "mfaPasskeyTitleSetup": {
+    "message": "Bir geçiş anahtarı oluşturun"
+  },
+  "mfaPasskeyTitleVerify": {
+    "message": "Geçiş anahtarınızı kullanın"
+  },
+  "mfaPickerEmailOtp": {
+    "message": "Bir doğrulama kodu alın"
+  },
+  "mfaPickerOr": {
+    "message": "veya"
+  },
+  "mfaPickerPasskey": {
+    "message": "Geçiş Anahtarı ile doğrula"
+  },
+  "mfaPickerPasskeyFailed": {
+    "message": "Geçiş anahtarınız kullanılamadı. Tekrar deneyin veya başka bir yöntem kullanın."
+  },
+  "mfaPickerTitle": {
+    "message": "2 aşamalı doğrulama ile doğrula"
+  },
+  "mfaPickerTotp": {
+    "message": "Kimlik doğrulama uygulaması kullanın"
+  },
+  "mfaSettingsAdd": {
+    "message": "Ekle"
+  },
+  "mfaSettingsAddedOn": {
+    "message": "Eklendi: $1"
+  },
+  "mfaSettingsAuthenticatorAppAdded": {
+    "message": "Kimlik doğrulama uygulaması eklendi"
+  },
+  "mfaSettingsEmailRemoved": {
+    "message": "E-posta doğrulama kaldırıldı"
+  },
+  "mfaSettingsEmailVerified": {
+    "message": "E-posta doğrulandı"
+  },
+  "mfaSettingsLastEmailDescription": {
+    "message": "Bu e-posta bu hesap için tek güvenlik yöntemidir. Bunu kaldırmadan önce ikinci bir yöntem ekleyin."
+  },
+  "mfaSettingsLastEmailTitle": {
+    "message": "E-posta kaldırılamıyor"
+  },
+  "mfaSettingsLastTotpDescription": {
+    "message": "Bu kimlik doğrulama uygulaması bu hesap için tek güvenlik yöntemidir. Bunu kaldırmadan önce ikinci bir yöntem ekleyin."
+  },
+  "mfaSettingsLastTotpTitle": {
+    "message": "Kimlik doğrulama uygulaması kaldırılamıyor"
+  },
+  "mfaSettingsNotice": {
+    "message": "Bu yöntemler Money account işlemlerine koruma ekler. Cüzdanınızı kurtaramazlar."
+  },
+  "mfaSettingsNoticeSocialLogin": {
+    "message": "Bu yöntemler, Money account işlemlerine ve cüzdanınızın kurtarılmasına yönelik ek koruma sağlar."
+  },
+  "mfaSettingsOn": {
+    "message": "Açık"
+  },
+  "mfaSettingsRemoveElsewhereDescription": {
+    "message": "Diğer yöntemleriniz yalnızca MetaMask mobil uygulamasında çalışır. E-postanızı oradan kaldırabilirsiniz."
+  },
+  "mfaSettingsRemoveElsewhereTitle": {
+    "message": "E-posta buradan kaldırılamaz"
+  },
+  "mfaSettingsRemoveEmail": {
+    "message": "E-postayı kaldır"
+  },
+  "mfaSettingsRemoveEmailDescription": {
+    "message": "Artık e-posta yoluyla kod alarak oturum açamayacak veya işlemleri doğrulayamayacaksınız."
+  },
+  "mfaSettingsRemoveFailed": {
+    "message": "Bu yöntem kaldırılamadı. Daha sonra tekrar deneyin."
+  },
+  "mfaSettingsRemoveTotp": {
+    "message": "Kimlik doğrulama uygulamasını kaldır"
+  },
+  "mfaSettingsRemoveTotpDescription": {
+    "message": "Artık kodlarla Para işlemlerini Kimlik doğrulama uygulamanızdan doğrulayamayacağız."
+  },
+  "mfaSettingsTitle": {
+    "message": "2 aşamalı doğrulama"
+  },
+  "mfaSettingsTotpRemoveElsewhereDescription": {
+    "message": "Diğer yöntemleriniz yalnızca MetaMask mobil uygulamasında çalışır. Kimlik doğrulama uygulamanızı oradan kaldırabilirsiniz."
+  },
+  "mfaSettingsTotpRemoveElsewhereTitle": {
+    "message": "Kimlik doğrulama uygulaması buradan kaldırılamaz"
+  },
+  "mfaSettingsTotpRemoved": {
+    "message": "Kimlik doğrulama uygulaması kaldırıldı"
+  },
+  "mfaSettingsUsedFor": {
+    "message": "Kullanım amacı"
+  },
+  "mfaSettingsUsedForMoney": {
+    "message": "Para işlemleri doğrulanıyor"
+  },
+  "mfaSettingsUsedForWalletRecovery": {
+    "message": "Cüzdan kurtarma"
+  },
+  "mfaTotpSetupContinue": {
+    "message": "Devam Et"
+  },
+  "mfaTotpSetupCopied": {
+    "message": "Kurulum anahtarı kopyalandı"
+  },
+  "mfaTotpSetupDescription": {
+    "message": "Kimlik doğrulama uygulaması ile QR kodunu tarayın veya kurulum anahtarını girin."
+  },
+  "mfaTotpSetupKey": {
+    "message": "Kurulum anahtarı"
+  },
+  "mfaTotpSetupManual": {
+    "message": "Veya elle girin"
+  },
+  "mfaTotpSetupQrAlt": {
+    "message": "MetaMask'i kimlik doğrulama uygulamanıza eklemek için QR kodu"
+  },
+  "mfaTotpSetupRestarted": {
+    "message": "Bu işlem çok uzun sürdü, bu nedenle yeni bir kurulum anahtarı oluşturduk. Önceki MetaMask girişini kimlik doğrulama uygulamanızdan kaldırın, ardından bunu ekleyin."
+  },
+  "mfaTotpSetupTitle": {
+    "message": "Kimlik doğrulama uygulamasını ayarlayın"
+  },
   "minimumReceivedExplanation": {
     "message": "Kayma ayarlarınıza göre işleminiz gerçekleştirilirken fiyat değişirse alacağınız minimum tutar. Bu tahmin likidite sağlayıcılarından alınır, yani nihai tutar değişiklik gösterebilir."
   },
   "minimumReceivedExplanationTitle": {
-    "message": "Alınan minimum tutar"
+    "message": "Alınan minimum"
   },
   "minimumReceivedLabel": {
     "message": "Alınan minimum"
   },
   "minute": {
     "message": "dk."
-  },
-  "mismatchedChainLinkText": {
-    "message": "ağ bilgilerini doğrula",
-    "description": "Serves as link text for the 'mismatchedChain' key. This text will be embedded inside the translation for that key."
-  },
-  "mismatchedChainRecommendation": {
-    "message": "İlerlemeden önce şunu öneririz: $1.",
-    "description": "$1 is a clickable link with text defined by the 'mismatchedChainLinkText' key. The link will open to instructions for users to validate custom network details."
   },
   "mismatchedNetworkName": {
     "message": "Kayıtlarımıza göre, ağ adı bu zincir kimliği ile doğru bir şekilde uyumlu olmayabilir."
@@ -5346,12 +5752,13 @@
   "money": {
     "message": "Bakiye"
   },
-  "moneyAccountApyPitch": {
-    "message": "%$1 APY kazanın",
+  "moneyAccountApyPitchApy": {
+    "message": "%$1 APY",
     "description": "$1 is the Money Account vault APY percentage shown on the deposit amount screen"
   },
-  "moneyAccountApyPitchInfo": {
-    "message": "Yıllık Yüzde Getiri (APY) bilgisi"
+  "moneyAccountApyPitchEarn": {
+    "message": "$1 kazanın",
+    "description": "$1 is the APY pitch, e.g. \"4% APY\", rendered as hoverable text with a tooltip"
   },
   "moneyAccountApyTooltip": {
     "message": "Gösterilen oran, mevcut piyasa koşullarına dayalı tahmini Yıllık Yüzde Getiridir (APY). APY değişken olup garanti edilmemektedir."
@@ -5360,11 +5767,22 @@
     "message": "Kullanılabilir bakiye: $1",
     "description": "$1 is the formatted Money Account vault withdrawable balance"
   },
+  "moneyAccountDepositConvert": {
+    "message": "$1 dönüştür",
+    "description": "Confirm button on a MetaMask Money deposit. $1 is the pay token symbol, for example USDC."
+  },
+  "moneyAccountDepositEstTime": {
+    "message": "Tah. süre"
+  },
+  "moneyAccountDepositHeader": {
+    "message": "MetaMask Money'ye ekle",
+    "description": "Header on the MetaMask Money deposit confirmation"
+  },
+  "moneyAccountDepositNoLockupsTitle": {
+    "message": "Kilitleme yok"
+  },
   "moneyAccountProjectedBalance": {
     "message": "Öngörülen 1 yıllık bakiye:"
-  },
-  "moneyAccountProjectedBalanceInfo": {
-    "message": "Öngörülen 1 yıllık bakiye"
   },
   "moneyAccountProjectedBalanceTooltip": {
     "message": "Projeksiyon, %$1 Yıllık Yüzde Getirinin (APY) bir yıl boyunca değişmeden kaldığı varsayımına dayanmaktadır. APY değişkendir ve garanti edilmez.",
@@ -5372,6 +5790,13 @@
   },
   "moneyActivity": {
     "message": "İşlemler"
+  },
+  "moneyActivityAmountUnavailable": {
+    "message": "Tutar mevcut değil",
+    "description": "Shown in place of a Money card activity amount when the historical mUSD value cannot be calculated"
+  },
+  "moneyActivityCard": {
+    "message": "Kart"
   },
   "moneyActivityConversionFailed": {
     "message": "Dönüştürme işlemi başarısız oldu"
@@ -5391,11 +5816,32 @@
   "moneyActivityDepositing": {
     "message": "Yatırılıyor"
   },
+  "moneyActivityDetailsPaidTo": {
+    "message": "Ödeme yapılan"
+  },
+  "moneyActivityDetailsReceivedFrom": {
+    "message": "Gönderen"
+  },
+  "moneyActivityDetailsTransactionId": {
+    "message": "İşlem Kimliği"
+  },
+  "moneyActivityDetailsYouEarned": {
+    "message": "Kazancınız"
+  },
+  "moneyActivityDetailsYouSpent": {
+    "message": "Harcadığınız"
+  },
+  "moneyActivityDetailsYouWereRefunded": {
+    "message": "Size para iadesi yapıldı"
+  },
   "moneyActivityEmpty": {
     "message": "Henüz aktivite yok"
   },
   "moneyActivityFilterAll": {
     "message": "Tümü"
+  },
+  "moneyActivityFilterCard": {
+    "message": "Kart"
   },
   "moneyActivityFilterDeposits": {
     "message": "Yatırma İşlemleri"
@@ -5403,11 +5849,17 @@
   "moneyActivityFilterSends": {
     "message": "Gönderilen"
   },
+  "moneyActivityLoadError": {
+    "message": "İşlem geçmişiniz yüklenemedi"
+  },
+  "moneyActivityMusdBack": {
+    "message": "mUSD iadesi"
+  },
   "moneyActivityPending": {
     "message": "Bekliyor"
   },
-  "moneyActivityPlaceholderDescription": {
-    "message": "Para hareketleriniz burada gösterilecek."
+  "moneyActivityPurchase": {
+    "message": "Satın Al"
   },
   "moneyActivityReceived": {
     "message": "Alınan"
@@ -5418,6 +5870,12 @@
   "moneyActivityReceiving": {
     "message": "Alınıyor"
   },
+  "moneyActivityRefund": {
+    "message": "Para İadesi"
+  },
+  "moneyActivityRetry": {
+    "message": "Tekrar Dene"
+  },
   "moneyActivitySendFailed": {
     "message": "Gönderilemedi"
   },
@@ -5426,6 +5884,10 @@
   },
   "moneyActivitySent": {
     "message": "Gönderildi"
+  },
+  "moneyActivityTransactionFeeTooltip": {
+    "message": "Dönüştürme ücretlerine ağ ücretleri dahildir ve sağlayıcı ücretleri dahil olabilir.",
+    "description": "Tooltip explaining what the Money account transaction fee covers"
   },
   "moneyActivityViewAll": {
     "message": "Tümünü görüntüle"
@@ -5437,7 +5899,7 @@
     "message": "$1 APY"
   },
   "moneyBalanceInfoBody": {
-    "message": "Her zaman harcamaya, gönderime veya işlem yapmaya hazır olan dolara endeksli bakiyeniz. Bunu toplam hesap bakiyenize yansıtmayız."
+    "message": "Her zaman kazandıran, dolara endeksli mUSD bakiyeniz. Bunu toplam hesap bakiyenize dahil etmeyiz."
   },
   "moneyBalanceInfoWithdrawals": {
     "message": "Para çekme işlemleri, ilgili blokzinciri üzerindeki standart ağ onay sürelerine tabi olmak kaydıyla anında gerçekleşir. Likiditenin sıkışık olduğu durumlarda geçici gecikmeler yaşanabilir."
@@ -5445,17 +5907,21 @@
   "moneyBalanceLastKnown": {
     "message": "Bilinen son bakiye"
   },
-  "moneyBalanceTitle": {
-    "message": "Para bakiyesi"
+  "moneyBalanceRetry": {
+    "message": "Tekrar Dene"
   },
   "moneyBalanceUnavailable": {
     "message": "Bakiye kullanılamıyor"
+  },
+  "moneyBalanceUnavailableBannerDescription": {
+    "message": "Bakiyenizi geçici olarak görüntüleyemiyoruz. Fonlarınız güvende—kısa bir süre sonra tekrar deneyin."
   },
   "moneyBenefitAutoEarn": {
     "message": "Para bakiyeniz üzerinden otomatik getiri elde edin"
   },
   "moneyBenefitAutoEarnWithApy": {
-    "message": "$1 APY'ye varan otomatik kazanç elde edin"
+    "message": "Otomatik olarak $1 orana kadar kazanın",
+    "description": "$1 is the current mUSD APY (e.g. ~4.2% APY)."
   },
   "moneyBenefitLiquidity": {
     "message": "Kilitleme olmadan tam likidite alarak dilediğiniz zaman işlem yapabilir veya para çekebilirsiniz"
@@ -5469,8 +5935,34 @@
   "moneyBenefits": {
     "message": "Faydalar"
   },
+  "moneyContactSupport": {
+    "message": "Destek ile iletişime geç"
+  },
+  "moneyConvertYourCrypto": {
+    "message": "Kriptonuzu dönüştürün"
+  },
+  "moneyEarnApy": {
+    "message": "$1 APY kazanın",
+    "description": "Token details balance row label. $1 is the Money account vault APY including the percent sign, e.g. \"6%\""
+  },
   "moneyEarnApyTitle": {
     "message": "$1 APY'ye varan kazanç elde edin"
+  },
+  "moneyEarnBalanceDescription": {
+    "message": "$1 varlığınızı Money account hesabınıza ekleyin ve bir yıl içinde $2 orana kadar kazanç sağlayın.",
+    "description": "Token details balance section. $1 is the token symbol, e.g. USDC. $2 is the projected USD earnings, e.g. +$74.34"
+  },
+  "moneyEarnBannerCta": {
+    "message": "$1 ekle",
+    "description": "Token details Money earn banner CTA. $1 is the token symbol, e.g. USDC"
+  },
+  "moneyEarnBannerDescription": {
+    "message": "Money account hesabınıza $1 ekleyin —kilitleme veya minimum yok.",
+    "description": "Token details Money earn banner body. $1 is the token symbol, e.g. USDC"
+  },
+  "moneyEarnBannerTitleNoApy": {
+    "message": "Money account hesabınızla kazanın",
+    "description": "Token details Money earn banner title when the APY is unavailable"
   },
   "moneyEarnOnCrypto": {
     "message": "Kriptonuzdan kazanç sağlayın"
@@ -5490,6 +5982,10 @@
   "moneyEarnOnCryptoNoFee": {
     "message": "Ücret yok"
   },
+  "moneyEarnSectionAccountProjectedBalanceTooltip": {
+    "message": "Tahmin, %$1 Yıllık Yüzde Getirinin (APY) bir yıl boyunca değişmeden kalacağı varsayımına dayanır. APY değişkendir ve garanti edilmez. Getiri garantisi yoktur.",
+    "description": "$1 is the APY percentage used in the one-year projection"
+  },
   "moneyEarnTitle": {
     "message": "Bakiyeniz üzerinden kazanın"
   },
@@ -5499,11 +5995,59 @@
   "moneyExploreBenefits": {
     "message": "Faydalarınızı keşfedin"
   },
+  "moneyFtueBenefitConvertTitle": {
+    "message": "1:1 oranda olmak üzere MetaMask USD'ye dönüştürür"
+  },
+  "moneyFtueBenefitEarnDescription": {
+    "message": "Kazançlar talep etmenize gerek kalmadan gerçek zamanlı olarak bakiyenize yansır."
+  },
+  "moneyFtueBenefitEarnTitle": {
+    "message": "Otomatik kazanın"
+  },
+  "moneyFtueBenefitSpendTitle": {
+    "message": "Dilediğiniz yere gönderin veya dilediğiniz yerde harcayın"
+  },
+  "moneyFtueBenefitTradeDescription": {
+    "message": "Takas, perps ve tahmin işlemlerini doğrudan Money bakiyenizden finanse edin."
+  },
+  "moneyFtueBenefitTradeTitle": {
+    "message": "Aynı bakiyeden işlem yapın"
+  },
+  "moneyFtueBenefitWithdrawTitle": {
+    "message": "Kilitleme yok"
+  },
+  "moneyFtueDescription": {
+    "message": "MetaMask Money, işlem, gönderim ve harcama özelliklerini bünyesinde bulunduran, $1 APY tutara kadar kazanç sağlayan bir stabil kripto para hesabıdır.",
+    "description": "$1 is the current mUSD APY, including the percent sign."
+  },
+  "moneyFtueHeadline": {
+    "message": "Tek bakiyeden kazanın, işlem yapın ve harcayın"
+  },
+  "moneyFtueStartEarning": {
+    "message": "Kazanmaya başlayın"
+  },
+  "moneyFtueTitle": {
+    "message": "MetaMask Para"
+  },
   "moneyFundDescription": {
     "message": "Money account hesabınıza fon ekleyin ve bakiyenizin yükselişini izleyin."
   },
   "moneyFundDescriptionWithApy": {
     "message": "Money account hesabınıza fon ekleyin ve $1 APY ile bakiyenizin yükselişini izleyin."
+  },
+  "moneyGetApy": {
+    "message": "$1 APY alın",
+    "description": "Token list row CTA that opens a Money account deposit. $1 is the Money account vault APY including the percent sign, e.g. \"6%\""
+  },
+  "moneyHomeApyTooltip": {
+    "message": "Gösterilen oran, güncel Yıllık Yüzde Getiridir (APY). APY değişkendir ve garanti edilmez."
+  },
+  "moneyHomeApyTooltipEarning": {
+    "message": "Money account hesabınız otomatik olarak $1 APY'ye kadar kazanç elde eder.",
+    "description": "$1 is the current Money Account vault APY, e.g. \"6%\"."
+  },
+  "moneyHomeApyTooltipPoweredBy": {
+    "message": "Money account, Monad tarafından desteklenmektedir."
   },
   "moneyHowItWorks": {
     "message": "Nasıl çalışır?"
@@ -5511,9 +6055,101 @@
   "moneyHowItWorksDescription": {
     "message": "mUSD ekleyin; dolara endeksli bakiyeniz her zaman harcamaya, işlem yapmaya veya gönderime hazırdır."
   },
+  "moneyHowItWorksDescription1": {
+    "message": "Herhangi bir kripto varlığı Money account hesabınıza dönüştürün ve otomatik olarak $1 orana varan APY (değişken) kazanın. Fonlar; Veda tarafından yönetilen, risk izlemesi ise Steakhouse Financial tarafından yapılan bir DeFi kasasına aktarılır. Bu oran, fonları blokzinciri protokollerinde kullanan üçüncü taraf DeFi platformları tarafından üretilir. Stake yok, talep yok, kilitleme yok.",
+    "description": "$1 is the current mUSD APY, including the percent sign."
+  },
   "moneyHowItWorksDescriptionWithApy": {
     "message": "mUSD ekleyin ve en fazla $1 kazanın. Bakiyeniz dolara endekslidir ve her zaman harcamaya, işlem yapmaya veya gönderime hazırdır.",
     "description": "$1 is the current mUSD APY."
+  },
+  "moneyHowItWorksDisclosuresBody": {
+    "message": "Money account bir banka hesabı, tasarruf hesabı ya da sigortalı bir vadeli mevduat hesabı değildir. APY değişkendir ve garantili değildir. Money account; akıllı sözleşme, protokol, likidite ve diğer riskleri taşır ve fonlarınızın bir kısmını veya tamamını kaybedebilirsiniz. Bölgesel kısıtlamalara tabidir. Şartlar uygulanır."
+  },
+  "moneyHowItWorksDisclosuresTitle": {
+    "message": "Riskler ve Açıklamalar"
+  },
+  "moneyHowItWorksFaqApyAnswer": {
+    "message": "$1 APY'ye varan kazanç sağlar. Oran değişkendir ve piyasa koşulları ile dalgalanır. Geçerli oran her zaman Money account hesabının içinde görülebilir.",
+    "description": "$1 is the current mUSD APY, including the percent sign."
+  },
+  "moneyHowItWorksFaqApyQuestion": {
+    "message": "MetaMask Money account ile ne kadar kazanabilirsiniz?"
+  },
+  "moneyHowItWorksFaqControlsAnswer": {
+    "message": "Siz kontrol edersiniz. MetaMask kendi gözetiminizdedir (self-custodial); bu nedenle MetaMask fonlarınıza erişemez, onları donduramaz veya taşıyamaz. Bizi bankalardan ve saklama hizmeti sunan kripto platformlarından ayıran özellik budur. Hiçbir üçüncü taraf fonlarınızı elinde tutmaz. MetaMask Money, ana Gizli Kurtarma İfadenize bağlıdır; bu nedenle onu yedekleyin ve güvenli bir yerde saklayın. MetaMask Money, Özel Anahtar ile hesap içe aktarılarak geri yüklenemez. Ana Gizli Kurtarma İfadenizi kaybederseniz MetaMask Money fonlarınıza erişiminizi de kaybedersiniz."
+  },
+  "moneyHowItWorksFaqControlsQuestion": {
+    "message": "MetaMask Para'daki fonlarımı kim kontrol eder?"
+  },
+  "moneyHowItWorksFaqCountriesAnswer": {
+    "message": "Çoğu yerde! Şu anda Birleşik Krallık'ta ve ABD'nin yaptırım listesinde yer alan ülkelerde hizmet sunamıyoruz."
+  },
+  "moneyHowItWorksFaqCountriesQuestion": {
+    "message": "MetaMask Money account hangi ülkelerde kullanılabilir?"
+  },
+  "moneyHowItWorksFaqFeesAnswer": {
+    "message": "Money account hesabı açmak ücretsizdir ve stabil kripto para yatırırken ücret alınmaz. Stabil kripto para haricindeki tokenları yatırırken sizden işlem ücreti alınır."
+  },
+  "moneyHowItWorksFaqFeesQuestion": {
+    "message": "MetaMask Money account ücretleri nelerdir?"
+  },
+  "moneyHowItWorksFaqIdentityAnswer": {
+    "message": "Hayır, Money account açmak için kimlik doğrulama gerekmez. Ancak Kart ve Ramps dahil olmak üzere bazı özellikler doğrulama gerektirir. Bu kontroller MetaMask tarafından değil, denetlenen hizmetler sunan üçüncü taraf sağlayıcılar tarafından gerçekleştirilir. Gerekmesi durumunda, kaydolma işlemi sırasında uygulama içinden süreç boyunca yönlendirilirsiniz."
+  },
+  "moneyHowItWorksFaqIdentityQuestion": {
+    "message": "MetaMask Money account kullanmak için kimlik doğrulama işlemini tamamlamam gerekiyor mu?"
+  },
+  "moneyHowItWorksFaqLockedAnswer": {
+    "message": "Evet. Bakiyenizin tamamını dilediğiniz zaman ihbar süresi olmadan, MetaMask'e herhangi bir ceza ve para çekme ücreti ödemeden gönderebilir veya çekebilirsiniz. Likiditenin sıkışık olması durumunda geçici gecikmeler yaşanabilir."
+  },
+  "moneyHowItWorksFaqLockedQuestion": {
+    "message": "MetaMask Money account hesabından istediğim zaman para çekebilir miyim?"
+  },
+  "moneyHowItWorksFaqMoneyAccountAnswer": {
+    "message": "$1 orana kadar değişken APY kazandıran bir hesap. Yatırdığınız fonlar hesapta mUSD olarak tutulur ve $1 orana kadar APY kazandırır. mUSD, MetaMask'in dolara endeksli stabil kripto parasıdır. Fonlarınızı dilediğiniz zaman, hiçbir ceza ödemeden kullanabilir veya çekebilirsiniz.",
+    "description": "$1 is the current mUSD APY, including the percent sign."
+  },
+  "moneyHowItWorksFaqMoneyAccountQuestion": {
+    "message": "MetaMask Money account nedir?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Para, ana Gizli Kurtarma İfadenize bağlıdır. Bu, cüzdanınızdaki ilk ifadedir: MetaMask'i kurduğunuzda oluşturduğunuz veya içe aktardığınız ilk ifade. Farklı bir Gizli Kurtarma İfadesine bağlı olan bir hesaptan fon eklemek bunu değiştirmez. Ana Gizli Kurtarma İfadenizi yedekleyin ve güvenli bir yerde saklayın. Bunu kaybederseniz MetaMask Para fonlarınıza erişiminizi de kaybedersiniz.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "MetaMask Para, hangi Gizli Kurtarma İfadesi'ne bağlıdır?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Para, yalnızca ana Gizli Kurtarma İfadenize ait fonları gösterir. Cüzdanınızı ilk olarak farklı bir ifadeyle geri yüklediyseniz farklı bir MetaMask Para görürsünüz. Bakiyenizi geri almak için MetaMask'ı yeniden yükleyin ve ilk olarak ana Gizli Kurtarma İfadenizi içe aktarın. MetaMask Para, bir hesabı Özel Anahtar ile içe aktararak geri yüklenemez.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "MetaMask'i yeniden yükledim ve MetaMask Para bakiyem kayboldu. Ne oldu?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
+  },
+  "moneyHowItWorksFaqSafeAnswer": {
+    "message": "Evet ama tüm DeFi ürünleri gibi risk taşır. Self-custodial bir cüzdandır, yani Özel Anahtarlarınızla hesabınızın tüm kontrolü sizdedir.\n\nRiskler arasında akıllı sözleşme hataları, protokol suistimalleri, likidite sıkıntıları, üçüncü taraf kaynaklı aksaklıklar ile yasal veya düzenleyici kısıtlamalar yer alır. Money account, FDIC veya herhangi bir devlet kurumu tarafından sigortalanmamıştır. Zarar riski bulunmaktadır."
+  },
+  "moneyHowItWorksFaqSafeQuestion": {
+    "message": "MetaMask Money account güvenli mi?"
+  },
+  "moneyHowItWorksFaqTitle": {
+    "message": "SSS"
+  },
+  "moneyHowItWorksFaqTokensAnswer": {
+    "message": "Money account hesabınıza aşağıdaki stabil kripto paraları ve aToken'ları hiçbir dönüştürme ücreti ödemeden yatırabilirsiniz:\nEthereum: USDC, USDT, DAI, aUSDC, aUSDT, aDAI\nArbitrum: USDC\nBase: USDC\nBNB Chain: USDC, USDT\n\nTüm diğer EVM tokenları Money account hesabına yatırılabilir ancak standart ücretler uygulanabilir. Money account hesabınıza ayrıca banka kartı, kredi kartı, banka hesabı, PayPal, Apple Pay veya Google Pay kullanarak da fon yatırabilirsiniz.\n\nNot: Likiditeyi güvenceye almak adına, token başına başlangıçta maksimum $1 yatırma limiti uygulanmaktadır.",
+    "description": "$1 is the maximum initial deposit per token in USD, e.g. \"$100,000\"."
+  },
+  "moneyHowItWorksFaqTokensQuestion": {
+    "message": "Money account hesabına hangi tokenları yatırabilirim?"
+  },
+  "moneyHowItWorksFaqYieldAnswer": {
+    "message": "Fon yatırdığınızda varlıklarınız, gerçek ekonomik faaliyetlerden getiri elde eden Aave ve Morpho gibi köklü DeFi protokollerine aktarılır. Bu getiriler daha sonra size APY olarak yansıtılır. \n\nSteakhouse Financial adlı üçüncü taraf bir hizmet sağlayıcı, fonların protokollerde nasıl dağıtıldığını izler. Üçüncü taraf bir altyapı sağlayıcısı olan Veda ise fonlarınızı tutan kasa akıllı sözleşmelerini devreye alır ve bunların işletimini üstlenir.\n\nKazançlar, MetaMask veya mUSD ihraççısı tarafından ödenen bir faiz değildir. Üçüncü taraf DeFi protokollerindeki pozisyonlardan elde edilen zincir üstü getirilerdir."
+  },
+  "moneyHowItWorksFaqYieldQuestion": {
+    "message": "Getiri nereden gelir?"
   },
   "moneyHowYourMoneyGrows": {
     "message": "Paranız nasıl artar"
@@ -5524,8 +6160,14 @@
   "moneyLifetime": {
     "message": "Toplam"
   },
+  "moneyLifetimeTooltip": {
+    "message": "Money account bakiyenizde zaman içinde kazandığınız toplam."
+  },
   "moneyMeetMusd": {
     "message": "mUSD ile tanış"
+  },
+  "moneyMonthlyTooltip": {
+    "message": "Money account bakiyenizde son 30 gün içinde kazandığınız toplam."
   },
   "moneyMoreInformation": {
     "message": "Daha fazla bilgi"
@@ -5536,8 +6178,103 @@
   "moneyMusd": {
     "message": "mUSD"
   },
+  "moneyOnboardingFundTitle": {
+    "message": "Money account hesabınıza fon ekleyin",
+    "description": "English-only analytics step title for the Money onboarding card, matching mobile's step_title. Not shown in the UI."
+  },
   "moneySend": {
     "message": "Gönder"
+  },
+  "moneyStartEarning": {
+    "message": "Kazanmaya başla",
+    "description": "Token details balance section button that opens a Money account deposit"
+  },
+  "moneyToastDepositFailedBody": {
+    "message": "Fon eklenemiyor. Tekrar deneyin."
+  },
+  "moneyToastDepositFailedBodyConvert": {
+    "message": "Dönüştürülemedi. Tekrar deneyin."
+  },
+  "moneyToastDepositFailedTitle": {
+    "message": "Para yatırma işlemi başarısız oldu"
+  },
+  "moneyToastDepositFailedTitleAddMusd": {
+    "message": "Fon eklenemedi"
+  },
+  "moneyToastDepositFailedTitleConvert": {
+    "message": "Dönüştürme işlemi başarısız oldu"
+  },
+  "moneyToastDepositInProgressDescriptionCard": {
+    "message": "Kart siparişleri birkaç dakika sürebilir."
+  },
+  "moneyToastDepositInProgressTitleAddMusd": {
+    "message": "Fonlar ekleniyor"
+  },
+  "moneyToastDepositInProgressTitleCard": {
+    "message": "Yatırılıyor"
+  },
+  "moneyToastDepositInProgressTitleConvert": {
+    "message": "Kripto dönüştürülüyor"
+  },
+  "moneyToastDepositSuccessDescription": {
+    "message": "$1 Money account hesabına eklendi.",
+    "description": "$1 is the formatted fiat amount deposited (e.g. $20.00)"
+  },
+  "moneyToastDepositSuccessDescriptionNoAmount": {
+    "message": "Money account hesabına eklendi."
+  },
+  "moneyToastDepositSuccessTitleAddMusd": {
+    "message": "Fon eklendi"
+  },
+  "moneyToastDepositSuccessTitleCard": {
+    "message": "Para yatırma işlemi tamamlandı"
+  },
+  "moneyToastDepositSuccessTitleConvert": {
+    "message": "Dönüştürme işlemi tamamlandı"
+  },
+  "moneyToastInProgressDescription": {
+    "message": "Bu işlem birkaç dakika sürebilir."
+  },
+  "moneyToastWithdrawFailedBody": {
+    "message": "Fon transferi yapılamadı. Tekrar deneyin."
+  },
+  "moneyToastWithdrawFailedTitle": {
+    "message": "Transfer başarısız oldu"
+  },
+  "moneyToastWithdrawFallbackDestination": {
+    "message": "hesabınız"
+  },
+  "moneyToastWithdrawInProgressTitle": {
+    "message": "Transfer sürüyor"
+  },
+  "moneyToastWithdrawSuccessDescription": {
+    "message": "$1 $2 hesabına eklendi.",
+    "description": "$1 is the formatted fiat amount withdrawn (e.g. $20.00), $2 is the destination account name"
+  },
+  "moneyToastWithdrawSuccessDescriptionNoAmount": {
+    "message": "$1 hesabına eklendi.",
+    "description": "$1 is the destination account name"
+  },
+  "moneyToastWithdrawSuccessTitle": {
+    "message": "Transfer tamamlandı"
+  },
+  "moneyTransferBetweenAccounts": {
+    "message": "Başka hesap"
+  },
+  "moneyTransferComingSoon": {
+    "message": "Çok yakında"
+  },
+  "moneyTransferPerpsAccount": {
+    "message": "Perps hesabı"
+  },
+  "moneyTransferSendExternal": {
+    "message": "Harici adres"
+  },
+  "moneyTransferTitle": {
+    "message": "Fon gönder"
+  },
+  "moneyTransferWithdrawToBank": {
+    "message": "Banka hesabı"
   },
   "month": {
     "message": "ay"
@@ -5598,9 +6335,6 @@
     "message": "Çoklu zincir hesaplarının tanıtımı",
     "description": "Title for the multichain accounts introduction modal."
   },
-  "multichainAddEthereumChainConfirmationDescription": {
-    "message": "Bu ağı MetaMask'e ekliyor ve bu siteye ağı kullanma izni veriyorsunuz."
-  },
   "multichainAddressViewAll": {
     "message": "Tümünü görüntüle"
   },
@@ -5617,42 +6351,6 @@
   "multipleSnapConnectionWarning": {
     "message": "$1 $2 Snap kullanmak istiyor",
     "description": "$1 is the dapp and $2 is the number of snaps it wants to connect to."
-  },
-  "musdAssetConvertBenefitDailyBonus": {
-    "message": "Günlük bonus",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitDollarBacked": {
-    "message": "Dolar destekli",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitNoLockups": {
-    "message": "Kilitleme yok",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertBenefitNoMetaMaskFee": {
-    "message": "MetaMask ücreti yok",
-    "description": "Benefit tag on the mUSD asset details convert section"
-  },
-  "musdAssetConvertDescriptionHighlight": {
-    "message": "%$1 yıllıklandırılmış bonus",
-    "description": "Shown in Figma accent lime (#baf24a) inside the mUSD asset details convert section description. $1 is the APY percentage."
-  },
-  "musdAssetConvertDescriptionLead": {
-    "message": "USDC, USDT ve DAI'yi mUSD'ye dönüştürerek ",
-    "description": "Text before the green APY phrase on the mUSD asset details convert section"
-  },
-  "musdAssetConvertDescriptionTail": {
-    "message": " alın.",
-    "description": "Text after the green APY phrase on the mUSD asset details convert section"
-  },
-  "musdAssetConvertLearnMore": {
-    "message": "Daha fazla bilgi edin",
-    "description": "Button to open the mUSD support article from the asset details convert section"
-  },
-  "musdAssetConvertTitle": {
-    "message": "Stabil kripto paralarınızı dönüştürün",
-    "description": "Title of the convert section on the mUSD asset details page"
   },
   "musdAssetPositionBalance": {
     "message": "Bakiye",
@@ -5681,30 +6379,9 @@
   "musdBuyMusd": {
     "message": "mUSD al"
   },
-  "musdClaimTitle": {
-    "message": "Bonusu al",
-    "description": "Title for the mUSD bonus claim confirmation screen"
-  },
   "musdConversionFeeTooltipDescription": {
     "message": "mUSD dönüştürme işlemine ağ maliyetleri dahildir ve sağlayıcı ücretleri dahil olabilir. mUSD dönüştürürken MetaMask ücreti uygulanmaz.",
     "description": "Body text shown above the fee breakdown in the transaction fee tooltip for mUSD conversion"
-  },
-  "musdConversionTitle": {
-    "message": "mUSD'ye dönüştürüldü",
-    "description": "Title shown in the transaction details modal for mUSD conversion transactions"
-  },
-  "musdConversionToastFailed": {
-    "message": "mUSD dönüştürme işlemi başarısız oldu"
-  },
-  "musdConversionToastInProgress": {
-    "message": "$1 → mUSD dönüştürme işlemi yapılıyor",
-    "description": "$1 is the source token symbol (e.g., USDC)"
-  },
-  "musdConversionToastSuccess": {
-    "message": "mUSD dönüştürme işlemi başarılı"
-  },
-  "musdConversionToastSuccessDescription": {
-    "message": "Bonus bir gün içinde alınabilir olacaktır."
   },
   "musdConvert": {
     "message": "Dönüştür"
@@ -5713,7 +6390,7 @@
     "message": "Başla"
   },
   "musdEducationHeadline": {
-    "message": "STABİL KRİPTO PARALARDA\n%$1 ALIN",
+    "message": "Stabil kripto paralarda %$1\nalın",
     "description": "$1 is the bonus APY percentage. Line break between ON and STABLECOINS matches splash layout."
   },
   "musdEducationNotNow": {
@@ -5821,7 +6498,7 @@
     "message": "Ağ bilgilerini düzenle"
   },
   "nativeTokenScamWarningDescription": {
-    "message": "Yerel token sembolü, zincir kimliği ile ilişkili ağın yerel token'inin beklenen sembolü ile uyumlu değil. Sizin girdiğiniz $1 iken beklenen sembol $2 idi. Lütfen doğru zincire bağlandığınızdan emin olun.",
+    "message": "Yerel token sembolü, zincir kimliği ile ilişkili ağın beklenen yerel token sembolü ile uyumlu değil. Sizin girdiğiniz $1 iken beklenen sembol $2 idi. Doğru zincire bağlandığınızdan emin olun.",
     "description": "$1 represents the currency name, $2 represents the expected currency symbol"
   },
   "nativeTokenScamWarningDescriptionExpectedTokenFallback": {
@@ -5865,20 +6542,26 @@
     "message": "Şu anda $1 üzerinde işlem yapıyorsunuz.",
     "description": "$1 is the name of the network"
   },
-  "networkDetails": {
-    "message": "Ağ bilgileri"
-  },
   "networkFee": {
     "message": "Ağ ücreti"
   },
   "networkFeeExplanation": {
     "message": "Ağ ücretleri, ağın yoğunluğuna ve işlemin karmaşıklığına bağlıdır."
   },
+  "networkFeeExplanationGasless": {
+    "message": "Bu ücret $1 olarak ödenir ve takas işleminizden karşılanır, bu nedenle $2 olmadan takas işlemi yapabilirsiniz. Ağ ücretleri, ağın ne kadar yoğun olduğuna ve işleminizin ne kadar karmaşık olduğuna bağlıdır.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token"
+  },
+  "networkFeeExplanationGaslessHighFee": {
+    "message": "Bu ücret $1 olarak ödenir ve takas işleminizden karşılanır, bu nedenle $2 olmadan takas işlemi yapabilirsiniz. Alacağınız miktarın %$3 oranındadır. Daha yüksek bir miktarda takas yapıldığında bu oran düşer.",
+    "description": "$1 is the token the network fee is paid in, $2 is the network's native token, $3 is the fee as a whole-number percent of the output value"
+  },
+  "networkFeeExplanationHighFee": {
+    "message": "Ağ ücretleri, ağın ne kadar yoğun olduğuna ve işleminizin ne kadar karmaşık olduğuna bağlıdır. Bu ücret, alacağınız miktarın %$1 oranındadır. Daha yüksek bir miktarda takas yapıldığında bu oran düşer.",
+    "description": "$1 is the network fee as a whole-number percent of the output value"
+  },
   "networkFeeExplanationTitle": {
     "message": "Ağ ücreti"
-  },
-  "networkMenu": {
-    "message": "Ağ menüsü"
   },
   "networkMenuHeading": {
     "message": "Ağ seç"
@@ -5888,12 +6571,6 @@
   },
   "networkNameBitcoin": {
     "message": "Bitcoin"
-  },
-  "networkNameBitcoinSegwit": {
-    "message": "Bitcoin Native SegWit"
-  },
-  "networkNameDefinition": {
-    "message": "Bu ağ ile ilişkilendirilmiş ad."
   },
   "networkNameEthereum": {
     "message": "Ethereum"
@@ -5906,6 +6583,9 @@
   },
   "networkNameSolana": {
     "message": "Solana"
+  },
+  "networkNameStellar": {
+    "message": "Stellar"
   },
   "networkNameTron": {
     "message": "Tron"
@@ -5927,7 +6607,7 @@
     "message": "Öncelik ücretleri (başka bir deyişle \"madenci bahşişi\") aralıkları. Bu ücretler doğrudan madencilere gider ve işleminizin öncelikli olarak gerçekleştirilmesini teşvik eder."
   },
   "networkStatusStabilityFeeTooltip": {
-    "message": "Son 72 saate göre gaz ücretleri $1.",
+    "message": "Ağ ücretleri son 72 saate kıyasla $1 seviyesinde.",
     "description": "$1 is networks stability value - stable, low, high"
   },
   "networkSuggested": {
@@ -5938,9 +6618,6 @@
   },
   "networkTabPopular": {
     "message": "Popüler"
-  },
-  "networkURL": {
-    "message": "Ağ URL adresi"
   },
   "networkURLDefinition": {
     "message": "Bu ağa erişim sağlamak için kullanılan URL adresi."
@@ -5972,6 +6649,10 @@
   "newCustomTokenAdded": {
     "message": "\"$1\" başarılı bir şekilde eklendi!"
   },
+  "newNFTDetectedInImportNFTsBasicFunctionalityMsg": {
+    "message": "NFT'lerinizi OpenSea kullanarak görmek istiyorsanız $1.",
+    "description": "$1 is the inline action that turns on basic functionality"
+  },
   "newNFTDetectedInImportNFTsMessageStrongText": {
     "message": "Ayarlar > Varlıklar"
   },
@@ -5994,9 +6675,6 @@
   "newNftAddedMessage": {
     "message": "NFT başarılı bir şekilde eklendi!"
   },
-  "newPassword": {
-    "message": "Yeni şifre"
-  },
   "newPasswordCreate": {
     "message": "Yeni şifre oluştur"
   },
@@ -6007,7 +6685,7 @@
     "message": "Gizlilik politikamızı güncelledik"
   },
   "newTokensImportedMessage": {
-    "message": "$1 tokeni başarılı bir şekilde içe aktardın.",
+    "message": "$1 tokenlar başarılı bir şekilde içe aktardın.",
     "description": "$1 is the string of symbols of all the tokens imported"
   },
   "newTokensImportedTitle": {
@@ -6041,17 +6719,6 @@
   "nftUnsupportedEmptyDescription": {
     "message": "NFT'ler bu ağda desteklenmiyor."
   },
-  "nftWarningContent": {
-    "message": "Gelecekte sahip olabilecekleriniz de dahil olmak üzere $1 erişimi veriyorsunuz, Diğer taraf, siz bu onayı iptal edene kadar size sormadan bu NFT'leri dilediği zaman cüzdanınızdan transfer edebilir. $2",
-    "description": "$1 is nftWarningContentBold bold part, $2 is Learn more link"
-  },
-  "nftWarningContentBold": {
-    "message": "tüm $1 NFT'leriniz",
-    "description": "$1 is name of the collection"
-  },
-  "nftWarningContentGrey": {
-    "message": "Dikkatli bir şekilde devam edin."
-  },
   "nfts": {
     "message": "NFT'ler"
   },
@@ -6071,6 +6738,10 @@
     "message": "$1 adresi yok",
     "description": "$1 is the default address scope"
   },
+  "noDepositFee": {
+    "message": "Para yatırma ücreti yok",
+    "description": "Label shown next to Money account when depositing into Perps incurs no deposit fee"
+  },
   "noDomainResolution": {
     "message": "Alan adı için çözümleme sunulmamış."
   },
@@ -6080,9 +6751,6 @@
   },
   "noHardwareWalletOrSnapsSupport": {
     "message": "Geçerli tarayıcı sürümünüzle snap'ler ve çoğu donanım cüzdanı çalışmayacak."
-  },
-  "noMMFeeSwapping": {
-    "message": "MetaMask ücreti yok"
   },
   "noNetworkFee": {
     "message": "Ağ ücreti yok"
@@ -6183,18 +6851,6 @@
   "notificationItemLidoStakeReadyToBeWithdrawn": {
     "message": "Para çekme işlemi hazır"
   },
-  "notificationItemLidoStakeReadyToBeWithdrawnMessage": {
-    "message": "Şu anda unstake $1 çekebilirsiniz"
-  },
-  "notificationItemLidoWithdrawalRequestedMessage": {
-    "message": "$1 unstake etme talebiniz gönderildi"
-  },
-  "notificationItemNFTReceivedFrom": {
-    "message": "NFT gönderen"
-  },
-  "notificationItemNFTSentTo": {
-    "message": "NFT alıcısı"
-  },
   "notificationItemNetwork": {
     "message": "Ağ:"
   },
@@ -6203,18 +6859,6 @@
   },
   "notificationItemReceived": {
     "message": "Alınan"
-  },
-  "notificationItemReceivedFrom": {
-    "message": "Gönderen"
-  },
-  "notificationItemSent": {
-    "message": "Gönderildi"
-  },
-  "notificationItemSentTo": {
-    "message": "Stake tamamlandı"
-  },
-  "notificationItemStakeCompleted": {
-    "message": "Stake tamamlandı"
   },
   "notificationItemStaked": {
     "message": "Stake Edilen"
@@ -6228,17 +6872,11 @@
   "notificationItemSwapped": {
     "message": "Takas edilen"
   },
-  "notificationItemSwappedFor": {
-    "message": "şunun için"
-  },
   "notificationItemTo": {
     "message": "Alıcı"
   },
   "notificationItemTransactionId": {
     "message": "İşlem Kimliği"
-  },
-  "notificationItemUnStakeCompleted": {
-    "message": "UnStake tamamlandı"
   },
   "notificationItemUnStaked": {
     "message": "Unstake edildi"
@@ -6302,6 +6940,9 @@
   },
   "notificationsPageNoNotificationsContent": {
     "message": "Henüz herhangi bir bildirim almadınız."
+  },
+  "notificationsSettingsAccountsLoadError": {
+    "message": "Hesap bildirim ayarlarınızı yükleyemedik. Daha sonra tekrar deneyin."
   },
   "notificationsSettingsAgenticCliDescription": {
     "message": "Ajan cüzdanı için CLI bağlantı talepleri, onaylar ve oturum güncellemeleri"
@@ -6372,9 +7013,6 @@
   "off": {
     "message": "Kapalı"
   },
-  "offlineForMaintenance": {
-    "message": "Bakım için çevrimdışı"
-  },
   "ok": {
     "message": "Tamam"
   },
@@ -6396,18 +7034,14 @@
   "onboardedMetametricsKey3": {
     "message": "İlgili diğer promosyon materyalleri"
   },
-  "onboardedMetametricsLink": {
-    "message": "MetaMetrics"
-  },
   "onboardedMetametricsParagraph1": {
-    "message": "$1 bağlantısına ek olarak pazarlama iletişimleri ile nasıl etkileşimde bulunduğunuzu anlamak amacıyla verileri kullanmak istiyoruz.",
-    "description": "$1 represents the 'onboardedMetametricsLink' locale string"
+    "message": "Verileri (çerezlerden alınan bilgiler gibi) pazarlama iletişimlerimizle nasıl etkileşimde bulunduğunuzu öğrenmek amacıyla kullanmak isteriz."
   },
   "onboardedMetametricsParagraph2": {
     "message": "Sizinle örneğin şunlar gibi neleri paylaşacağımızı kişiselleştirebilmemize yardımcı olur:"
   },
   "onboardedMetametricsParagraph3": {
-    "message": "Unutmayın, sunduğunuz verileri hiçbir zaman satmayız ve dilediğiniz zaman tercihinizi değiştirebilirsiniz."
+    "message": "Sunduğunuz verileri asla satmayız veya paylaşmayız. Dilediğiniz zaman vazgeçebilirsiniz."
   },
   "onboardedMetametricsTitle": {
     "message": "Deneyiminizi iyileştirmemize yardımcı olun"
@@ -6420,9 +7054,6 @@
   },
   "onboardingAdvancedPrivacyIPFSTitle": {
     "message": "Özel IPFS Ağ Geçidi Ekle"
-  },
-  "onboardingAdvancedPrivacyIPFSValid": {
-    "message": "IPFS ağ geçidi URL adresi geçerli"
   },
   "onboardingAdvancedPrivacyNetworkDescription": {
     "message": "Varsayılan ayarlarınızı ve yapılandırmalarınızı kullandığımızda, Ethereum verilerine mümkün olan en güvenilir ve gizli erişimi sunmak amacıyla varsayılan uzak yordam çağrısı (RPC) sağlayıcısı olarak Infura'yı kullanırız. Sınırlı durumlarda, kullanıcılarımıza en iyi deneyimi sağlamak amacıyla başka RPC sağlayıcıları kullanabiliriz. Kendi RPC'nizi seçebilirsiniz ancak her RPC'nin işlem yapmak için IP adresinize ve Ethereum cüzdanınıza ulaşacağını unutmayın. Infura'nın, EVM hesapları için verileri nasıl kullandığı hakkında bilgi edinmek için $1 bölümümüzü; Solana hesapları için ise $2 bölümümüzü okuyun."
@@ -6456,22 +7087,22 @@
     "message": "Temel ürün kullanım verilerini toplarız. Bu bilgileri zincir içi verilerle ilişkilendirebiliriz."
   },
   "onboardingMetametricCheckboxDescriptionTwo": {
-    "message": "Bu verileri, pazarlama iletişimlerimizle nasıl etkileşimde bulunduğunuzu öğrenmek için kullanacağız. İlgili haberleri (ürün özellikleri gibi) paylaşabiliriz."
+    "message": "Pazarlama iletişimlerimizle etkileşiminiz hakkında bilgi edinmek için veri toplarız. Bu verileri, ilgili haberleri (ürün güncellemeleri gibi) paylaşmak için kullanabiliriz."
   },
   "onboardingMetametricCheckboxTitleOne": {
-    "message": "Temel kullanım verilerini topla"
+    "message": "Temel kullanım verileri"
   },
   "onboardingMetametricCheckboxTitleTwo": {
-    "message": "Ürün güncellemeleri"
+    "message": "Pazarlama verileri"
   },
   "onboardingMetametricsContinue": {
     "message": "Devam et"
   },
   "onboardingMetametricsDescription": {
-    "message": "Bu izinleri talep etmek istiyoruz. Dilediğiniz zaman vazgeçebilir veya kullanım verilerinizi silebilirsiniz."
+    "message": "Bu izinleri talep ediyoruz. Dilediğiniz zaman vazgeçebilir veya kullanım verilerinizi silebilirsiniz."
   },
   "onboardingMetametricsTitle": {
-    "message": "MetaMask'in iyileştirilmesine yardımcı olun"
+    "message": "MetaMask'i iyileştirmemize yardımcı olun"
   },
   "onboardingSignInWith": {
     "message": "$1 ile giriş yap",
@@ -6511,13 +7142,6 @@
   },
   "openFullScreen": {
     "message": "Tam ekranda aç"
-  },
-  "openFullScreenForLedgerWebHid": {
-    "message": "Ledger'ınızı bağlamak için tam ekrana gidin.",
-    "description": "Shown to the user on the confirm screen when they are viewing MetaMask in a popup window but need to connect their ledger via webhid."
-  },
-  "openInBlockExplorer": {
-    "message": "Blok gezgininde aç"
   },
   "openMultichainAccountAddressMenu": {
     "message": "Çok zincirli hesap adres menüsünü açın"
@@ -6575,11 +7199,12 @@
   "overrideContentSecurityPolicyHeader": {
     "message": "İçerik-Güvenlik-Politika başlığını geçersiz kıl"
   },
-  "padlock": {
-    "message": "Asma Kilit"
-  },
   "paidByMetaMask": {
     "message": "MetaMask tarafından ödenir"
+  },
+  "paidBySponsor": {
+    "message": "$1 tarafından ödenir",
+    "description": "$1 is the name of the party paying the network fee, such as a dapp."
   },
   "paidWith": {
     "message": "Ödeme aracı"
@@ -6657,6 +7282,42 @@
   "passkeyErrorVerificationFailed": {
     "message": "$1 doğrulanamadı. Tekrar deneyin veya şifrenizi kullanın.",
     "description": "Shown when biometrics verification fails while turning off biometrics unlock in Settings and the error has no known passkey code. $1 is the OS-specific auth-method noun (Biometrics / Touch ID / Windows Hello)."
+  },
+  "passkeyMigrationDescription1": {
+    "message": "Geçiş anahtarınızın kaydedilme şekli, cüzdan anahtarınızı tam olarak koruyamıyor. Biyometri özelliğini kullanmaya devam etmek için değiştirin.",
+    "description": "First description shown to users whose passkey uses legacy userHandle derivation."
+  },
+  "passkeyMigrationDescription2": {
+    "message": "Tarayıcınız nereye kaydedileceğini sorduğunda bu cihaz seçeneğini değil, Google Şifre Yöneticisi seçeneğini seçin. $1.",
+    "description": "Second description shown to users whose passkey uses legacy userHandle derivation. $1 is the supported-providers link."
+  },
+  "passkeyMigrationDescription3": {
+    "message": "Mevcut geçiş anahtarınız, siz onu değiştirene kadar çalışmaya devam eder.",
+    "description": "Third description shown to users whose passkey uses legacy userHandle derivation."
+  },
+  "passkeyMigrationReplacementDescription": {
+    "message": "Bu cihaza kaydedilmiş olan geçiş anahtarı, cüzdan anahtarınızı koruyamaz. Tekrar deneyin ve tarayıcınız nereye kaydedileceğini sorduğunda Google Şifre Yöneticisi seçeneğini seçin. $1",
+    "description": "Description shown after passkey replacement fails because the new passkey does not support PRF. $1 is the supported-providers link."
+  },
+  "passkeyMigrationReplacementKeepCurrent": {
+    "message": "Şimdilik mevcut geçiş anahtarımı kullanmaya devam etmek istiyorum",
+    "description": "Action label for keeping the current passkey after replacement fails because the new passkey does not support PRF."
+  },
+  "passkeyMigrationReplacementTitle": {
+    "message": "Bu geçiş anahtarı çalışmayacaktır",
+    "description": "Title shown after passkey replacement fails because the new passkey does not support PRF."
+  },
+  "passkeyMigrationReplacementTryAgain": {
+    "message": "Tekrar deneyin",
+    "description": "Action label for retrying passkey replacement after the new passkey does not support PRF."
+  },
+  "passkeyMigrationSupportedProviders": {
+    "message": "Desteklenen sağlayıcıları gör",
+    "description": "Link text to the supported passkey providers page."
+  },
+  "passkeyMigrationTitle": {
+    "message": "Geçiş anahtarınızın güncellenmesi gerekiyor",
+    "description": "Title shown to users whose passkey uses legacy userHandle derivation."
   },
   "passkeySetupStepRegister": {
     "message": "$1 Kaydet",
@@ -6739,14 +7400,10 @@
     "message": "Şifreyi göster"
   },
   "passwordsDontMatch": {
-    "message": "Şifreler uyumlu değil"
+    "message": "Şifreler uyumlu değil."
   },
   "paste": {
     "message": "Yapıştır"
-  },
-  "pastePrivateKey": {
-    "message": "Özel anahtar dizinizi buraya yapıştırın:",
-    "description": "For importing an account from a private key"
   },
   "payWith": {
     "message": "ile öde",
@@ -7114,6 +7771,13 @@
   "perps24hVolume": {
     "message": "Son 24 saatin Hacmi"
   },
+  "perpsAbout": {
+    "message": "Hakkında"
+  },
+  "perpsAboutAsset": {
+    "message": "$1 Hakkında",
+    "description": "$1 is the asset name"
+  },
   "perpsActivity": {
     "message": "Aktivite"
   },
@@ -7128,6 +7792,13 @@
   },
   "perpsAddFunds": {
     "message": "Fon ekle"
+  },
+  "perpsAddFundsHint": {
+    "message": "Bu emri vermek için Perps hesabınıza en az $1 ekleyin.",
+    "description": "$1 is the minimum order value with currency symbol (e.g., '$10'). Hint shown under the order summary when the Perps account is unfunded."
+  },
+  "perpsAddFundsToTrade": {
+    "message": "İşlem yapmak için fon ekleyin"
   },
   "perpsAddMargin": {
     "message": "Marj ekle"
@@ -7199,6 +7870,12 @@
   "perpsCandlePeriodMinutes": {
     "message": "Dakika"
   },
+  "perpsChart": {
+    "message": "Fiyat grafiği"
+  },
+  "perpsChartLoadError": {
+    "message": "Grafik verileri yüklenemedi"
+  },
   "perpsCloseAll": {
     "message": "Tümünü kapat"
   },
@@ -7253,6 +7930,9 @@
   "perpsCloseShort": {
     "message": "Short pozisyonu kapat"
   },
+  "perpsCollapseChart": {
+    "message": "Grafiği küçült"
+  },
   "perpsConfirmCloseLong": {
     "message": "Long pozisyonu kapat"
   },
@@ -7292,9 +7972,6 @@
   },
   "perpsDepositFundsTitle": {
     "message": "Sürekli Vadeli İşlemlere para yatır"
-  },
-  "perpsDepositTitle": {
-    "message": "Fonlanmış sürekli vadeli işlem sözleşmeleri hesabı"
   },
   "perpsDepositToastErrorDescription": {
     "message": "Fonlarınız Perps'e eklenmedi. Tekrar deneyin."
@@ -7351,6 +8028,9 @@
     "message": "İşlem yapmaya başlamak için fon ekleyin.",
     "description": "Error shown when the wallet has no exchange account yet, which is created on the first deposit"
   },
+  "perpsExpandChart": {
+    "message": "Grafiği genişlet"
+  },
   "perpsExploreMarkets": {
     "message": "Piyasaları keşfet"
   },
@@ -7372,6 +8052,10 @@
   "perpsFilterAll": {
     "message": "Tümü"
   },
+  "perpsFilterClear": {
+    "message": "$1, filtreyi temizleyin",
+    "description": "Accessible name of the active market category pill, which clears the filter when pressed. $1 is the category name"
+  },
   "perpsFilterCommodities": {
     "message": "Emtialar"
   },
@@ -7379,13 +8063,24 @@
     "message": "Kripto"
   },
   "perpsFilterEtf": {
-    "message": "ETF"
+    "message": "ETF'ler"
   },
   "perpsFilterForex": {
     "message": "Forex"
   },
   "perpsFilterIndex": {
-    "message": "Endeks"
+    "message": "Endeksler"
+  },
+  "perpsFilterMemecoins": {
+    "message": "Memecoinler"
+  },
+  "perpsFilterMore": {
+    "message": "Daha fazla",
+    "description": "Trigger of the menu holding the market categories that do not fit the filter rail"
+  },
+  "perpsFilterMoreSelected": {
+    "message": "Daha fazla, $1 seçildi",
+    "description": "Accessible name of the category overflow menu when the active filter is inside it. $1 is the selected category"
   },
   "perpsFilterNew": {
     "message": "Yeni"
@@ -7423,8 +8118,19 @@
   "perpsIncludesPnl": {
     "message": "K&Z dahil $1"
   },
+  "perpsInsufficientBalance": {
+    "message": "Bu işlemi tamamlamak için bakiye yetersiz. Kullanılabilir fonlarınızı kontrol edin.",
+    "description": "Shown when a perps action fails because the account balance is too low"
+  },
   "perpsInsufficientMargin": {
     "message": "Bu emri vermek için yeterli marj yok."
+  },
+  "perpsIocCancel": {
+    "message": "Emriniz %$1 kayma toleransınız dahilinde gerçekleştirilemedi. Bir limit emri deneyin veya kaymayı ayarlayın.",
+    "description": "$1 is the configured maximum slippage percentage"
+  },
+  "perpsIocCancelUnknownTolerance": {
+    "message": "Emriniz kayma toleransınız dahilinde gerçekleştirilemedi. Bir limit emri deneyin veya kaymayı ayarlayın."
   },
   "perpsKeepPositions": {
     "message": "Pozisyonları tut"
@@ -7437,6 +8143,10 @@
   },
   "perpsLeverage": {
     "message": "Kaldıraç"
+  },
+  "perpsLeverageReductionFailed": {
+    "message": "Kaldıracınızı düşüremezsiniz.",
+    "description": "Shown when the exchange rejects lowering leverage on an open position"
   },
   "perpsLimit": {
     "message": "Limit"
@@ -7473,6 +8183,10 @@
   "perpsMargin": {
     "message": "Marj"
   },
+  "perpsMarginAdjustmentFailed": {
+    "message": "Marj ayarlanamıyor. Tekrar deneyin.",
+    "description": "Shown when adding or removing margin on a position fails"
+  },
   "perpsMarginRiskWarning": {
     "message": "Marjı kaldırmak likidasyon fiyatınızı yaklaştırır. Yeterli güvenlik payınızın bulunduğundan emin olun."
   },
@@ -7482,6 +8196,18 @@
   },
   "perpsMarket": {
     "message": "Piyasa"
+  },
+  "perpsMarketCategories": {
+    "message": "Piyasa kategorileri",
+    "description": "Accessible name of the market list group of category pills"
+  },
+  "perpsMarketCount": {
+    "message": "$1 piyasaları",
+    "description": "Count of markets currently listed. $1 is the number of markets"
+  },
+  "perpsMarketCountSingular": {
+    "message": "1 piyasa",
+    "description": "Count of markets currently listed, when exactly one is listed"
   },
   "perpsMarketNotFound": {
     "message": "Piyasa bulunamadı"
@@ -7666,11 +8392,42 @@
   "perpsPosition": {
     "message": "Pozisyon"
   },
+  "perpsPositionNotFound": {
+    "message": "Pozisyon bulunamadı.",
+    "description": "Shown when an action targets a position that no longer exists"
+  },
+  "perpsPositionWouldFlip": {
+    "message": "Bu emir pozisyonunuzun yönünü çevirecektir. Lütfen önce mevcut pozisyonunuzu kapatın.",
+    "description": "Shown when a closing order would reverse the position direction"
+  },
   "perpsPositions": {
     "message": "Pozisyonlar"
   },
+  "perpsPostOnlyWindow": {
+    "message": "Ağ yükseltmesi sonrasında işlemler geçici olarak kısıtlandı ve kısa süre içinde yeniden başlayacak. Birkaç dakika sonra tekrar deneyin.",
+    "description": "Shown when the exchange only accepts post-only orders immediately after a network upgrade."
+  },
+  "perpsPostOnlyWouldCross": {
+    "message": "Bu fiyat spread'i aşacağı için post-only emir verilmedi. Fiyatı ayarlayın veya post-only olmayan bir emir kullanın.",
+    "description": "Shown when a post-only order is rejected because its price would immediately match the book."
+  },
+  "perpsPriceMoved": {
+    "message": "Fiyat %$1 hareket ederek %$2 kayma toleransınızı aştı. Güncellenmiş fiyatı inceleyip tekrar deneyin.",
+    "description": "$1 is the measured price movement percentage and $2 is the configured maximum slippage percentage"
+  },
+  "perpsProducts": {
+    "message": "Ürünler",
+    "description": "Heading of the Perps tab section listing market categories as chips"
+  },
   "perpsRateLimitExceeded": {
     "message": "Çok sayıda talepte bulunuldu. Lütfen bekleyip tekrar deneyin."
+  },
+  "perpsReadMore": {
+    "message": "Daha fazlasını oku"
+  },
+  "perpsReadMoreAbout": {
+    "message": "$1 hakkında daha fazlasını okuyun",
+    "description": "$1 is the asset name"
   },
   "perpsRecentActivity": {
     "message": "Son etkinlik"
@@ -7686,6 +8443,10 @@
   },
   "perpsReduceOnly": {
     "message": "Yalnızca azalt"
+  },
+  "perpsReduceOnlyViolation": {
+    "message": "Bu emir pozisyonunuzu artıracaktır. Yalnızca azaltılabilen emirlere izin verilir.",
+    "description": "Shown when the exchange rejects a reduce-only order that would increase the position"
   },
   "perpsRemoveFromFavorites": {
     "message": "Favorilerden kaldır"
@@ -7718,6 +8479,22 @@
   "perpsSeeAll": {
     "message": "Tümünü gör",
     "description": "Accessible label for the arrow button that navigates to the full activity list"
+  },
+  "perpsServiceInterruptionContactSupport": {
+    "message": "destek bölümü ile iletişime geçerek",
+    "description": "Inline link in the Perps outage banner that opens the MetaMask help center after data-sharing consent."
+  },
+  "perpsServiceInterruptionDescription": {
+    "message": "Bazı hizmetler geçici olarak kullanılamıyor. $1 veya $2.",
+    "description": "$1 is the FAQ link. $2 is the contact-support link. Shown on the Perps outage banner."
+  },
+  "perpsServiceInterruptionFaqLink": {
+    "message": "Seçeneklerinizi SSS bölümünde görebilirsiniz",
+    "description": "Inline link in the Perps outage banner that opens the Perps troubleshoot article."
+  },
+  "perpsServiceInterruptionTitle": {
+    "message": "Bir kesinti yaşıyoruz",
+    "description": "Title of the Perps outage banner."
   },
   "perpsServiceUnavailable": {
     "message": "Hizmet geçici olarak kullanılamıyor. Lütfen daha sonra tekrar deneyin."
@@ -7783,14 +8560,8 @@
   "perpsSortByPriceChange": {
     "message": "Fiyat değişikliği"
   },
-  "perpsSortByRank": {
-    "message": "Sıralama"
-  },
-  "perpsSortBySection": {
-    "message": "Şuna göre sırala"
-  },
   "perpsSortByTitle": {
-    "message": "Filtrele"
+    "message": "Şuna göre sırala"
   },
   "perpsSortByVolume": {
     "message": "Hacim"
@@ -7955,6 +8726,10 @@
     "message": "Kısmi kapatma emri verilemedi",
     "description": "Error toast text shown when placing a partial perps limit close order fails"
   },
+  "perpsToastPositionAlreadyClosed": {
+    "message": "Bu pozisyon zaten kapatıldı",
+    "description": "Toast text shown when a perps TP/SL update or close targets a position that closed before the request reached the provider"
+  },
   "perpsToastPositionStillActive": {
     "message": "Pozisyonunuz halen aktif",
     "description": "Subtitle shown in perps close failure toasts when the position remains open"
@@ -7975,6 +8750,10 @@
     "message": "İşleminiz gönderiliyor",
     "description": "In-progress toast text shown while a perps trade is being submitted"
   },
+  "perpsToastTradeEntryFailed": {
+    "message": "İşlem açılamadı",
+    "description": "Error toast text shown when opening the perps order form from an asset page fails"
+  },
   "perpsToastTradeSuccess": {
     "message": "Pozisyon kapatıldı",
     "description": "Success toast text shown when a perps position is closed"
@@ -7990,6 +8769,22 @@
   "perpsToastUpdateSuccess": {
     "message": "KA/ZD başarılı bir şekilde güncellendi",
     "description": "Success toast text shown when TP/SL settings are updated"
+  },
+  "perpsTopMovers": {
+    "message": "En çok hareketlenenler",
+    "description": "Heading of the Perps tab section ranking markets by 24h price change"
+  },
+  "perpsTopMoversGainers": {
+    "message": "Kazananlar",
+    "description": "Toggle option showing the markets that rose the most over 24h in the Top movers section"
+  },
+  "perpsTopMoversLosers": {
+    "message": "Kaybedenler",
+    "description": "Toggle option showing the markets that fell the most over 24h in the Top movers section"
+  },
+  "perpsTpslUpdateFailed": {
+    "message": "Kazancı al/zararda durdur güncellenemiyor. Tekrar deneyin.",
+    "description": "Shown when updating take profit or stop loss on a position fails"
   },
   "perpsTrades": {
     "message": "İşlemler"
@@ -8134,7 +8929,7 @@
     "message": "Çekim gönderildi"
   },
   "perpsWithdrawTooltip": {
-    "message": "MetaMask, sizin için istediğiniz tokena takas gerçekleştirecek. mUSD'ye takas gerçekleştirirken MetaMask ücreti uygulanmaz.",
+    "message": "MetaMask, sizin için istediğiniz token ile takas gerçekleştirecek.",
     "description": "Tooltip shown on the Transaction fee row of the Perps Withdraw confirmation"
   },
   "perpsWithdrawalEmptyTitle": {
@@ -8153,10 +8948,6 @@
   },
   "personalAddressDetected": {
     "message": "Kişisel adres algılandı. Token sözleşme adresini girin."
-  },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
   },
   "pinMetaMask": {
     "message": "MetaMask uzantısını sabitle"
@@ -8232,37 +9023,20 @@
     "message": "Özel anahtar",
     "description": "select this type of file to use to import an account"
   },
-  "privateKeyCopyWarning": {
-    "message": "$1 için özel anahtar",
-    "description": "$1 represents the account name"
-  },
   "privateKeyHidden": {
     "message": "Özel anahtar gizli",
     "description": "Explains that the private key input is hidden"
-  },
-  "privateKeyShow": {
-    "message": "Özel anahtar girişini göster/gizle",
-    "description": "Describes a toggle that is used to show or hide the private key input"
   },
   "privateKeyShown": {
     "message": "Özel anahtar gösteriliyor",
     "description": "Explains that the private key input is being shown"
   },
-  "privateKeyWarning": {
-    "message": "Uyarı: Bu anahtarı kimse ile paylaşmayın. Özel anahtarlarınıza sahip herkes hesaplarınızıdaki tüm varlığınızı çalabilir."
-  },
   "privateKeys": {
     "message": "Özel anahtarlar",
     "description": "Private keys row label on multichain account details page."
   },
-  "privateNetwork": {
-    "message": "Özel ağ"
-  },
   "proceed": {
     "message": "Devam et"
-  },
-  "proceedWithTransaction": {
-    "message": "Yine de devam etmek istiyorum"
   },
   "provide": {
     "message": "Sun"
@@ -8309,13 +9083,6 @@
   "qrCameraAccessNeededTitle": {
     "message": "Kamera erişimine ihtiyaç var",
     "description": "Title when the camera permission dialog was dismissed without a choice."
-  },
-  "qrCodeExpired": {
-    "message": "QR kodunun süresi doldu"
-  },
-  "qrCodeExpiresIn": {
-    "message": "Süresinin dolmasına kalan: $1sn",
-    "description": "$1 is the number of seconds remaining before the QR code expires"
   },
   "qrErrorMismatchedTransactionBody": {
     "message": "Bu QR kodu farklı bir işlem içindir. İptal edip tekrar deneyin ve önce donanım cüzdanınızla MetaMask'te gösterilen QR kodunu taradığınızdan emin olun.",
@@ -8373,6 +9140,14 @@
     "message": "Bir sonraki QR kodunu tara",
     "description": "Button label for scanning a non-final QR hardware-wallet signature after the user signs on their device."
   },
+  "qrSyncAccountCount": {
+    "message": "$1 hesap",
+    "description": "$1 is the number of accounts in a wallet"
+  },
+  "qrSyncAccountCountOne": {
+    "message": "$1 hesap",
+    "description": "$1 is the number of accounts in a wallet"
+  },
   "queued": {
     "message": "Kuyruğa alındı"
   },
@@ -8381,6 +9156,10 @@
   },
   "quotedTotalCost": {
     "message": "Toplam maliyet: $1"
+  },
+  "rampsBackToWallet": {
+    "message": "Cüzdana geri dön",
+    "description": "Secondary button on the ramps complete-buy interstitial that returns to the wallet home"
   },
   "rampsBestRate": {
     "message": "En iyi oran"
@@ -8399,6 +9178,25 @@
   "rampsChangeProvider": {
     "message": "Sağlayıcı değiştirin."
   },
+  "rampsChangeProviders": {
+    "message": "sağlayıcı değiştirin",
+    "description": "Inline link completing the sentence in rampsQuoteFetchError"
+  },
+  "rampsChooseProvider": {
+    "message": "Sağlayıcıları seçin"
+  },
+  "rampsCompleteBuyTitle": {
+    "message": "Satın alma işlemini tamamla",
+    "description": "Title of the interstitial shown after opening a ramps provider checkout tab"
+  },
+  "rampsCompletePurchaseInProviderTab": {
+    "message": "Satın alma işlemini $1 sekmesinde tamamla",
+    "description": "$1 is the on-ramp provider name (e.g. Transak)"
+  },
+  "rampsContinueInBrowser": {
+    "message": "Tarayıcıda devam et",
+    "description": "Banner title on the ramps complete-buy interstitial"
+  },
   "rampsEligibilityFailedDescription": {
     "message": "Lütfen tekrar deneyin, bu durum devam ederse destek bölümüyle iletişime geçin."
   },
@@ -8410,6 +9208,10 @@
   },
   "rampsErrorLoadingTokens": {
     "message": "Tokenlar yüklenirken hata oluştu"
+  },
+  "rampsEstimatedToReceive": {
+    "message": "Alınacağı tahmin edilen",
+    "description": "Label for the estimated crypto amount on the ramps complete-buy interstitial"
   },
   "rampsMaxPurchaseLimit": {
     "message": "Maksimum satın alma $1",
@@ -8528,7 +9330,7 @@
     "message": "Anında"
   },
   "rampsPaymentDelayLessThan": {
-    "message": "En fazla"
+    "message": "<"
   },
   "rampsPaymentDelayMinute": {
     "message": "dk."
@@ -8536,12 +9338,23 @@
   "rampsPaymentDelayMinutes": {
     "message": "dk."
   },
+  "rampsPaymentMethod": {
+    "message": "Ödeme yöntemi",
+    "description": "Label for the provider shown as the payment method on the ramps complete-buy interstitial"
+  },
+  "rampsPaymentMethodLimits": {
+    "message": "$1 limit",
+    "description": "$1 is the maximum fiat buy amount"
+  },
   "rampsPaymentMethodMinLimit": {
     "message": "Min $1",
     "description": "$1 is the minimum fiat buy amount"
   },
+  "rampsPreviouslyUsed": {
+    "message": "Son kullanılma"
+  },
   "rampsQuoteFetchError": {
-    "message": "Teklif alınamadı."
+    "message": "Fiyat teklifleri alınırken hata oluştu. Daha düşük bir tutar girin veya"
   },
   "rampsQuoteUnavailable": {
     "message": "Teklif kullanılamıyor."
@@ -8555,8 +9368,13 @@
   "rampsServiceDisruptionTitle": {
     "message": "Alış işlemi geçici olarak kullanılamıyor"
   },
-  "rampsShowAllTokens": {
-    "message": "Tüm tokenları göster"
+  "rampsTokenUnavailableDescription": {
+    "message": "Bu token bölgenizde kullanılamıyor.",
+    "description": "Body copy of the modal opened from the info button next to a token that cannot be bought in the user's region or via an available provider (TRAM-3710/TRAM-3961)"
+  },
+  "rampsTokenUnavailableTitle": {
+    "message": "Token kullanılamıyor",
+    "description": "Title of the modal opened from the info button next to a token that cannot be bought in the user's region or via an available provider (TRAM-3710/TRAM-3961). Also used as the info button's accessible label"
   },
   "rampsUnsupportedDescription": {
     "message": "Kripto alışı henüz bölgenizde desteklenmiyor."
@@ -8571,7 +9389,7 @@
     "message": "%$1 MM ücreti dahildir."
   },
   "readdToken": {
-    "message": "Gelecekte bu tokeni hesap seçenekleri menüsünde “Tokeni İçe Aktar”' kısmına giderek tekrar ekleyebilirsiniz."
+    "message": "Bu tokenı gelecekte token menüsünde \"Tokenları yönet\" seçeneğine giderek tekrar ekleyebilirsiniz"
   },
   "receive": {
     "message": "Al"
@@ -8579,16 +9397,8 @@
   "receiveCrypto": {
     "message": "Kripto al"
   },
-  "receiveToken": {
-    "message": "Token al",
-    "description": "Row label on the Transaction Details page for withdrawal flows (e.g. Perps Withdraw), showing which token the user receives"
-  },
   "received": {
     "message": "Alınan"
-  },
-  "receivedTotal": {
-    "message": "Alınan toplam",
-    "description": "Row label on the Transaction Details page for withdrawal flows (e.g. Perps Withdraw), showing the net amount received after fees"
   },
   "receivingAddress": {
     "message": "Alıcı adresi",
@@ -8639,11 +9449,32 @@
   "rejected": {
     "message": "Reddedildi"
   },
+  "relayerFee": {
+    "message": "Relayer ücreti"
+  },
+  "rememberSupportPreference": {
+    "message": "Destek tercihimi hatırla"
+  },
+  "rememberSupportPreferenceDescription": {
+    "message": "Etkinleştirildiğinde, MetaMask, Kullanıcı Kimliğinizin ve uygulama sürümünün Destek Merkezimizle paylaşılmasını istediğinizi hatırlar. Bu bilgilerin paylaşılması sorununuzu daha iyi çözmemize yardımcı olacaktır."
+  },
+  "remindMeLater": {
+    "message": "Daha sonra hatırlat",
+    "description": "Secondary action to postpone replacing a legacy passkey."
+  },
   "remove": {
     "message": "Kaldır"
   },
   "removeAccount": {
     "message": "Hesabı kaldır"
+  },
+  "removeAccountConfirmDescription": {
+    "message": "Bu hesabı dilediğiniz zaman özel anahtarla içe aktararak geri yükleyebilirsiniz.",
+    "description": "Description shown in the account remove confirmation modal from the account list edit mode."
+  },
+  "removeAccountConfirmTitle": {
+    "message": "Kaldır: $1",
+    "description": "Title of the account remove confirmation modal. $1 is the account name."
   },
   "removeAccountModalBannerDescription": {
     "message": "Kaldırmadan önce bu hesap için Gizli Kurtarma İfadenizin veya özel anahtarınızın olduğundan emin olun.",
@@ -8687,12 +9518,32 @@
   "removeSnapDescription": {
     "message": "Bu eylem, snapi, verilerini siler ve verdiğin izinleri iptal eder."
   },
+  "removeWalletAriaLabel": {
+    "message": "Kaldır: $1",
+    "description": "Screen reader label for the remove button on a hardware wallet in Manage accounts. $1 is the wallet name."
+  },
+  "removeWalletConfirmDescription": {
+    "message": "Hesaplarınız ve fonlarınız donanım cüzdanınızda kalır. Bunları MetaMask'te tekrar kullanmak için cihazınızı yeniden bağlayın.",
+    "description": "Description shown in the confirmation modal before removing a hardware wallet from the manage accounts screen."
+  },
+  "removeWalletConfirmTitle": {
+    "message": "Bu cüzdanı kaldır",
+    "description": "Title of the confirmation modal shown before removing a hardware wallet from the manage accounts screen."
+  },
   "rename": {
     "message": "Yeniden Adlandır",
     "description": "Multichain account menu item for triggering account rename action modal"
   },
+  "renameAccount": {
+    "message": "Hesabı yeniden adlandır",
+    "description": "Title of the modal for renaming a multichain account"
+  },
   "replace": {
     "message": "değiştir"
+  },
+  "replacePasskey": {
+    "message": "Geçiş anahtarını değiştir",
+    "description": "Primary action to replace a legacy passkey."
   },
   "reportIssue": {
     "message": "Bir sorun bildir"
@@ -8754,9 +9605,6 @@
   "restore": {
     "message": "Geri Yükle"
   },
-  "restoreUserData": {
-    "message": "Kullanıcı verilerini geri yükle"
-  },
   "restoreWalletDescription": {
     "message": "$1 girin. Cüzdanı içe aktardığınızda mevcut cüzdan verileriniz bu cihazdan silinir. Bu işlem geri alınamaz.",
     "description": "$1 is the Secret Recovery Phrase"
@@ -8777,7 +9625,7 @@
     "message": "Buradaki bir token izlediğiniz başka bir tokenden sembol kullanıyor, bu kafa karıştırıcı veya aldatıcı olabilir."
   },
   "revealMultichainPrivateKeysBannerDescription": {
-    "message": "Bu anahtar, ilişkili zincir için hesabınızın tüm kontrolünü verir. $1",
+    "message": "Bu anahtar, ilişkili zincirdeki hesabınız üzerinde tam kontrol sağlar. Hiçbir web sitesi oturumunuzu açmak için Özel Anahtarınıza ihtiyaç duymaz. $1",
     "description": "Description for the banner warning users not to share their private key"
   },
   "revealMultichainPrivateKeysBannerTitle": {
@@ -8804,7 +9652,7 @@
     "message": "Metin"
   },
   "revealSeedWordsWarning": {
-    "message": "Hiç kimsenin ekranınıza bakmadığından emin olun. MetaMask Destek ekibi asla bunu istemez."
+    "message": "Ekranınıza hiç kimsenin bakmadığından emin olun. MetaMask Destek sizden asla bunu istemez. Hiçbir web sitesi oturumunuzu açmak için Gizli Kurtarma İfadenize ihtiyaç duymaz."
   },
   "revealSensitiveContent": {
     "message": "Hassas içeriği göster"
@@ -8863,6 +9711,33 @@
   "rewardsLinkAccountError": {
     "message": "Hesap eklenemedi"
   },
+  "rewardsMoneyReferralActiveTrader": {
+    "message": "Bu referans kodu yalnızca yeni yatırımcılar için geçerlidir."
+  },
+  "rewardsMoneyReferralAlreadyReferred": {
+    "message": "Zaten başka bir kullanıcının referansı ile geldiniz."
+  },
+  "rewardsMoneyReferralCodeError": {
+    "message": "Geçersiz referans kodu"
+  },
+  "rewardsMoneyReferralCodeLabel": {
+    "message": "Referans kodu"
+  },
+  "rewardsMoneyReferralCodeUnknownError": {
+    "message": "Referans kodu doğrulanamadı."
+  },
+  "rewardsMoneyReferralOwnCode": {
+    "message": "Kendi referans kodunuzu kullanamazsınız."
+  },
+  "rewardsMoneyReferralReferrerCannotBeReferred": {
+    "message": "Başka birinin referansıyla katılamazsınız."
+  },
+  "rewardsMoneyReferralSomethingWentWrong": {
+    "message": "Bir hata oluştu. Kısa süre sonra tekrar deneyin."
+  },
+  "rewardsMoneyReferralTooManyTries": {
+    "message": "Çok fazla deneme. Bir süre sonra tekrar deneyin."
+  },
   "rewardsOnboardingCheckingRegion": {
     "message": "Bölge kontrol ediliyor..."
   },
@@ -8900,24 +9775,6 @@
   "rewardsOnboardingOptInError": {
     "message": "Katılım başarısız oldu"
   },
-  "rewardsOnboardingReferralCodeError": {
-    "message": "Geçersiz referans kodu"
-  },
-  "rewardsOnboardingReferralCodePlaceholder": {
-    "message": "Referans kodu (isteğe bağlı)"
-  },
-  "rewardsOnboardingReferralCodeUnknownError": {
-    "message": "Referans kodu doğrulanamadı."
-  },
-  "rewardsOnboardingReferralCodeUnknownErrorDescription": {
-    "message": "Bağlantınızı kontrol edin ve tekrar deneyin."
-  },
-  "rewardsOnboardingReferralHide": {
-    "message": "Kodu gizle"
-  },
-  "rewardsOnboardingReferralPrompt": {
-    "message": "Referans kodunuz var mı?"
-  },
   "rewardsOnboardingSignUp": {
     "message": "Ödüllere Katılın"
   },
@@ -8926,10 +9783,6 @@
   },
   "rewardsOnboardingTitle": {
     "message": "Ödül kazanmaya başlayın"
-  },
-  "rewardsOptInVerifyingReferralCode": {
-    "message": "Referans kodu doğrulanıyor...",
-    "description": "Text shown while verifying a referral code during rewards opt-in"
   },
   "rewardsPointsBalance": {
     "message": "$1 puan",
@@ -8973,6 +9826,9 @@
   },
   "rpcUrl": {
     "message": "RPC URL adresi"
+  },
+  "rpcUrlRateLimited": {
+    "message": "Bu RPC sağlayıcısı talepleri sınırlandırıyor. Daha sonra tekrar deneyin veya farklı bir RPC URL kullanın."
   },
   "safeTransferFrom": {
     "message": "Güvenli transfer kaynağı"
@@ -9086,9 +9942,6 @@
   "scanQrCode": {
     "message": "QR kodunu tara"
   },
-  "scan_qr_code_desc": {
-    "message": "Bunu, eklemek istediğiniz cihazda MetaMask uygulaması ile tarayın."
-  },
   "scrollDown": {
     "message": "Aşağı kaydır"
   },
@@ -9097,6 +9950,10 @@
   },
   "searchAnAcccountOrContact": {
     "message": "Bir hesap veya kişi ara"
+  },
+  "searchAnAccount": {
+    "message": "Bir hesabı ara",
+    "description": "Search input placeholder for the Perps destination account picker"
   },
   "searchForAnAssetToSend": {
     "message": "Göndermek için varlık ara"
@@ -9163,21 +10020,12 @@
   "securityChangePasswordToastSuccess": {
     "message": "Yeni şifre kaydedildi"
   },
-  "securityDefaultSettingsSocialLogin": {
-    "message": "Güvenlik ve gizlilik"
-  },
-  "securityDescription": {
-    "message": "Güvensiz ağlara katılma şansınızı azaltın ve hesaplarınızı koruyun"
-  },
   "securityMessageLinkForNetworks": {
     "message": "ağ dolandırıcılıkları ve güvenlik riskleri"
   },
   "securityProviderPoweredBy": {
     "message": "$1 hizmetidir",
     "description": "The security provider that is providing data"
-  },
-  "securitySocialLoginDefaultSettingsDescription": {
-    "message": "Güvensiz ağlara katılma şansınızı azaltın ve hesaplarınızı ve verilerinizi koruyun"
   },
   "securitySocialLoginEnabled": {
     "message": "Etkinleştirildi"
@@ -9537,6 +10385,9 @@
   "selectPathHelp": {
     "message": "Beklediğiniz hesapları görmüyorsanız HD yoluna veya geçerli seçilen ağa geçmeyi deneyin."
   },
+  "selectPerpsAccount": {
+    "message": "Perps hesabı seç"
+  },
   "selectRecipient": {
     "message": "Alıcı seç"
   },
@@ -9565,9 +10416,6 @@
   "sendAlertNewAddressTitle": {
     "message": "Yeni adres"
   },
-  "sendBugReport": {
-    "message": "Bize bir hata raporu gönderin."
-  },
   "sendBundleHwGasPayment": {
     "message": "Ağ ücreti $1 ile ödeniyor",
     "description": "$1 is the symbol of the token being used to pay the network fee"
@@ -9575,8 +10423,8 @@
   "sendSelectReceiveAsset": {
     "message": "Alınacak varlıkları seçin"
   },
-  "sendSelectSendAsset": {
-    "message": "Gönderilecek varlıkları seçin"
+  "sendToPerps": {
+    "message": "Perps'e Gönder"
   },
   "sendingAsset": {
     "message": "$1 Gönderiliyor"
@@ -9587,6 +10435,9 @@
   "sendingNativeAsset": {
     "message": "$1 gönderiliyor",
     "description": "$1 represents the native currency symbol for the current network (e.g. ETH or BNB)"
+  },
+  "sensitiveClipboardWarning": {
+    "message": "Bu hassas bilgiler panonuzda kalmaya devam ediyor."
   },
   "sent": {
     "message": "Gönderildi"
@@ -10246,6 +11097,10 @@
   "showAdvancedDetails": {
     "message": "Gelişmiş bilgileri göster"
   },
+  "showAllNetworks": {
+    "message": "Tümünü göster ($1)",
+    "description": "$1 is the number of network pills, including all networks"
+  },
   "showDefaultAddress": {
     "message": "Varsayılan adresi göster"
   },
@@ -10257,6 +11112,9 @@
   },
   "showExtensionInFullSizeViewDescription": {
     "message": "Uzantı simgesine tıkladığınızda tam boyut görünümünüzü varsayılan yapmak için bunu açın."
+  },
+  "showFewer": {
+    "message": "Daha az göster"
   },
   "showFiatConversionInTestnets": {
     "message": "Test ağlarında dönüşümü göster"
@@ -10285,12 +11143,6 @@
   },
   "showPermissions": {
     "message": "İzinleri göster"
-  },
-  "showPrivateKey": {
-    "message": "Özel anahtarı göster"
-  },
-  "showSRP": {
-    "message": "Gizli Kurtarma İfadesini Göster"
   },
   "showTestnetNetworks": {
     "message": "Test ağlarını göster"
@@ -10387,9 +11239,6 @@
   "simulationDetailsUnavailable": {
     "message": "Mevcut değil"
   },
-  "simulationErrorMessageV2": {
-    "message": "Gaz tahmini yapamadık. Sözleşmede bir hata olabilir ve bu işlem başarısız olabilir."
-  },
   "simulationsSettingDescription": {
     "message": "Onaylamadan önce işlemlerdeki ve imzalardaki bakiye değişikliklerini tahmin etmek için bunu açın. Nihai sonucunu garanti etmez. $1"
   },
@@ -10456,12 +11305,6 @@
   },
   "smartAccountRequestsFromDappsDescriptionV2": {
     "message": "Dapp'lerin standart hesaplar için akıllı hesap özelliklerini talep etmesine izin verin. MetaMask yalnızca denetlenmiş akıllı hesabımıza yükseltecektir."
-  },
-  "smartAccountUpgradeBannerDescription": {
-    "message": "Aynı adres. Daha akıllı özellikler."
-  },
-  "smartAccountUpgradeBannerTitle": {
-    "message": "Akıllı hesaba geç"
   },
   "smartContractAddress": {
     "message": "Akıllı sözleşme adresi"
@@ -10671,6 +11514,14 @@
   "sortByDecliningBalance": {
     "message": "Azalan bakiye ($1 yüksek-düşük)",
     "description": "Indicates a descending order based on token fiat balance. $1 is the preferred currency symbol"
+  },
+  "sortedAscending": {
+    "message": "artan sıralama",
+    "description": "Accessible name for a column sorted with the lowest value, or A to Z, first."
+  },
+  "sortedDescending": {
+    "message": "azalan sıralama",
+    "description": "Accessible name for a column sorted with the highest value, or Z to A, first."
   },
   "source": {
     "message": "Kaynak"
@@ -10889,47 +11740,22 @@
   "stakingWithdrawal": {
     "message": "Stake para yatırma işlemi"
   },
-  "standardAccountLabel": {
-    "message": "Standart hesap"
-  },
-  "start_with_new_qr_code": {
-    "message": "Yeni bir QR kodu ile başlayın"
-  },
   "stateCorruptionAreYouSure": {
     "message": "İlerlemek istediğinizden emin misiniz?"
-  },
-  "stateCorruptionCopyAndRestoreBeforeRecovery": {
-    "message": "$1 izleyerek kasanızı geri yüklemeye karar vermeden önce durum dosyanızı manuel olarak kopyalayıp geri yüklemeye çalışabilirsiniz.",
-    "description": "$1 represents the `stateCorruptionTheseInstructions` localization key"
   },
   "stateCorruptionCopyAndRestoreBeforeReset": {
     "message": "$1 izleyerek MetaMask'i sıfırlamaya karar vermeden önce durum dosyanızı manuel olarak kopyalayıp geri yüklemeye çalışabilirsiniz.",
     "description": "$1 represents the `stateCorruptionTheseInstructions` localization key"
   },
-  "stateCorruptionDetectedNoBackup": {
-    "message": "Kasanız otomatik olarak kurtarılamaz."
-  },
-  "stateCorruptionDetectedWithBackup": {
-    "message": "Kasanız otomatik bir yedeklemeden kurtarılabilir. Otomatik kurtarma, mevcut ayar ve tercihlerinizi silerek yalnızca kasanızı geri yükleyecektir."
-  },
-  "stateCorruptionMetamaskDatabaseCannotBeAccessed": {
-    "message": "Dahili hata: Veri tabanına erişim sağlanamıyor"
-  },
-  "stateCorruptionResetMetaMaskState": {
-    "message": "MetaMask Durumunu Sıfırla"
-  },
   "stateCorruptionResettingDatabase": {
     "message": "Veri tabanı sıfırlanıyor…"
-  },
-  "stateCorruptionRestoreAccountsFromBackup": {
-    "message": "Hesapları geri yükle"
   },
   "stateCorruptionRestoringDatabase": {
     "message": "Veri tabanı geri yükleniyor…"
   },
   "stateCorruptionTheseInstructions": {
     "message": "bu talimatları",
-    "description": "This is a link to instructions on how to recover your Secret Recovery Phrase manually. It is used in the `stateCorruptionCopyAndRestoreBeforeRecovery` and `stateCorruptionCopyAndRestoreBeforeReset` localization keys."
+    "description": "This is a link to instructions on how to recover your Secret Recovery Phrase manually. It is used in the `stateCorruptionCopyAndRestoreBeforeReset` localization key."
   },
   "stateCorruptionTheseInstructionsLinkTitle": {
     "message": "Gizli Kurtarma İfadeniz nasıl kurtarılır"
@@ -10971,56 +11797,8 @@
   "strong": {
     "message": "Güçlü"
   },
-  "stxCancelled": {
-    "message": "Takas başarısız olurdu"
-  },
-  "stxCancelledDescription": {
-    "message": "İşleminiz başarısız oldu ve gereksiz gaz ücreti ödemenizi önlemek amacıyla iptal edildi."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Swap işlemini tekrar dene. Bir dahaki sefere seni benzer risklere karşı korumak için burada olacağız."
-  },
-  "stxFailure": {
-    "message": "Takas başarısız oldu"
-  },
-  "stxFailureDescription": {
-    "message": "Ani piyasa değişiklikleri başarısızlıklara neden olabilir. Sorun devam ederse lütfen $1 ile iletişime geç.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.io"
-  },
   "stxOptInDescriptionV2": {
     "message": "Daha güvenilir ve güvenli işlemler için Akıllı İşlemleri açın. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Swap işlemin özel olarak gönderiliyor..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Swap işlemin herkese açık olarak gönderiliyor..."
-  },
-  "stxSuccess": {
-    "message": "Takas tamamlandı!"
-  },
-  "stxSuccessDescription": {
-    "message": "$1 şimdi kullanılabilir.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Swap işleminin tamamlanmasına kalan süre <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "İşlemin iptal edilmeye çalışılıyor..."
-  },
-  "stxUnknown": {
-    "message": "Durum bilinmiyor"
-  },
-  "stxUnknownDescription": {
-    "message": "Bir işlem başarılı oldu ama ne olduğundan emin değiliz. Bunun nedeni, bu swap işlenirken başka bir işlemin gönderilmesi olabilir."
-  },
-  "stxUserCancelled": {
-    "message": "Takas iptal edildi"
-  },
-  "stxUserCancelledDescription": {
-    "message": "İşleminiz iptal edildi ve gereksiz gaz ücreti ödemediniz."
   },
   "submit": {
     "message": "Gönder"
@@ -11069,16 +11847,6 @@
   "swapAggregator": {
     "message": "Toplayıcı"
   },
-  "swapAllowSwappingOf": {
-    "message": "$1 takasına izin verin",
-    "description": "Shows a user that they need to allow a token for swapping on their hardware wallet"
-  },
-  "swapAmountReceived": {
-    "message": "Garantili tutar"
-  },
-  "swapAmountReceivedInfo": {
-    "message": "Bu, alacağınız minimum tutardır. Kaymaya bağlı olarak daha fazla alabilirsiniz."
-  },
   "swapAndSend": {
     "message": "Swap Gerçekleştir ve Gönder"
   },
@@ -11086,23 +11854,8 @@
     "message": "Takas işlemleri için $1 onayla",
     "description": "Used in the transaction display list to describe a transaction that is an approve call on a token that is to be swapped.. $1 is the symbol of a token that has been approved."
   },
-  "swapAreYouStillThere": {
-    "message": "Hala orada mısınız?"
-  },
-  "swapAreYouStillThereDescription": {
-    "message": "Devam etmek istediğinizde size en yeni kotaları göstermeye hazırız"
-  },
   "swapConfirmWithHwWallet": {
     "message": "Donanım cüzdanınızla onaylayın"
-  },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "Ledger'ınızdaki Ethereum uygulamasında \"Ayarlar\" öğesine gidin ve sözleşme verilerine izin verin. Ardından takas işleminizi tekrar deneyin."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Sözleşme verileriniz Ledger'ınızda etkinleştirilmemiş"
-  },
-  "swapCustom": {
-    "message": "özel"
   },
   "swapDecentralizedExchange": {
     "message": "Merkeziyetsiz borsa"
@@ -11110,60 +11863,8 @@
   "swapDirectContract": {
     "message": "Doğrudan sözleşme"
   },
-  "swapEditLimit": {
-    "message": "Limiti düzenle"
-  },
-  "swapEnableDescription": {
-    "message": "Bu gereklidir ve MetaMask’e $1’inizi takas yapma izni verir.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Bu, takas için $1 kullanacak",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapEstimatedNetworkFees": {
-    "message": "Tahmini ağ ücretleri"
-  },
-  "swapEstimatedNetworkFeesInfo": {
-    "message": "Bu, takas işleminizi tamamlamak için kullanılacak ağ ücretinin bir tahminidir. Gerçek miktar ağ koşullarına göre değişebilir."
-  },
-  "swapFailedErrorDescriptionWithSupportLink": {
-    "message": "İşlemler başarısız olabilir ve size yardımcı olmak için buradayız. Bu sorun devam ederse daha fazla destek için $1 adresinden müşteri hizmetleri destek bölümü ile iletişime geçebilirsiniz.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.io"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Takas başarısız oldu"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "$1 / $2 teklif alınıyor",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Teklifler alınıyor..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hımmm... bir hata oluştu. Tekrar deneyin veya sorun devam ederse müşteri hizmetleri destek bölümüyle iletişime geçin."
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Teklifler alınırken hata"
-  },
-  "swapFromTo": {
-    "message": "$1 ile $2 takası",
-    "description": "Tells a user that they need to confirm on their hardware wallet a swap of 2 tokens. $1 is a source token and $2 is a destination token"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask, gaz ücretlerinden para kazanmaz. Bu ücretler tahminlerdir ve ağın yoğunluğuna ve işlemin karmaşıklığına göre değişebilir. $1 daha fazla bilgi edinin.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "Buradan",
-    "description": "Text for link in swapGasFeesExplanation"
-  },
-  "swapGasFeesIncluded": {
-    "message": " Dahil"
-  },
-  "swapGasFeesSplit": {
-    "message": "Önceki ekrandaki gaz ücretleri bu iki işlem arasında bölünmüştür."
   },
   "swapGasFeesSponsored": {
     "message": "MetaMask tarafından ödenir"
@@ -11171,94 +11872,20 @@
   "swapGasFeesSponsoredExplanation": {
     "message": "Bu ağ ücreti MetaMask tarafından ödenir, bu sayede hesabınızda $1 olmadan işlem yapabilirsiniz."
   },
-  "swapIncludesMMFee": {
-    "message": "%$1 MetaMask ücreti dahildir.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapLearnMore": {
-    "message": "Swap işlemleri hakkında daha fazla bilgi edinin"
-  },
-  "swapLiquiditySourceInfo": {
-    "message": "Dönüştürme oranlarını ve ağ ücretlerini karşılaştırmak için birden fazla likidite kaynağında (borsalar, toplayıcılar ve profesyonel piyasa yapıcıları) arama yaparız."
-  },
-  "swapMaxSlippage": {
-    "message": "Maks. kayma"
-  },
-  "swapMetaMaskFee": {
-    "message": "MetaMask ücreti"
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "%$1 oranında bir ücret otomatik olarak bu teklife dahil edilmiştir. MetaMask'in likidite sağlayıcı bilgilerinin toplandığı yazılımı kullanma lisansı karşılığında ödersiniz.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 teklif.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapOnceTransactionHasProcess": {
-    "message": "Bu işlem gerçekleştikten sonra $1 hesabınıza eklenecek.",
-    "description": "This message communicates the token that is being transferred. It is shown on the awaiting swap screen. The $1 will be a token symbol."
-  },
-  "swapProcessing": {
-    "message": "Gerçekleştiriliyor"
-  },
-  "swapQuoteDetails": {
-    "message": "Teklif ayrıntıları"
-  },
-  "swapQuoteSource": {
-    "message": "Teklif kaynağı"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "En son oranları almak için lütfen yeni teklifler isteyin."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Teklifler için zaman aşımı"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "Bu işlem yolu şu anda mevcut değil. Tutarı, ağı veya token'ı değiştirmeyi deneyin ve en iyi seçeneği bulalım."
-  },
-  "swapQuotesNotAvailableErrorDescription": {
-    "message": "Lütfen tutarı veya kayma ayarlarını düzenlemeyi deneyin ve tekrar deneyin."
-  },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Teklif mevcut değil"
-  },
-  "swapRate": {
-    "message": "Oran"
-  },
-  "swapReceiving": {
-    "message": "Alınıyor"
-  },
-  "swapReceivingInfoTooltip": {
-    "message": "Bu bir tahmindir. Gerçek miktar kaymaya göre belirlenecektir."
   },
   "swapRequestForQuotation": {
     "message": "Teklif talebi"
   },
-  "swapSelect": {
-    "message": "Seç"
-  },
-  "swapSelectAQuote": {
-    "message": "Teklif seç"
-  },
-  "swapSelectAToken": {
-    "message": "Token seç"
-  },
-  "swapSelectQuotePopoverDescription": {
-    "message": "Birden fazla likidite kaynağından alınmış tüm teklifler aşağıdadır."
-  },
   "swapSelectToken": {
     "message": "Token seçin"
-  },
-  "swapShowLatestQuotes": {
-    "message": "En yeni kotaları göster"
   },
   "swapSlippageAutoDescription": {
     "message": "Otomatik"
   },
-  "swapSlippageHighDescription": {
-    "message": "Girilen kayma ($1%) çok yüksek kabul edilir ve kötü bir oranla sonuçlanabilir",
-    "description": "$1 is the amount of % for slippage"
+  "swapSlippageCappedDescription": {
+    "message": "Kayma toleransı %100 olarak sınırlandırıldı."
   },
   "swapSlippageHighTitle": {
     "message": "Yüksek kayma"
@@ -11270,43 +11897,11 @@
   "swapSlippageLowTitle": {
     "message": "Düşük kayma"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Kayma en az sıfır olmalıdır"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Devam etmek için kaymayı artırın"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Kayma toleransı en fazla %15 olmalıdır. Daha yüksek olması kötü bir oranla sonuçlanır."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Kayma çok yüksek"
-  },
-  "swapSlippagePercent": {
-    "message": "%$1",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "Emrinizi verdiğiniz zaman ile emrinizin onaylandığı zaman arasında geçen sürede fiyat değişirse buna \"kayma\" denir. Kayma, \"kayma toleransı\" ayarınızı aşarsa takas işleminiz otomatik olarak iptal edilir."
   },
-  "swapSlippageZeroDescription": {
-    "message": "Daha az rekabetçi bir kota ile sonuçlanacak olan az sayıda sıfır kayma kotalı sağlayıcı var."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Sıfır kayma sunan sağlayıcılar getiriliyor"
-  },
-  "swapSource": {
-    "message": "Likidite kaynağı"
-  },
   "swapSuggestedGasSettingToolTipMessage": {
-    "message": "Takas işlemleri karmaşık ve zaman hassasiyeti yüksek işlemlerdir. Başarılı bir Takas için maliyet ve güven arasında iyi bir denge için bu gaz ücretini öneririz."
-  },
-  "swapToConfirmWithHwWallet": {
-    "message": "donanım cüzdanınızla onaylamak için"
-  },
-  "swapTokenAvailable": {
-    "message": "$1 hesabınıza eklendi.",
-    "description": "This message is shown after a swap is successful and communicates the exact amount of tokens the user has received for a swap. The $1 is a decimal number of tokens followed by the token symbol."
+    "message": "Takas işlemleri karmaşıktır ve zaman hassasiyeti taşır. Başarılı bir Takas işleminin maliyeti ile gerçekleşme güvenliği arasında iyi bir denge kurulması için bu ağ ücretini öneriyoruz."
   },
   "swapTokenNotAvailable": {
     "message": "Token bu bölgede swap işlemine uygun değildir"
@@ -11314,32 +11909,23 @@
   "swapTokens": {
     "message": "Token swap işlemi yapın"
   },
-  "swapTransactionComplete": {
-    "message": "İşlem tamamlandı"
-  },
-  "swapTwoTransactions": {
-    "message": "2 işlem"
-  },
   "swapUnknown": {
     "message": "Bilinmeyen"
   },
   "swapValidationInsufficientGasMessage": {
-    "message": "Bu takas işlemi için gaz ücretini ödemeye yetecek $1 yok. Daha küçük bir tutar girin veya daha fazla $1 satın alın."
-  },
-  "swapZeroSlippage": {
-    "message": "%0 Kayma"
+    "message": "Bu takas işlemi için ağ ücretini ödemeye yetecek $1 yok. Daha küçük bir tutar girin veya daha fazla $1 satın alın."
   },
   "swapsMaxSlippage": {
     "message": "Kayma toleransı"
   },
-  "swapsViewInActivity": {
-    "message": "Aktivitede görüntüle"
+  "swapsRebateBanner": {
+    "message": "Ücretlerde %$1 iade alıyorsunuz"
   },
-  "switch": {
-    "message": "Değiştir"
+  "swapsRebateTooltipContent": {
+    "message": "Bu yatırımda ödül olarak, MetaMask ücretinde Money account hesabınıza mUSD olarak yatırılacak %$1 indirim alın. Ağ ücretleri dahil değildir. Ayrıntılar için Ödüller sekmesine bakabilirsiniz."
   },
-  "switchBack": {
-    "message": "Geri dön"
+  "swapsRebateTooltipTitle": {
+    "message": "Yatırım Ödülleri"
   },
   "switchBackToPopup": {
     "message": "Açılır pencereye geri dön"
@@ -11375,9 +11961,6 @@
   "symbolBetweenZeroTwelve": {
     "message": "Sembol en fazla 11 karakter olmalıdır."
   },
-  "syncAccounts": {
-    "message": "Mobil ile senkronize et"
-  },
   "syncing": {
     "message": "Senkronize ediliyor..."
   },
@@ -11392,9 +11975,6 @@
   },
   "terms": {
     "message": "Kullanım Şartları"
-  },
-  "termsOfService": {
-    "message": "Hizmet şartları"
   },
   "termsOfUseAgree": {
     "message": "Kabul Ediyorum"
@@ -11433,6 +12013,9 @@
   "to": {
     "message": "Alıcı"
   },
+  "today": {
+    "message": "Bugün"
+  },
   "toggleDecodeDescription": {
     "message": "Şifre çözmek ve daha okunabilir işlem verileri göstermek için 4byte.directory ve Sourcify hizmetlerini kullanıyoruz. Bu da, bekleyen ve geçmiş işlemlerinin sonucunu anlamanıza yardımcı olur ancak IP adresinizin paylaşılmasıyla sonuçlanabilir."
   },
@@ -11450,6 +12033,9 @@
   },
   "tokenContractAddress": {
     "message": "Token sözleşme adresi"
+  },
+  "tokenContractAddressCopied": {
+    "message": "Token adresi kopyalandı"
   },
   "tokenContractWarning": {
     "message": "Token sözleşmesi uyarısı"
@@ -11528,7 +12114,7 @@
     "message": "Toplam alınan"
   },
   "totalVolume": {
-    "message": "Toplam hacim"
+    "message": "Toplam hacim (24sa)"
   },
   "transaction": {
     "message": "İşlem"
@@ -11538,9 +12124,6 @@
   },
   "transactionDataFunction": {
     "message": "Fonksiyon"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Tahmini gaz ücreti"
   },
   "transactionError": {
     "message": "İşlem Hatası. Sözleşme kodundan istisna atıldı."
@@ -11556,27 +12139,6 @@
   },
   "transactionFlowNetwork": {
     "message": "Ağ:"
-  },
-  "transactionHistoryBaseFee": {
-    "message": "Baz ücret (GWEI)"
-  },
-  "transactionHistoryL1GasLabel": {
-    "message": "Toplam L1 gaz ücreti"
-  },
-  "transactionHistoryL2GasLimitLabel": {
-    "message": "L2 gaz limiti"
-  },
-  "transactionHistoryL2GasPriceLabel": {
-    "message": "L2 gaz fiyatı"
-  },
-  "transactionHistoryMaxFeePerGas": {
-    "message": "Gaz başına maks. ücret"
-  },
-  "transactionHistoryPriorityFee": {
-    "message": "Öncelik ücreti (GWEI)"
-  },
-  "transactionHistoryTotalGasFee": {
-    "message": "Toplam gaz ücreti"
   },
   "transactionIdCopied": {
     "message": "İşlem kimliği kopyalandı"
@@ -11640,6 +12202,18 @@
     "message": "Bu stake ettiğiniz TRX'e göre günlük kullanım izninizdir. Günlük olarak ücretsiz $1 bant genişliği alırsınız.",
     "description": "$1 is the maximum bandwidth value"
   },
+  "tronDailyResourcesLoading": {
+    "message": "Günlük kaynak kullanımı yükleniyor…",
+    "description": "Announced to screen readers while Tron energy and bandwidth data is loading"
+  },
+  "tronDailyResourcesUnavailableDescription": {
+    "message": "Enerji ve bant genişliği bilgileriniz geçici olarak kullanılamıyor. Otomatik güncellenecektir.",
+    "description": "Description of the warning shown when Tron energy and bandwidth data is unavailable"
+  },
+  "tronDailyResourcesUnavailableTitle": {
+    "message": "Kaynaklar yüklenemedi",
+    "description": "Title of the warning shown when Tron energy and bandwidth data is unavailable"
+  },
   "tronEnergy": {
     "message": "Enerji"
   },
@@ -11699,6 +12273,9 @@
   "turnOn": {
     "message": "Aç"
   },
+  "turnOnBasicFunctionality": {
+    "message": "temel işlevselliği aç"
+  },
   "turnOnMetamaskNotificationsError": {
     "message": "Bildirimler oluşturulurken bir hata oluştu. Lütfen daha sonra tekrar deneyin."
   },
@@ -11735,9 +12312,6 @@
     "message": "$1 ile bağlantı güvenilir değil. Devam etmeden önce ağ bağlantı bilgilerini güncelleyin veya daha sonra tekrar deneyin.",
     "description": "Message shown when the send page detects the asset's network has an unreliable RPC. $1 is the network name."
   },
-  "unexpectedBehavior": {
-    "message": "Bu davranış beklenmedik bir durumdur ve hesaplarınız geri yüklense bile hata olarak bildirilmelidir."
-  },
   "unexpectedError": {
     "message": "Beklenmedik bir hata oluştu.",
     "description": "This is a fallback error message used for unexpected errors."
@@ -11748,9 +12322,6 @@
   "unifiedSwapFromTo": {
     "message": "$1 $2 ile $3 takas işlemi gerçekleştir",
     "description": "Tells a user that they need to confirm on their hardware wallet a swap of 2 tokens. $1 is a source token and $2 is a destination token"
-  },
-  "units": {
-    "message": "birim"
   },
   "unknown": {
     "message": "Bilinmeyen"
@@ -11779,7 +12350,7 @@
     "message": "Kilidi Aç"
   },
   "unlockPageIncorrectPassword": {
-    "message": "Şifre yanlış. Lütfen tekrar deneyin."
+    "message": "Şifre yanlış. Tekrar deneyin."
   },
   "unlockPageTooManyFailedAttempts": {
     "message": "Çok sayıda deneme. Şu kadar süre sonra tekrar deneyin: "
@@ -11795,10 +12366,6 @@
   "unpin": {
     "message": "Sabitlemeyi kaldır"
   },
-  "unrecognizedChain": {
-    "message": "Bu özel ağ tanınmadı",
-    "description": "$1 is a clickable link with text defined by the 'unrecognizedChanLinkText' key. The link will open to instructions for users to validate custom network details."
-  },
   "unsendableAsset": {
     "message": "NFT (ERC-721) tokenların gönderilmesi şu anda desteklenmiyor",
     "description": "This is an error message we show the user if they attempt to send an NFT asset type, for which currently don't support sending"
@@ -11811,9 +12378,6 @@
   },
   "update": {
     "message": "Güncelle"
-  },
-  "updateEthereumChainConfirmationDescription": {
-    "message": "Bu site, varsayılan ağ URL adresinizi güncellemeyi talep ediyor. Varsayılanları ve ağ bilgilerini dilediğiniz zaman düzenleyebilirsiniz."
   },
   "updateInformation": {
     "message": "Cüzdanınızı daha güvenli, daha sorunsuz hale getirdik ve bazı yeni özellikler ekledik. Korunmaya devam etmek ve en son iyileştirmelerimizi kullanmak için şimdi güncelleyin."
@@ -11894,9 +12458,6 @@
   "useTokenDetectionPrivacyDesc": {
     "message": "Hesabına gönderilen tokenların otomatik olarak görüntülenmesi, tokenın görüntülerini almak için üçüncü parti sunucularla iletişimi içerir. Bu servislerin IP adresine erişimi olacaktır."
   },
-  "usedByClients": {
-    "message": "Çeşitli müşteriler tarafından kullanılıyor"
-  },
   "userOpContractDeployError": {
     "message": "Akıllı hesaptan sözleşme kurulumu desteklenmiyor"
   },
@@ -11923,10 +12484,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Blok gezgininde görüntüle"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "$1 ögesini $2 üzerinde görüntüle",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Etherscan'de $1 görüntüle",
@@ -11957,22 +12514,28 @@
     "message": "Siteyi ziyaret edin"
   },
   "visitSupportDataConsentModalAccept": {
-    "message": "Onayla"
+    "message": "Devam Et"
   },
   "visitSupportDataConsentModalDescription": {
-    "message": "MetaMask Tanımlayıcınızı ve uygulama sürümünüzü Destek Merkezimizle paylaşmak ister misiniz? Probleminizi daha iyi bir şekilde çözmemize yardımcı olabilir ancak isteğe bağlıdır."
+    "message": "Devam ederek Kullanıcı Kimliğinizin ve uygulama sürümünün Destek Merkezimizle paylaşılmasını kabul edersiniz. Sorunu daha iyi çözmemize yardımcı olacaktır."
   },
   "visitSupportDataConsentModalReject": {
     "message": "Paylaşma"
   },
+  "visitSupportDataConsentModalSavePreference": {
+    "message": "Tercihimi kaydet"
+  },
   "visitSupportDataConsentModalTitle": {
-    "message": "Cihaz bilgilerini destek ile paylaş"
+    "message": "Kullanıcı Kimliğinizi Destek ile paylaşın"
   },
   "visitWebSite": {
     "message": "Web sitemizi ziyaret et"
   },
   "volume": {
     "message": "Hacim"
+  },
+  "volumeToMarketCap": {
+    "message": "Hacim / Piyasa değeri"
   },
   "wallet": {
     "message": "Cüzdan"
@@ -11992,9 +12555,6 @@
   },
   "walletReadyLoseSrpFromReminder": {
     "message": "Bu Gizli Kurtarma İfadesi, şifrenizi unutmanız veya oturumunuza erişimi kaybetmeniz durumunda yeniden erişim kazanmanıza yardımcı olabilir."
-  },
-  "wantToAddThisNetwork": {
-    "message": "Bu ağı eklemek istiyor musunuz?"
   },
   "wantsToAddThisAsset": {
     "message": "Bu, aşağıdaki varlığın cüzdanınıza eklenmesine izin verir."
@@ -12052,7 +12612,7 @@
     "message": "Kayıtlarımıza göre ağ adı bu zincir kimliği ile doğru şekilde eşleşmiyor olabilir."
   },
   "wrongPassword": {
-    "message": "Şifre yanlış",
+    "message": "Şifre yanlış. Tekrar deneyin.",
     "description": "Displayed when the user enters an incorrect password"
   },
   "year": {
@@ -12097,9 +12657,6 @@
   },
   "yourBalance": {
     "message": "Bakiyeniz"
-  },
-  "yourNFTmayBeAtRisk": {
-    "message": "NFT'niz tehlikede olabilir"
   },
   "yourWalletIsReady": {
     "message": "Cüzdanınız hazır!"

@@ -1,5 +1,5 @@
 import { cloneDeep, isObject } from 'lodash';
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 
 type VersionedData = {
   meta: { version: number };

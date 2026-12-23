@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { renderWithProvider } from '../../../../../../test/lib/render-helpers-navigate';
 import configureStore from '../../../../../store/store';
 import mockState from '../../../../../../test/data/mock-state.json';
+import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
 import { SortDropdown, SORT_FIELD_OPTIONS } from './sort-dropdown';
 
 const mockStore = configureStore({
@@ -27,6 +28,60 @@ describe('SortDropdown', () => {
       renderWithProvider(<SortDropdown {...defaultProps} />, mockStore);
 
       expect(screen.getByTestId('sort-dropdown-button')).toBeInTheDocument();
+    });
+
+    it('renders no leading icon on the trigger button', () => {
+      // The trigger shows the field label and the direction arrow only.
+      renderWithProvider(<SortDropdown {...defaultProps} />, mockStore);
+
+      expect(
+        screen.getByTestId('sort-dropdown-button').querySelectorAll('svg'),
+      ).toHaveLength(1);
+    });
+
+    it('names the trigger with purpose, field and direction', () => {
+      renderWithProvider(<SortDropdown {...defaultProps} />, mockStore);
+
+      expect(screen.getByTestId('sort-dropdown-button')).toHaveAttribute(
+        'aria-label',
+        'Sort by, Volume, High to low',
+      );
+    });
+
+    it('exposes expanded state that tracks the sort modal', () => {
+      renderWithProvider(<SortDropdown {...defaultProps} />, mockStore);
+
+      const button = screen.getByTestId('sort-dropdown-button');
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(button);
+      expect(button).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.click(screen.getByTestId('sort-modal-cancel'));
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('points the trigger arrow down for a descending sort and up for ascending', () => {
+      // The SelectButton's trailing arrow reflects the direction in force
+      // instead of a static dropdown chevron.
+      const ARROW_PATH_PREFIX = {
+        up: 'M20.03 15.53',
+        down: 'm20.03 9.53',
+      };
+      const getArrowPath = () =>
+        screen
+          .getByTestId('sort-dropdown-direction-arrow')
+          .querySelector('path')
+          ?.getAttribute('d');
+
+      const { rerender } = renderWithProvider(
+        <SortDropdown {...defaultProps} />,
+        mockStore,
+      );
+      expect(getArrowPath()).toContain(ARROW_PATH_PREFIX.down);
+
+      rerender(<SortDropdown {...defaultProps} direction="asc" />);
+      expect(getArrowPath()).toContain(ARROW_PATH_PREFIX.up);
     });
 
     it('displays current field label on trigger button', () => {
@@ -60,14 +115,35 @@ describe('SortDropdown', () => {
       });
     });
 
-    it('renders direction options in modal', () => {
+    it('shows the direction on the selected field rather than in its own section', () => {
+      // Figma 12602:46701 folds the rank into the sort row: one list, and the
+      // field in force carries its direction inline.
       renderWithProvider(<SortDropdown {...defaultProps} />, mockStore);
 
-      const button = screen.getByTestId('sort-dropdown-button');
-      fireEvent.click(button);
+      fireEvent.click(screen.getByTestId('sort-dropdown-button'));
 
-      expect(screen.getByTestId('sort-direction-desc')).toBeInTheDocument();
-      expect(screen.getByTestId('sort-direction-asc')).toBeInTheDocument();
+      const direction = screen.getByTestId('sort-field-direction');
+
+      expect(direction).toHaveTextContent(
+        messages.perpsSortByHighToLow.message,
+      );
+      expect(screen.getByTestId('sort-field-option-volume')).toContainElement(
+        direction,
+      );
+      expect(
+        screen.queryByTestId('sort-direction-desc'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('sort-direction-asc'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows the direction only on the field in force', () => {
+      renderWithProvider(<SortDropdown {...defaultProps} />, mockStore);
+
+      fireEvent.click(screen.getByTestId('sort-dropdown-button'));
+
+      expect(screen.getAllByTestId('sort-field-direction')).toHaveLength(1);
     });
 
     it('renders apply and cancel buttons', () => {
@@ -92,8 +168,10 @@ describe('SortDropdown', () => {
       const button = screen.getByTestId('sort-dropdown-button');
       fireEvent.click(button);
 
+      // Choosing another field keeps the direction; pressing the field already
+      // in force reverses it.
       fireEvent.click(screen.getByTestId('sort-field-option-priceChange'));
-      fireEvent.click(screen.getByTestId('sort-direction-asc'));
+      fireEvent.click(screen.getByTestId('sort-field-option-priceChange'));
       fireEvent.click(screen.getByTestId('sort-modal-apply'));
 
       expect(onChange).toHaveBeenCalledWith('priceChange', 'asc');

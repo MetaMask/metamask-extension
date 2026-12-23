@@ -4,6 +4,7 @@
 
 import Bowser from 'bowser';
 import browser from 'webextension-polyfill';
+import type { Runtime } from 'webextension-polyfill';
 import log from 'loglevel';
 import {
   PLATFORM_BRAVE,
@@ -42,6 +43,20 @@ export function checkForLastError(): Error | undefined {
   }
   // repair incomplete error object (eg chromium v77)
   return new Error(lastError.message);
+}
+
+/**
+ * Chrome closes ports on BFCache entry; the page reconnects on pageshow.
+ *
+ * @param error - Runtime error read during onDisconnect.
+ * @returns Whether Chrome closed the port for BFCache.
+ */
+export function isBfcachePortDisconnect(error?: Error): boolean {
+  return (
+    error?.message ===
+    // https://github.com/chromium/chromium/blob/9857076125e48b674705956fe3b40ef5c5c928a0/extensions/browser/api/messaging/extension_message_port.cc#L70-L72
+    'The page keeping the extension port is moved into back/forward cache, so the message channel is closed.'
+  );
 }
 
 /**
@@ -151,4 +166,12 @@ export function getMozExtensionOriginForDisplay(): string {
   } catch {
     return '';
   }
+}
+
+/**
+ * Bridges webextension-polyfill `Runtime.Port` to APIs typed against `chrome.runtime.Port`.
+ * @param port
+ */
+export function asChromeRuntimePort(port: Runtime.Port): chrome.runtime.Port {
+  return port as chrome.runtime.Port;
 }

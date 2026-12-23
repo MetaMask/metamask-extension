@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { hexToNumber } from '@metamask/utils';
+import { hexToNumber } from '@metamask/byte-utils';
 import { networkConnectionBannerControllerSelectors } from '@metamask/network-connection-banner-controller';
 import type {
   FailedNetwork,
@@ -66,8 +66,8 @@ export const useNetworkConnectionBanner =
 
         try {
           const chainIdAsDecimal = hexToNumber(chainId);
-          const isPublic = await submitRequestToBackground<boolean>(
-            'isPublicEndpointUrl',
+          const isPublic = await submitRequestToBackground(
+            'LegacyBackgroundApiService:isPublicEndpointUrl',
             [rpcUrl],
           );
           const sanitizedRpcUrl = isPublic ? onlyKeepHost(rpcUrl) : 'custom';

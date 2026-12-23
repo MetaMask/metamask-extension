@@ -351,7 +351,6 @@
     }
   },
   "snapsAddSnapAccountModalDismissed": false,
-  "storageMetadata": [],
   "storageWriteErrorType": null,
   "subjectMetadata": {
     "npm:@metamask/message-signing-snap": {
@@ -454,8 +453,6 @@
   "tokenList": {},
   "tokens": [],
   "tokensChainsCache": {},
-  "tracesBeforeMetricsOptIn": [],
-  "traits": {},
   "transactions": [],
   "trezorModel": null,
   "unapprovedDecryptMsgCount": 0,
@@ -479,8 +476,5 @@
   "useSafeChainsListValidation": true,
   "useTokenDetection": true,
   "useTransactionSimulations": true,
-  "userOperations": {},
-  "versionFileETag": "",
-  "versionInfo": [],
   "web3ShimUsageOrigins": {}
 }

@@ -5,9 +5,21 @@ import { MockedEndpoint, Mockttp } from '../../mock-e2e';
 import { SMART_CONTRACTS } from '../../seeder/smart-contracts';
 import { Driver } from '../../webdriver/driver';
 import Confirmation from '../../page-objects/pages/confirmations/confirmation';
-import { MOCK_ANALYTICS_ID } from '../../constants';
+import {
+  DEFAULT_FIXTURE_ACCOUNT_LOWERCASE,
+  MOCK_ANALYTICS_ID,
+} from '../../constants';
 import { getProductionRemoteFlagApiResponse } from '../../feature-flags';
+import {
+  AccountsApiBalanceRow,
+  shapeV6AccountsApiBalances,
+} from '../../helpers/accounts-api-v6-balances';
 import { mockDialogSnap } from '../../mock-response-data/snaps/snap-binary-mocks';
+import {
+  fourByteSignatures,
+  priceV3Spot,
+  signatureInsightsSignature,
+} from '../../mock-response-data/api-responses';
 
 export const DECODING_E2E_API_URL =
   'https://signature-insights.api.cx.metamask.io/v1';
@@ -15,7 +27,7 @@ export const DECODING_E2E_API_URL =
 export async function scrollAndConfirmAndAssertConfirm(driver: Driver) {
   const confirmation = new Confirmation(driver);
   await confirmation.clickScrollToBottomButton();
-  await confirmation.clickFooterConfirmButton();
+  await confirmation.clickFooterButton({ button: 'confirm' });
 }
 
 export function withTransactionEnvelopeTypeFixtures(
@@ -42,7 +54,7 @@ export function withTransactionEnvelopeTypeFixtures(
       driverOptions: { timeOut: 20000 },
       fixtures: new FixtureBuilderV2()
         .withPermissionControllerConnectedToTestDapp()
-        .withMetaMetricsController({
+        .withAnalyticsController({
           analyticsId: MOCK_ANALYTICS_ID,
           consentDecisionMade: true,
           optedIn: true,
@@ -80,7 +92,7 @@ export function withSignatureFixtures(
       driverOptions: { timeOut: 20000 },
       fixtures: new FixtureBuilderV2()
         .withPermissionControllerConnectedToTestDapp()
-        .withMetaMetricsController({
+        .withAnalyticsController({
           analyticsId: MOCK_ANALYTICS_ID,
           consentDecisionMade: true,
           optedIn: true,
@@ -105,30 +117,7 @@ async function createMockSegmentEvent(mockServer: Mockttp, eventName: string) {
 }
 
 async function createMockSignatureDecodingEvent(mockServer: Mockttp) {
-  return await mockServer
-    .forPost(`${DECODING_E2E_API_URL}/signature`)
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        stateChanges: [
-          {
-            assetType: 'NATIVE',
-            changeType: 'RECEIVE',
-            address: '',
-            amount: '900000000000000000',
-            contractAddress: '',
-          },
-          {
-            assetType: 'ERC721',
-            changeType: 'LISTING',
-            address: '',
-            amount: '',
-            contractAddress: '0xafd4896984CA60d2feF66136e57f958dCe9482d5',
-            tokenID: '2101',
-          },
-        ],
-      },
-    }));
+  return await signatureInsightsSignature.mock(mockServer);
 }
 
 export async function mockSignatureApproved(
@@ -193,36 +182,22 @@ export async function mockPermitDecoding(mockServer: Mockttp) {
 }
 
 export async function mockedSourcifyTokenSend(mockServer: Mockttp) {
-  return await mockServer
-    .forGet('https://www.4byte.directory/api/v1/signatures/')
+  return await fourByteSignatures
+    .rule(mockServer)
     // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
     // eslint-disable-next-line @typescript-eslint/naming-convention
     .withQuery({ hex_signature: '0xa9059cbb' })
     .always()
     .thenCallback(() => ({
       statusCode: 200,
-      json: {
-        count: 1,
-        next: null,
-        previous: null,
-        results: [
-          {
-            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
-            // eslint-disable-next-line @typescript-eslint/naming-convention
-            bytes_signature: '©\u0005»',
-            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
-            // eslint-disable-next-line @typescript-eslint/naming-convention
-            created_at: '2016-07-09T03:58:28.234977Z',
-            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
-            // eslint-disable-next-line @typescript-eslint/naming-convention
-            hex_signature: '0xa9059cbb',
-            id: 145,
-            // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
-            // eslint-disable-next-line @typescript-eslint/naming-convention
-            text_signature: 'transfer(address,uint256)',
-          },
-        ],
-      },
+      json: fourByteSignatures.response({
+        // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        hex_signature: '0xa9059cbb',
+        // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        text_signature: 'transfer(address,uint256)',
+      }),
     }));
 }
 
@@ -276,8 +251,348 @@ export async function mockEip7702FeatureFlag(mockServer: Mockttp) {
       }),
   ];
 }
+const ACCOUNTS_API_V6_MULTIACCOUNT_BALANCES_URL =
+  'https://accounts.api.cx.metamask.io/v6/multiaccount/balances';
+
+type MockedV6DefiBalance = {
+  object: 'defi';
+  type: 'erc20';
+  accountId: string;
+  assetId: string;
+  name: string;
+  symbol: string;
+  decimals: number;
+  balance: string;
+  price: string;
+  metadata: {
+    protocolId: string;
+    productName: string;
+    description: string;
+    protocolUrl: string;
+    protocolIconUrl: string;
+    positionType: 'deposit' | 'reward';
+    poolAddress: string;
+    groupId: string;
+  };
+};
+
+function buildV6DefiBalance({
+  chainId,
+  assetAddress,
+  name,
+  symbol,
+  decimals,
+  balance,
+  price,
+  protocolId,
+  productName,
+  protocolUrl,
+  protocolIconUrl = '',
+  positionType = 'deposit',
+  poolAddress,
+  groupId,
+}: {
+  chainId: string;
+  assetAddress: string;
+  name: string;
+  symbol: string;
+  decimals: number;
+  balance: number;
+  price: number;
+  protocolId: string;
+  productName: string;
+  protocolUrl: string;
+  protocolIconUrl?: string;
+  positionType?: 'deposit' | 'reward';
+  poolAddress: string;
+  groupId: string;
+}): MockedV6DefiBalance {
+  return {
+    object: 'defi',
+    type: 'erc20',
+    accountId: `${chainId}:${DEFAULT_FIXTURE_ACCOUNT_LOWERCASE}`,
+    assetId: `${chainId}/erc20:${assetAddress}`,
+    name,
+    symbol,
+    decimals,
+    balance: String(balance),
+    price: String(price),
+    metadata: {
+      protocolId,
+      productName,
+      description: '',
+      protocolUrl,
+      protocolIconUrl,
+      positionType,
+      poolAddress,
+      groupId,
+    },
+  };
+}
+
+function getMockedV6DefiBalances(): MockedV6DefiBalance[] {
+  return [
+    buildV6DefiBalance({
+      chainId: 'eip155:1',
+      assetAddress: '0xdAC17F958D2ee523a2206206994597C13D831ec7',
+      name: 'Tether USD',
+      symbol: 'USDT',
+      decimals: 6,
+      balance: 0.300106,
+      price: 0.99994,
+      protocolId: 'Aave V2',
+      productName: 'a-token',
+      protocolUrl: 'https://aave.com/',
+      poolAddress: '0x3Ed3B47Dd13EC9a98b44e6204A523E766B225811',
+      groupId: 'aave-v2:a-token',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:1',
+      assetAddress: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      decimals: 18,
+      balance: 0.000020000539486338,
+      price: 1599.45,
+      protocolId: 'Aave V2',
+      productName: 'a-token',
+      protocolUrl: 'https://aave.com/',
+      poolAddress: '0x030bA81f1c18d280636F32af80b9AAd02Cf0854e',
+      groupId: 'aave-v2:a-token',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:1',
+      assetAddress: '0xdAC17F958D2ee523a2206206994597C13D831ec7',
+      name: 'Tether USD',
+      symbol: 'USDT',
+      decimals: 6,
+      balance: 0.300112,
+      price: 0.99994,
+      protocolId: 'Aave V3',
+      productName: 'a-token',
+      protocolUrl: 'https://aave.com/',
+      poolAddress: '0x23878914EFE38d27C4D67Ab83ed1b93A74D4086a',
+      groupId: 'aave-v3:a-token',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:1',
+      assetAddress: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      decimals: 18,
+      balance: 0.00903090276726317,
+      price: 1599.45,
+      protocolId: 'Aave V3',
+      productName: 'a-token',
+      protocolUrl: 'https://aave.com/',
+      poolAddress: '0xfA1fDbBD71B0aA16162D76914d69cD8CB3Ef92da',
+      groupId: 'aave-v3:a-token',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      decimals: 18,
+      balance: 0.0013286823291999,
+      price: 1596.15,
+      protocolId: 'UniswapV2',
+      productName: 'pool',
+      protocolUrl: 'https://v2.info.uniswap.org/home',
+      poolAddress: '0xF64Dfe17C8b87F012FCf50FbDA1D62bfA148366a',
+      groupId: 'uniswap-v2:pool',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+      name: 'USD Coin',
+      symbol: 'USDC',
+      decimals: 6,
+      balance: 2.121732,
+      price: 0.999931,
+      protocolId: 'UniswapV2',
+      productName: 'pool',
+      protocolUrl: 'https://v2.info.uniswap.org/home',
+      poolAddress: '0xF64Dfe17C8b87F012FCf50FbDA1D62bfA148366a',
+      groupId: 'uniswap-v2:pool',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      decimals: 18,
+      balance: 0.00129788571268962,
+      price: 1596.15,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4198285',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      decimals: 18,
+      balance: 0.000059946788255878,
+      price: 1596.15,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      positionType: 'reward',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4198285',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+      name: 'USD Coin',
+      symbol: 'USDC',
+      decimals: 6,
+      balance: 2.068988,
+      price: 0.999931,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4198285',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+      name: 'USD Coin',
+      symbol: 'USDC',
+      decimals: 6,
+      balance: 0.039876,
+      price: 0.999931,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      positionType: 'reward',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4198285',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      decimals: 18,
+      balance: 0.0013048302662551,
+      price: 1596.15,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4218057',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+      name: 'Wrapped Ether',
+      symbol: 'WETH',
+      decimals: 18,
+      balance: 0.000012367250795581,
+      price: 1596.15,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      positionType: 'reward',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4218057',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+      name: 'USD Coin',
+      symbol: 'USDC',
+      decimals: 6,
+      balance: 2.079837,
+      price: 0.999931,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4218057',
+    }),
+    buildV6DefiBalance({
+      chainId: 'eip155:59144',
+      assetAddress: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+      name: 'USD Coin',
+      symbol: 'USDC',
+      decimals: 6,
+      balance: 0.025065,
+      price: 0.999931,
+      protocolId: 'UniswapV3',
+      productName: 'pool',
+      protocolUrl: 'https://uniswap.org/',
+      protocolIconUrl:
+        'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984/logo.png',
+      positionType: 'reward',
+      poolAddress: '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
+      groupId: 'uniswap-v3:pool:4218057',
+    }),
+  ];
+}
+
+async function mockAccountsApiV6DeFiBalances(
+  mockServer: Mockttp,
+  json: Record<string, unknown>,
+  statusCode = 200,
+) {
+  return mockServer
+    .forGet(ACCOUNTS_API_V6_MULTIACCOUNT_BALANCES_URL)
+    .matching((request) => {
+      try {
+        return (
+          new URL(request.url).searchParams.get('includeDeFiBalances') ===
+          'true'
+        );
+      } catch {
+        return false;
+      }
+    })
+    .asPriority(99)
+    .always()
+    .thenCallback((request) => {
+      const responseJson: Record<string, unknown> = {
+        ...json,
+        unprocessedIncludeAssetIds: [],
+      };
+      if (Array.isArray(json.balances)) {
+        responseJson.balances = shapeV6AccountsApiBalances(
+          request.url,
+          json.balances as AccountsApiBalanceRow[],
+        );
+      }
+      return {
+        statusCode,
+        json: responseJson,
+      };
+    });
+}
+
 export async function mockDeFiPositionFeatureFlag(mockServer: Mockttp) {
   return [
+    await mockAccountsApiV6DeFiBalances(mockServer, {
+      balances: getMockedV6DefiBalances(),
+    }),
     await mockServer
       .forGet(
         'https://defiadapters.api.cx.metamask.io/positions/0x5cfe73b6021e818b776b421b1c4db2474086a7e1',
@@ -620,24 +935,21 @@ export async function mockDeFiPositionFeatureFlag(mockServer: Mockttp) {
           ],
         };
       }),
-    await mockServer
-      .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
-      .thenCallback(() => {
-        return {
-          statusCode: 200,
-          json: {
-            'eip155:1/slip44:60': {
-              price: 1700,
-              marketCap: 382623505141,
-              pricePercentChange1d: 0,
-            },
-          },
-        };
-      }),
+    await priceV3Spot.mock(mockServer, {
+      'eip155:1/slip44:60': {
+        id: 'ethereum',
+        price: 1700,
+        marketCap: 382623505141,
+        pricePercentChange1d: 0,
+      },
+    }),
   ];
 }
 export async function mockNoDeFiPositionFeatureFlag(mockServer: Mockttp) {
   return [
+    await mockAccountsApiV6DeFiBalances(mockServer, {
+      balances: [],
+    }),
     await mockServer
       .forGet(
         'https://defiadapters.api.cx.metamask.io/positions/0x5cfe73b6021e818b776b421b1c4db2474086a7e1',
@@ -668,6 +980,7 @@ export async function mockNoDeFiPositionFeatureFlag(mockServer: Mockttp) {
 
 export async function mockDefiPositionsFailure(mockServer: Mockttp) {
   return [
+    await mockAccountsApiV6DeFiBalances(mockServer, {}),
     await mockServer
       .forGet(
         'https://defiadapters.api.cx.metamask.io/positions/0x5cfe73b6021e818b776b421b1c4db2474086a7e1',

@@ -6,8 +6,9 @@ import type {
   ReadonlyAnalyticsEventFragment,
 } from '@metamask/analytics-controller';
 import type { AuthenticationController } from '@metamask/profile-sync-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { omitBy } from 'lodash';
+import type { Browser } from 'webextension-polyfill';
 import type {
   AnalyticsEvent,
   AnalyticsEventBuildOptions,
@@ -29,10 +30,12 @@ import {
   type MetaMetricsUserTraits,
   type SegmentEventPayload,
 } from '../../../../shared/constants/metametrics';
-import type { AnalyticsControllerInitMessenger } from '../../messenger-client-init/messengers/analytics-controller-messenger';
+import type { AnalyticsControllerInitMessenger } from '../../wallet-init/messengers/analytics-controller-messenger';
 import { trackSegmentEventWhileOptedOut } from '../../lib/segment/custom-segment-tracking';
 import { getPlatform } from '../../lib/util';
 import { ANONYMOUS_EVENT_PROPERTY } from './platform-adapter';
+
+const EXTENSION_UNINSTALL_URL = 'https://metamask.com/uninstalled';
 
 type SegmentTrackPayload = Omit<
   SegmentEventPayload,
@@ -50,9 +53,11 @@ type SegmentPagePayload = {
 
 type ConfigureAnalyticsOptions = {
   messenger: AnalyticsControllerInitMessenger;
+  extension?: Browser;
 };
 
 let messenger: AnalyticsControllerInitMessenger | undefined;
+let extension: Browser | undefined;
 let cachedProfileIdentity:
   | {
       profileId?: string;
@@ -72,11 +77,59 @@ function getMessenger(): AnalyticsControllerInitMessenger {
  *
  * @param options - Configuration options.
  * @param options.messenger - Messenger with analytics state and delivery access.
+ * @param options.extension - webextension-polyfill, used to set the uninstall URL.
  */
 export function configureAnalytics({
   messenger: configuredMessenger,
+  extension: configuredExtension,
 }: ConfigureAnalyticsOptions): void {
   messenger = configuredMessenger;
+  extension = configuredExtension;
+}
+
+/**
+ * Sets an uninstall URL ("Sorry to see you go!" page), which is opened if a
+ * user uninstalls the extension. Call only after a MetaMetrics consent decision.
+ *
+ * @param args - The arguments.
+ * @param args.participateInMetaMetrics - Whether the user opted into metrics.
+ * @param args.analyticsId - The current analytics id.
+ * @param args.appVersion - The current version of the extension.
+ * @param args.appEnvironment - The enviroment under which the extension is
+ * being loaded.
+ * @param args.setUninstallURL - Sets the uninstall URL.
+ */
+export function updateExtensionUninstallUrl({
+  participateInMetaMetrics,
+  analyticsId,
+  appVersion,
+  appEnvironment,
+  setUninstallURL,
+}: {
+  participateInMetaMetrics: boolean;
+  analyticsId: string;
+  appVersion: string;
+  appEnvironment: string;
+  setUninstallURL: (uninstallUrl: string) => void;
+}): void {
+  const fullAppVersion =
+    appEnvironment === 'production'
+      ? appVersion
+      : `${appVersion}-${appEnvironment}`;
+  const query: {
+    mmi?: string;
+    env?: string;
+    av: string;
+  } = {
+    av: fullAppVersion,
+  };
+  if (participateInMetaMetrics) {
+    query.mmi = Buffer.from(analyticsId).toString('base64');
+    query.env = appEnvironment;
+  }
+  const queryString = new URLSearchParams(query);
+
+  setUninstallURL(`${EXTENSION_UNINSTALL_URL}?${queryString}`);
 }
 
 /**
@@ -324,7 +377,9 @@ export function trackEvent(
         analyticsId,
         event: MetaMetricsEventName.MetricsOptOut,
         properties: eventPayload.properties as Record<string, Json> | undefined,
-        context: eventPayload.context as AnalyticsContext | undefined,
+        context: eventPayload.context as
+          | Partial<MetaMetricsContext>
+          | undefined,
       });
       return;
     }
@@ -378,8 +433,8 @@ export function identify(
 /**
  * Set whether the user participates in MetaMetrics.
  *
- * Consent is owned by AnalyticsController. Buffered traces, the marketing
- * campaign cookie, and the extension uninstall URL remain on MetaMetricsController.
+ * Consent is owned by AnalyticsController. The in-memory buffered-trace queue
+ * is flushed or cleared here.
  *
  * @param participateInMetaMetrics - Whether the user wants to participate, or `null` to reset to undecided.
  * @returns The current analytics id.
@@ -388,49 +443,24 @@ export async function setParticipateInMetaMetrics(
   participateInMetaMetrics: boolean | null,
 ): Promise<string | null> {
   const analyticsMessenger = getMessenger();
+  return await analyticsMessenger.call(
+    'LegacyBackgroundApiService:setParticipateInMetaMetrics',
+    participateInMetaMetrics,
+  );
+}
+
+export async function setDataCollectionForMarketing(
+  dataCollectionForMarketing: boolean,
+): Promise<string> {
+  const analyticsMessenger = getMessenger();
   const { analyticsId } = analyticsMessenger.call(
     'AnalyticsController:getState',
   );
 
-  if (participateInMetaMetrics === true) {
-    await analyticsMessenger.call('AnalyticsController:optIn');
-    analyticsMessenger.call(
-      'MetaMetricsController:trackTracesAfterMetricsOptIn',
-    );
-    analyticsMessenger.call(
-      'MetaMetricsController:clearTracesAfterMetricsOptIn',
-    );
+  if (dataCollectionForMarketing) {
+    await analyticsMessenger.call('AnalyticsController:optInToMarketing');
   } else {
-    if (participateInMetaMetrics === false) {
-      analyticsMessenger.call('AnalyticsController:optOut');
-      analyticsMessenger.call(
-        'MetaMetricsController:clearTracesAfterMetricsOptIn',
-      );
-    } else {
-      analyticsMessenger.call('AnalyticsController:resetConsentDecision');
-    }
-
-    const { marketingCampaignCookieId } = analyticsMessenger.call(
-      'MetaMetricsController:getState',
-    );
-    if (marketingCampaignCookieId) {
-      analyticsMessenger.call(
-        'MetaMetricsController:setMarketingCampaignCookieId',
-        null,
-      );
-    }
-  }
-
-  if (
-    isMain() &&
-    process.env.METAMASK_ENVIRONMENT !== ENVIRONMENT.DEVELOPMENT &&
-    participateInMetaMetrics !== null
-  ) {
-    analyticsMessenger.call(
-      'MetaMetricsController:updateExtensionUninstallUrl',
-      participateInMetaMetrics === true,
-      analyticsId,
-    );
+    analyticsMessenger.call('AnalyticsController:optOutOfMarketing');
   }
 
   return analyticsId;

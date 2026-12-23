@@ -1,7 +1,9 @@
 import React from 'react';
+import { useSelector } from 'react-redux';
 import { NotificationServicesController } from '@metamask/notification-services-controller';
 import { AvatarIconSeverity, IconName } from '@metamask/design-system-react';
 import { type ExtractedNotification, isOfTypeNodeGuard } from '../node-guard';
+import { getChainIdToNetworkImageUrlMap } from '../../../../selectors/config-registry/config-registry';
 import {
   NotificationComponentType,
   type NotificationComponent,
@@ -14,7 +16,6 @@ import {
   NotificationDetailAsset,
   NotificationDetailNetworkFee,
   NotificationDetailBlockExplorerButton,
-  NotificationDetailTitle,
   NotificationDetailCopyButton,
   NotificationDetailAddress,
 } from '../../../../components/multichain';
@@ -24,12 +25,12 @@ import { BadgeWrapperPosition } from '../../../../components/component-library';
 import {
   createTextItems,
   getAmount,
-  formatIsoDateString,
   getNativeCurrencyLogoByChainId,
   getNetworkDetailsFromNotifPayload,
   getUsdAmount,
 } from '../../../../helpers/utils/notification.util';
 import { TextVariant } from '../../../../helpers/constants/design-system';
+import { OnChainNotificationDetailsTitle } from '../notification-details-title';
 
 const { TRIGGER_TYPES } = NotificationServicesController.Constants;
 
@@ -40,22 +41,12 @@ const isSwapCompletedNotification = isOfTypeNodeGuard([
 ]);
 
 const getTitle = (n: SwapCompletedNotification) => {
-  const items = createTextItems(
-    [
-      t('notificationItemSwapped') ?? '',
-      n.payload.data.token_in.symbol,
-      t('notificationItemSwappedFor') ?? '',
-    ],
-    TextVariant.bodySm,
-  );
+  const items = createTextItems([n.template?.title ?? ''], TextVariant.bodySm);
   return items;
 };
 
 const getDescription = (n: SwapCompletedNotification) => {
-  const items = createTextItems(
-    [n.payload.data.token_out.symbol],
-    TextVariant.bodyMd,
-  );
+  const items = createTextItems([n.template?.body ?? ''], TextVariant.bodyMd);
   return items;
 };
 
@@ -89,14 +80,7 @@ export const components: NotificationComponent<SwapCompletedNotification> = {
     );
   },
   details: {
-    title: ({ notification }) => (
-      <NotificationDetailTitle
-        title={`${t('notificationItemSwapped') ?? ''} ${
-          notification.payload.data.token_out.symbol
-        }`}
-        date={formatIsoDateString(notification.createdAt)}
-      />
-    ),
+    title: OnChainNotificationDetailsTitle,
     body: {
       type: NotificationComponentType.OnChainBody,
       Account: ({ notification }) => {
@@ -111,8 +95,10 @@ export const components: NotificationComponent<SwapCompletedNotification> = {
         );
       },
       Asset: ({ notification }) => {
+        const networkImageUrls = useSelector(getChainIdToNetworkImageUrlMap);
         const nativeCurrencyLogo = getNativeCurrencyLogoByChainId(
           notification.payload.chain_id,
+          networkImageUrls,
         );
         return (
           <NotificationDetailAsset
@@ -139,8 +125,10 @@ export const components: NotificationComponent<SwapCompletedNotification> = {
         );
       },
       AssetReceived: ({ notification }) => {
+        const networkImageUrls = useSelector(getChainIdToNetworkImageUrlMap);
         const nativeCurrencyLogo = getNativeCurrencyLogoByChainId(
           notification.payload.chain_id,
+          networkImageUrls,
         );
         return (
           <NotificationDetailAsset
@@ -184,8 +172,10 @@ export const components: NotificationComponent<SwapCompletedNotification> = {
         />
       ),
       Network: ({ notification }) => {
+        const networkImageUrls = useSelector(getChainIdToNetworkImageUrlMap);
         const nativeCurrencyLogo = getNativeCurrencyLogoByChainId(
           notification.payload.chain_id,
+          networkImageUrls,
         );
         const { networkName } = getNetworkDetailsFromNotifPayload(
           notification.payload.network,

@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { TransactionMeta } from '@metamask/transaction-controller';
 
 import { useMemo } from 'react';

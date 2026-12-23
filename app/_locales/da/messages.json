@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Scan QR-kode"
   },
-  "about": {
-    "message": "Om"
-  },
   "accessingYourCamera": {
     "message": "Tilgår din kamera..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Timer for automatisk udlogning (minutter)"
-  },
-  "average": {
-    "message": "Gennemsnit"
   },
   "back": {
     "message": "Tilbage"
@@ -211,10 +205,6 @@
   "fast": {
     "message": "Hurtig"
   },
-  "fileImportFail": {
-    "message": "Virker filimportering ikke? Klik her!",
-    "description": "Helps user import their account from a JSON file"
-  },
   "forgetDevice": {
     "message": "Glem denne enhed"
   },
@@ -223,12 +213,6 @@
   },
   "gasLimit": {
     "message": "Gas-grænse"
-  },
-  "gasLimitTooLow": {
-    "message": "Brændstofgrænsen skal være mindst 21000"
-  },
-  "gasUsed": {
-    "message": "Gas brugt"
   },
   "general": {
     "message": "Generelt"
@@ -344,9 +328,6 @@
   "newContract": {
     "message": "Ny Kontrakt"
   },
-  "newPassword": {
-    "message": "Ny adgangskode (min. 8 tegn)"
-  },
   "next": {
     "message": "Næste"
   },
@@ -383,10 +364,6 @@
   "passwordsDontMatch": {
     "message": "Adgangskoder stemmer ikke ovenens"
   },
-  "pastePrivateKey": {
-    "message": "Indsæt din private nøglestreng her:",
-    "description": "For importing an account from a private key"
-  },
   "pending": {
     "message": "afventer"
   },
@@ -402,12 +379,6 @@
   "privateKey": {
     "message": "Privat nøgle",
     "description": "select this type of file to use to import an account"
-  },
-  "privateKeyWarning": {
-    "message": "Advarsel: afslør aldrig denne nøgle. Enhver med dine private nøgler kan stjæle alle aktiver i din konto."
-  },
-  "privateNetwork": {
-    "message": "Privat netværk"
   },
   "readdToken": {
     "message": "Du kan tilføje denne token i fremtiden, ved at gå til \"Tilføj token\" under dine valgmenuen for dine konti."
@@ -551,9 +522,6 @@
   "unapproved": {
     "message": "Ikke godkendt"
   },
-  "units": {
-    "message": "enheder"
-  },
   "unknown": {
     "message": "ukendt"
   },
@@ -565,9 +533,6 @@
   },
   "urlErrorMsg": {
     "message": "Links kræver det rette HTTP/HTTPS-præfix."
-  },
-  "usedByClients": {
-    "message": "Brugt af forskellige kunder"
   },
   "visitWebSite": {
     "message": "Besøg vores webside"

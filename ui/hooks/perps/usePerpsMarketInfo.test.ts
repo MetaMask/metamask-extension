@@ -46,12 +46,15 @@ describe('usePerpsMarketInfo', () => {
     clearPerpsMarketInfoModuleCache();
   });
 
-  it('returns undefined before the fetch resolves', () => {
+  it('reports loading before the fetch resolves', () => {
     mockSubmitRequestToBackground.mockReturnValue(new Promise(() => undefined));
     const { result } = renderHookWithProvider(() => usePerpsMarketInfo('BTC'), {
       metamask: defaultPerpsMetamask,
     });
-    expect(result.current).toBeUndefined();
+    expect(result.current).toMatchObject({
+      market: undefined,
+      isLoading: true,
+    });
   });
 
   it('returns the matching market after the fetch resolves', async () => {
@@ -66,9 +69,9 @@ describe('usePerpsMarketInfo', () => {
     });
 
     await waitFor(() => {
-      expect(result.current).toBeDefined();
-      expect(result.current?.name).toBe('BTC');
-      expect(result.current?.szDecimals).toBe(5);
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.market?.name).toBe('BTC');
+      expect(result.current.market?.szDecimals).toBe(5);
     });
   });
 
@@ -82,11 +85,11 @@ describe('usePerpsMarketInfo', () => {
     );
 
     await waitFor(() => {
-      expect(result.current?.name).toBe('HYPE');
+      expect(result.current.market?.name).toBe('HYPE');
     });
   });
 
-  it('returns undefined when the symbol is not in the market list', async () => {
+  it('returns no market and not loading when the symbol is not in the market list', async () => {
     const markets = [makeMarketInfo({ name: 'BTC' })];
     mockSubmitRequestToBackground.mockResolvedValue(markets);
 
@@ -95,22 +98,117 @@ describe('usePerpsMarketInfo', () => {
     });
 
     await waitFor(() => {
-      expect(result.current).toBeUndefined();
+      expect(result.current).toMatchObject({
+        market: undefined,
+        isLoading: false,
+      });
     });
   });
 
-  it('returns undefined and does not throw when the fetch rejects', async () => {
+  it('returns no market and not loading when the fetch rejects', async () => {
     mockSubmitRequestToBackground.mockRejectedValue(new Error('network error'));
 
     const { result } = renderHookWithProvider(() => usePerpsMarketInfo('BTC'), {
       metamask: defaultPerpsMetamask,
     });
 
-    await act(async () => {
-      await Promise.resolve();
+    await waitFor(() => {
+      expect(result.current).toMatchObject({
+        market: undefined,
+        isLoading: false,
+      });
+    });
+  });
+
+  it('refetches the market list on retry after a failed fetch', async () => {
+    mockSubmitRequestToBackground.mockRejectedValueOnce(
+      new Error('network error'),
+    );
+    const { result } = renderHookWithProvider(() => usePerpsMarketInfo('BTC'), {
+      metamask: defaultPerpsMetamask,
+    });
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.market).toBeUndefined();
+
+    mockSubmitRequestToBackground.mockResolvedValueOnce([makeMarketInfo()]);
+    act(() => {
+      result.current.retry();
     });
 
-    expect(result.current).toBeUndefined();
+    await waitFor(() => {
+      expect(result.current.market).toEqual(makeMarketInfo());
+    });
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it('refetches on retry when the cached list settled without the symbol', async () => {
+    mockSubmitRequestToBackground.mockResolvedValueOnce([]);
+    const { result } = renderHookWithProvider(() => usePerpsMarketInfo('BTC'), {
+      metamask: defaultPerpsMetamask,
+    });
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.market).toBeUndefined();
+
+    mockSubmitRequestToBackground.mockResolvedValueOnce([makeMarketInfo()]);
+    act(() => {
+      result.current.retry();
+    });
+
+    await waitFor(() => {
+      expect(result.current.market).toEqual(makeMarketInfo());
+    });
+    expect(result.current.isLoading).toBe(false);
+    expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(2);
+  });
+
+  it('reuses a list another consumer cached after this lookup failed', async () => {
+    mockSubmitRequestToBackground.mockRejectedValueOnce(
+      new Error('network error'),
+    );
+    const failed = renderHookWithProvider(() => usePerpsMarketInfo('BTC'), {
+      metamask: defaultPerpsMetamask,
+    });
+    await waitFor(() => {
+      expect(failed.result.current.isLoading).toBe(false);
+    });
+
+    mockSubmitRequestToBackground.mockResolvedValueOnce([makeMarketInfo()]);
+    const sibling = renderHookWithProvider(() => usePerpsMarketInfo('BTC'), {
+      metamask: defaultPerpsMetamask,
+    });
+    await waitFor(() => {
+      expect(sibling.result.current.market).toEqual(makeMarketInfo());
+    });
+    expect(failed.result.current.market).toBeUndefined();
+
+    act(() => {
+      failed.result.current.retry();
+    });
+
+    expect(failed.result.current).toMatchObject({
+      market: makeMarketInfo(),
+      isLoading: false,
+    });
+    expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips the fetch and does not report loading when disabled', () => {
+    mockSubmitRequestToBackground.mockReturnValue(new Promise(() => undefined));
+
+    const { result } = renderHookWithProvider(
+      () => usePerpsMarketInfo('BTC', { enabled: false }),
+      { metamask: defaultPerpsMetamask },
+    );
+
+    expect(result.current).toMatchObject({
+      market: undefined,
+      isLoading: false,
+    });
+    expect(mockSubmitRequestToBackground).not.toHaveBeenCalled();
   });
 
   it('does not update state after unmount (cancelled flag)', async () => {
@@ -133,7 +231,10 @@ describe('usePerpsMarketInfo', () => {
       await Promise.resolve();
     });
 
-    expect(result.current).toBeUndefined();
+    expect(result.current).toMatchObject({
+      market: undefined,
+      isLoading: true,
+    });
   });
 
   it('refetches when perps environment (testnet) changes', async () => {
@@ -152,7 +253,7 @@ describe('usePerpsMarketInfo', () => {
     );
 
     await waitFor(() => {
-      expect(result.current?.szDecimals).toBe(5);
+      expect(result.current.market?.szDecimals).toBe(5);
     });
     expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(1);
 
@@ -167,7 +268,7 @@ describe('usePerpsMarketInfo', () => {
       expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(2);
     });
     await waitFor(() => {
-      expect(result.current?.szDecimals).toBe(2);
+      expect(result.current.market?.szDecimals).toBe(2);
     });
   });
 
@@ -185,7 +286,7 @@ describe('usePerpsMarketInfo', () => {
     );
 
     await waitFor(() => {
-      expect(mainResult.current?.szDecimals).toBe(5);
+      expect(mainResult.current.market?.szDecimals).toBe(5);
     });
     expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(1);
 
@@ -195,7 +296,7 @@ describe('usePerpsMarketInfo', () => {
     );
 
     await waitFor(() => {
-      expect(testResult.current?.szDecimals).toBe(1);
+      expect(testResult.current.market?.szDecimals).toBe(1);
     });
     expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(2);
   });
@@ -216,7 +317,7 @@ describe('usePerpsMarketInfo', () => {
     );
 
     await waitFor(() => {
-      expect(result.current?.szDecimals).toBe(5);
+      expect(result.current.market?.szDecimals).toBe(5);
     });
     expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(1);
 
@@ -236,7 +337,7 @@ describe('usePerpsMarketInfo', () => {
       expect(mockSubmitRequestToBackground).toHaveBeenCalledTimes(2);
     });
     await waitFor(() => {
-      expect(result.current?.szDecimals).toBe(3);
+      expect(result.current.market?.szDecimals).toBe(3);
     });
   });
 

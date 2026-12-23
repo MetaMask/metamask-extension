@@ -17,7 +17,6 @@ import {
 } from '@metamask/design-system-react';
 import { getSelectedInternalAccount } from '../../../../shared/lib/selectors/accounts';
 import { getInternalAccountBySelectedAccountGroupAndCaip } from '../../../selectors/multichain-accounts/account-tree';
-import { selectRampsOrdersForSelectedAccount } from '../../../selectors/rampsController';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { useRampsController } from '../../../hooks/ramps/useRampsController';
 import { useRampsAnalytics } from '../../../hooks/ramps/useRampsAnalytics';
@@ -25,17 +24,17 @@ import { useRampsScreenViewed } from '../../../hooks/ramps/useRampsScreenViewed'
 import { useRampsQuotes } from '../../../hooks/ramps/useRampsQuotes';
 import { getRampCallbackBaseUrl } from '../../../hooks/ramps/utils/getRampCallbackBaseUrl';
 import { normalizeAssetIdForApi } from '../../../hooks/ramps/utils/normalizeAssetIdForApi';
-import { completedOrdersFromRampsOrders } from '../../../hooks/ramps/utils/determinePreferredProvider';
 import { parseUserFacingError } from '../../../hooks/ramps/utils/parseUserFacingError';
 import { ScrollContainer } from '../../../contexts/scroll-container';
 import RampsListSkeleton from '../components/ramps-list-skeleton';
 import { RampsSelectionCenteredMessage } from '../components/ramps-selection-page';
 import { providerSupportsAsset } from '../utils/providerSupportsAsset';
+import { getRampsTokenDisplaySymbol } from '../utils/token-display';
 import RampsProviderListItem from './components/ramps-provider-list-item';
 import {
   buildProviderListItems,
   findProviderQuote,
-  getProviderTag,
+  getProviderTags,
   type ProviderListItem,
   type ProviderTag,
 } from './utils/build-provider-list-items';
@@ -51,7 +50,7 @@ type ProviderListRow = {
   provider: Provider;
   isSelected: boolean;
   isDisabled: boolean;
-  tag: ProviderTag | null;
+  tags: ProviderTag[];
   showQuote: boolean;
   quote: ReturnType<typeof findProviderQuote>;
   quoteLoading: boolean;
@@ -106,17 +105,17 @@ function buildProviderListRows({
       provider.id,
       selectedPaymentMethodId,
     );
-    const tag =
+    const tags =
       showQuotes && !quotesLoading
-        ? getProviderTag(provider.id, quotes, ordersProviders, t)
-        : null;
+        ? getProviderTags(provider.id, matchedQuote, ordersProviders, t)
+        : [];
 
     return {
       key: provider.id,
       provider,
       isSelected: selectedProviderId === provider.id,
       isDisabled: isSelecting,
-      tag,
+      tags,
       showQuote: showQuotes,
       quote: matchedQuote,
       quoteLoading: quotesLoading,
@@ -144,13 +143,13 @@ export function RampsProviderSelectionModal({
 }: RampsProviderSelectionModalProps) {
   const t = useI18nContext();
   const selectedAccount = useSelector(getSelectedInternalAccount);
-  const controllerOrders = useSelector(selectRampsOrdersForSelectedAccount);
   const {
     providers,
     providersLoading,
     providersError,
     selectedProvider,
     setSelectedProvider,
+    previouslyUsedProviderIds: ordersProviders,
     selectedPaymentMethod,
     selectedToken,
     userRegion,
@@ -174,17 +173,9 @@ export function RampsProviderSelectionModal({
   const assetId = selectedToken?.assetId
     ? normalizeAssetIdForApi(selectedToken.assetId)
     : '';
-  const tokenSymbol = selectedToken?.symbol ?? '';
+  const tokenSymbol = getRampsTokenDisplaySymbol(selectedToken);
   const fiatCurrency = userRegion?.country?.currency ?? 'USD';
   const regionCode = userRegion?.regionCode ?? '';
-
-  const ordersProviders = useMemo(
-    () =>
-      completedOrdersFromRampsOrders(controllerOrders).map(
-        (order) => order.providerId,
-      ),
-    [controllerOrders],
-  );
 
   const displayProviders = useMemo(() => {
     if (!assetId) {
@@ -292,7 +283,7 @@ export function RampsProviderSelectionModal({
       setIsSelecting(true);
 
       try {
-        await setSelectedProvider(provider);
+        await setSelectedProvider(provider, { userSelected: true });
         trackProviderSelected({
           provider: provider.name,
           previousProvider: selectedProvider?.name,
@@ -306,12 +297,7 @@ export function RampsProviderSelectionModal({
         setIsSelecting(false);
       }
     },
-    [
-      onClose,
-      selectedProvider?.name,
-      setSelectedProvider,
-      trackProviderSelected,
-    ],
+    [onClose, selectedProvider, setSelectedProvider, trackProviderSelected],
   );
 
   let testId = 'ramps-provider-selection-modal';
@@ -349,7 +335,7 @@ export function RampsProviderSelectionModal({
                 provider={row.provider}
                 isSelected={row.isSelected}
                 isDisabled={row.isDisabled}
-                tag={row.tag}
+                tags={row.tags}
                 showQuote={row.showQuote}
                 quote={row.quote}
                 quoteLoading={row.quoteLoading}
@@ -381,6 +367,7 @@ export function RampsProviderSelectionModal({
           'data-testid': testId,
           paddingLeft: 0,
           paddingRight: 0,
+          className: 'rounded-[32px]',
         }}
       >
         <ModalHeader

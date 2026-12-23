@@ -27,6 +27,7 @@ import { useEstimationFailed } from '../../../../../hooks/gas/useEstimationFaile
 import { useIsGaslessSupported } from '../../../../../hooks/gas/useIsGaslessSupported';
 import { useGasSponsorshipPreference } from '../../../../../hooks/gas/useGasSponsorshipPreference';
 import { useTransactionEventFragment } from '../../../../../hooks/useTransactionEventFragment';
+import { useIsMaxTokenFeePending } from '../../../../../hooks/send/useIsMaxTokenFeePending';
 
 export const GasFeesDetails = (): JSX.Element | null => {
   const t = useI18nContext();
@@ -55,6 +56,9 @@ export const GasFeesDetails = (): JSX.Element | null => {
   );
 
   const estimationFailed = useEstimationFailed();
+  // Speed and max fee rows disappear once a gas fee token is selected, so
+  // keep them hidden until a max token send has settled its fee token.
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
 
   const { isSupported: isGaslessSupported } = useIsGaslessSupported();
   const { isSponsorshipOptedOut } = useGasSponsorshipPreference(
@@ -113,6 +117,7 @@ export const GasFeesDetails = (): JSX.Element | null => {
         nativeFee={estimatedFeeNative}
       />
       {supportsEIP1559 &&
+        !isMaxTokenFeePending &&
         !transactionMeta.selectedGasFeeToken &&
         !isGasFeeSponsored && (
           <ConfirmInfoAlertRow
@@ -136,6 +141,7 @@ export const GasFeesDetails = (): JSX.Element | null => {
           </ConfirmInfoAlertRow>
         )}
       {showAdvancedDetails &&
+        !isMaxTokenFeePending &&
         !transactionMeta.selectedGasFeeToken &&
         !isGasFeeSponsored &&
         !estimationFailed && (

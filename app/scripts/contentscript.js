@@ -1,4 +1,5 @@
 import { getIsBrowserPrerenderBroken } from '../../shared/lib/browser-runtime.utils';
+import { isManifestV3 } from '../../shared/lib/mv3.utils';
 import shouldInjectProvider from '../../shared/lib/provider-injection';
 import {
   destroyStreams,
@@ -14,6 +15,7 @@ import {
   initializeCookieHandlerSteam,
   isDetectedCookieMarketingSite,
 } from './streams/cookie-handler-stream';
+import { initCashtag } from './cashtag/contentscript';
 
 const start = () => {
   if (isDetectedPhishingSite) {
@@ -23,6 +25,10 @@ const start = () => {
 
   if (isDetectedCookieMarketingSite) {
     initializeCookieHandlerSteam();
+  }
+
+  if (isManifestV3) {
+    initCashtag();
   }
 
   if (shouldInjectProvider()) {
@@ -38,14 +44,12 @@ const start = () => {
 
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) {
-        console.warn('BFCached page has become active. Restoring the streams.');
         setupExtensionStreams();
       }
     });
 
     window.addEventListener('pagehide', (event) => {
       if (event.persisted) {
-        console.warn('Page may become BFCached. Destroying the streams.');
         destroyStreams();
       }
     });
