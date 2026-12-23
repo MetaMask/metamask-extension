@@ -14,7 +14,10 @@ import {
 import MetamaskController from '../../metamask-controller';
 import { DEEP_LINK_ROUTE } from '../../../../shared/lib/deep-links/routes/route';
 import type ExtensionPlatform from '../../platforms/extension';
-import { shouldShowDeepLinkInterstitial } from '../../../../shared/lib/deep-links/security-policy';
+import {
+  clearDeepLinkDestination,
+  type InterstitialCleared,
+} from '../../../../shared/lib/deep-links/security-policy';
 import { isMobileShareFallback } from '../../../../shared/lib/deep-links/mobile-share';
 
 // `routes.ts` seem to require routes have a leading slash, but then the
@@ -22,6 +25,22 @@ import { isMobileShareFallback } from '../../../../shared/lib/deep-links/mobile-
 // non-slashed version here to skip that redirect step.
 const slashRe = /^\//u;
 const TRIMMED_DEEP_LINK_ROUTE = DEEP_LINK_ROUTE.replace(slashRe, '');
+
+// Type-level only: a page URL comes from `getDeepLinkPageURL` or from a cast,
+// which lint rejects.
+declare const deepLinkPageBrand: unique symbol;
+
+/**
+ * A URL of the deep link page (the interstitial, the 404 page or the mobile
+ * share QR code), which opens no destination by itself.
+ */
+type DeepLinkPageURL = string & Readonly<{ [deepLinkPageBrand]: true }>;
+
+/**
+ * What `redirectTab` accepts: a destination the interstitial policy cleared,
+ * or the deep link page.
+ */
+export type DeepLinkRedirectTarget = InterstitialCleared | DeepLinkPageURL;
 
 export type Options = {
   getExtensionURL: ExtensionPlatform['getExtensionURL'];
@@ -77,16 +96,29 @@ export class DeepLinkRouter extends EventEmitter<{
     if (originalUrl) {
       params.set('u', this.formatUrlForInterstitialPage(originalUrl));
     }
-    return this.getExtensionURL(TRIMMED_DEEP_LINK_ROUTE, params.toString());
+    return this.getDeepLinkPageURL(params);
+  }
+
+  /**
+   * The only producer of a deep link page URL, the one page `redirectTab`
+   * accepts without a cleared destination.
+   */
+  private getDeepLinkPageURL(params: URLSearchParams): DeepLinkPageURL {
+    // eslint-disable-next-line no-restricted-syntax -- the one place a deep link page URL is minted.
+    return this.getExtensionURL(
+      TRIMMED_DEEP_LINK_ROUTE,
+      params.toString(),
+    ) as DeepLinkPageURL;
   }
 
   /**
    * Redirects the tab to the specified URL.
    *
    * @param tabId - The ID of the tab to redirect.
-   * @param url - The URL to redirect the tab to.
+   * @param url - The URL to redirect the tab to: a destination the
+   * interstitial policy cleared, or the deep link page.
    */
-  private async redirectTab(tabId: number, url: string) {
+  private async redirectTab(tabId: number, url: DeepLinkRedirectTarget) {
     try {
       await browser.tabs.update(tabId, {
         url,
@@ -174,7 +206,7 @@ export class DeepLinkRouter extends EventEmitter<{
       return {};
     }
 
-    let link: string;
+    let link: DeepLinkRedirectTarget;
     try {
       const url = new URL(urlStr);
 
@@ -183,11 +215,10 @@ export class DeepLinkRouter extends EventEmitter<{
       if (isMobileShare) {
         // This fallback only displays a QR code; it never opens a destination.
         // Keep `share=1` so the UI can validate eligibility before formatting the QR URL.
-        link = this.getExtensionURL(
-          TRIMMED_DEEP_LINK_ROUTE,
+        link = this.getDeepLinkPageURL(
           new URLSearchParams({
             mobileShare: this.formatUrlForInterstitialPage(url),
-          }).toString(),
+          }),
         );
       } else if (parsed) {
         this.emit('navigate', { url, parsed });
@@ -198,33 +229,34 @@ export class DeepLinkRouter extends EventEmitter<{
         // approval from the MetaMask Extension Security team.
         let state: ReturnType<Options['getState']> | undefined;
         const getState = () => (state ??= this.getState());
-        const shouldShowInterstitial = shouldShowDeepLinkInterstitial({
-          source: 'intercepted',
-          signatureStatus: parsed.signature,
-          requestOrigin,
-          getCompletedOnboarding: () => getState().completedOnboarding,
-          getSkipDeepLinkInterstitial: () =>
-            Boolean(getState().preferences?.skipDeepLinkInterstitial),
-        });
+        const { destination } = parsed;
+        const cleared = clearDeepLinkDestination(
+          {
+            source: 'intercepted',
+            signatureStatus: parsed.signature,
+            requestOrigin,
+            getCompletedOnboarding: () => getState().completedOnboarding,
+            getSkipDeepLinkInterstitial: () =>
+              Boolean(getState().preferences?.skipDeepLinkInterstitial),
+          },
+          () =>
+            'redirectTo' in destination
+              ? destination.redirectTo.toString()
+              : withReferralCode(
+                  this.getExtensionURL(
+                    destination.path,
+                    destination.query.toString(),
+                  ),
+                  url.searchParams,
+                ),
+        );
 
-        if (shouldShowInterstitial) {
-          // Links that do not meet the centralized interstitial policy.
-          const search = new URLSearchParams({
-            u: this.formatUrlForInterstitialPage(url),
-          });
-          link = this.getExtensionURL(
-            TRIMMED_DEEP_LINK_ROUTE,
-            search.toString(),
+        // Links that do not meet the centralized interstitial policy.
+        link =
+          cleared ??
+          this.getDeepLinkPageURL(
+            new URLSearchParams({ u: this.formatUrlForInterstitialPage(url) }),
           );
-        } else if ('redirectTo' in parsed.destination) {
-          link = parsed.destination.redirectTo.toString();
-        } else {
-          link = this.getExtensionURL(
-            parsed.destination.path,
-            parsed.destination.query.toString(),
-          );
-          link = withReferralCode(link, url.searchParams);
-        }
       } else {
         // unable to parse, show error page
         link = this.get404ErrorURL(url);
