@@ -37,6 +37,12 @@ jest.mock('../../hooks/subscription/useSubscription', () => ({
   })),
 }));
 
+jest.mock('../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    recordBlocker: jest.fn().mockResolvedValue(undefined),
+  }),
+}));
+
 describe('ErrorPage', () => {
   const useSelectorMock = useSelector as jest.Mock;
   const mockTrackEvent = jest.fn();

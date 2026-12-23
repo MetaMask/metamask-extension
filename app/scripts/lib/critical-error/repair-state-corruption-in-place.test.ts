@@ -44,6 +44,7 @@ describe('repairStateCorruptionInPlace', () => {
     const port1 = createMockPort();
     const port2 = createMockPort();
     const connectedPorts = new Set([port1, port2]);
+    const onRepaired = jest.fn();
 
     await repairStateCorruptionInPlace({
       repairAction: CriticalErrorRepairAction.Recover,
@@ -54,6 +55,7 @@ describe('repairStateCorruptionInPlace', () => {
       persistenceManager,
       setGlobalInitializers,
       setRestoreFlowType,
+      onRepaired,
       tryPostMessage,
     });
 
@@ -64,6 +66,7 @@ describe('repairStateCorruptionInPlace', () => {
     ]);
     expect(initBackground).toHaveBeenCalledWith(backup);
     expect(setRestoreFlowType).toHaveBeenCalledTimes(1);
+    expect(onRepaired).toHaveBeenCalledTimes(1);
     expect(persistenceManager.reset).not.toHaveBeenCalled();
     expect(tryPostMessage).toHaveBeenCalledWith(port1, RELOAD_WINDOW);
     expect(tryPostMessage).toHaveBeenCalledWith(port2, RELOAD_WINDOW);

@@ -108,6 +108,7 @@ import { KeyringType } from '@metamask/keyring-api/v2';
 import { KeyringControllerErrorMessage } from '@metamask/keyring-controller';
 import { AggregatedOrderBookConnection } from '@metamask/perps-controller';
 import { LogType } from '@metamask/logging-controller';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import { KeyringType as KeyringTypes } from '../../shared/constants/keyring';
 import {
   findAtomicBatchSupportForChain,
@@ -362,6 +363,7 @@ import { PhishingControllerInit } from './messenger-client-init/phishing-control
 import { AlertControllerInit } from './messenger-client-init/alert-controller-init';
 import { MetaMetricsDataDeletionControllerInit } from './messenger-client-init/metametrics-data-deletion-controller-init';
 import { AppMetadataControllerInit } from './messenger-client-init/app-metadata-controller-init';
+import { AppReviewControllerInit } from './messenger-client-init/app-review-controller-init';
 import { DecryptMessageManagerInit } from './messenger-client-init/confirmations/decrypt-message-manager-init';
 import { DecryptMessageControllerInit } from './messenger-client-init/confirmations/decrypt-message-controller-init';
 import { EncryptionPublicKeyControllerInit } from './messenger-client-init/confirmations/encryption-public-key-controller-init';
@@ -546,6 +548,7 @@ export default class MetamaskController extends EventEmitter {
     /** @type {import('./messenger-client-init/utils').InitFunctions} */
     const messengerClientInitFunctions = {
       AppMetadataController: AppMetadataControllerInit,
+      AppReviewController: AppReviewControllerInit,
       PreferencesController: PreferencesControllerInit,
       AlertController: AlertControllerInit,
       DecryptMessageManager: DecryptMessageManagerInit,
@@ -672,6 +675,7 @@ export default class MetamaskController extends EventEmitter {
     this.loggingController = this.wallet.getInstance('LoggingController');
     this.clientController = this.wallet.getInstance('ClientController');
     this.appMetadataController = messengerClientsByName.AppMetadataController;
+    this.appReviewController = messengerClientsByName.AppReviewController;
     this.preferencesController = messengerClientsByName.PreferencesController;
     this.keyringController = this.wallet.getInstance('KeyringController');
     this.snapAccountService = messengerClientsByName.SnapAccountService;
@@ -803,6 +807,11 @@ export default class MetamaskController extends EventEmitter {
             version: process.env.METAMASK_VERSION,
           },
         });
+
+        this.controllerMessenger.call(
+          'AppReviewController:recordBlocker',
+          AppReviewBlocker.ExtensionUpdated,
+        );
 
         if (version === '8.1.0') {
           this.platform.openExtensionInBrowser();
@@ -1387,6 +1396,7 @@ export default class MetamaskController extends EventEmitter {
       AccountsController: this.accountsController,
       AppStateController: this.appStateController,
       AppMetadataController: this.appMetadataController,
+      AppReviewController: this.appReviewController,
       KeyringController: this.keyringController,
       PreferencesController: this.preferencesController,
       AnalyticsController: this.analyticsController,
@@ -1442,6 +1452,7 @@ export default class MetamaskController extends EventEmitter {
         ConnectivityController: this.connectivityController,
         AppStateController: this.appStateController,
         AppMetadataController: this.appMetadataController,
+        AppReviewController: this.appReviewController,
         MultichainAssetsController: this.multichainAssetsController,
         MultichainTransactionsController: this.multichainTransactionsController,
         MultichainNetworkController: this.multichainNetworkController,

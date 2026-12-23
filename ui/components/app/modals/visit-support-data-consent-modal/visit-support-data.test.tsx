@@ -58,6 +58,12 @@ jest.mock('../../../../hooks/subscription/useSubscription', () => ({
   useUserSubscriptions: jest.fn(),
 }));
 
+jest.mock('../../../../hooks/useAppReview', () => ({
+  useAppReview: () => ({
+    recordBlocker: jest.fn().mockResolvedValue(undefined),
+  }),
+}));
+
 jest.mock('../../../../store/actions', () => ({
   getCustomerServiceToken: jest.fn(),
   setShouldShowSupportConsent: jest.fn((value: boolean) => ({

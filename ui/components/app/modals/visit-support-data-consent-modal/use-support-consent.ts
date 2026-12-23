@@ -1,6 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import log from 'loglevel';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import {
   MetaMetricsContextProp,
   MetaMetricsEventCategory,
@@ -20,6 +21,7 @@ import { useAnalytics } from '../../../../hooks/useAnalytics';
 import { useSegmentContext } from '../../../../hooks/useSegmentContext';
 import { useUserSubscriptions } from '../../../../hooks/subscription/useSubscription';
 import { getCustomerServiceToken } from '../../../../store/actions';
+import { useAppReview } from '../../../../hooks/useAppReview';
 
 /**
  * Returns the support data sharing choice the user saved with "Save my
@@ -75,6 +77,7 @@ export const useSupportLinks = (
   const { trackEvent, createEventBuilder } = useAnalytics();
   const segmentContext = useSegmentContext();
   const { customerId: shieldCustomerId } = useUserSubscriptions();
+  const { recordBlocker } = useAppReview();
 
   const trackSupportLinkClicked = useCallback(
     (url: string) => {
@@ -99,6 +102,10 @@ export const useSupportLinks = (
     ],
   );
 
+  const recordSupportOpened = useCallback(() => {
+    recordBlocker(AppReviewBlocker.SupportOpened).catch(() => undefined);
+  }, [recordBlocker]);
+
   const openSupportLink = useCallback(
     async (customerServiceToken?: string) => {
       const params: SupportLinkUserData = {
@@ -108,15 +115,23 @@ export const useSupportLinks = (
       };
       const url = buildSupportLinkWithUserData(supportLink, params);
       trackSupportLinkClicked(supportLink);
+      recordSupportOpened();
       await openUrlInNewTab(url);
     },
-    [version, shieldCustomerId, trackSupportLinkClicked, supportLink],
+    [
+      version,
+      shieldCustomerId,
+      trackSupportLinkClicked,
+      recordSupportOpened,
+      supportLink,
+    ],
   );
 
   const openSupportLinkWithoutUserData = useCallback(() => {
     trackSupportLinkClicked(supportLink);
+    recordSupportOpened();
     openWindow(supportLink);
-  }, [trackSupportLinkClicked, supportLink]);
+  }, [trackSupportLinkClicked, recordSupportOpened, supportLink]);
 
   const getCustomerServiceTokenForSupport = useCallback(
     () => getCustomerServiceToken().catch(() => undefined),

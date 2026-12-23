@@ -2,9 +2,12 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { Icon, IconName, IconSize } from '@metamask/design-system-react';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
+import { AppReviewCompetingPrompt } from '../../../../shared/constants/app-review';
 import fetchWithCache from '../../../../shared/lib/fetch-with-cache';
 import { DAY } from '../../../../shared/constants/time';
 import { useAnalytics } from '../../../hooks/useAnalytics';
+import { useAppReview } from '../../../hooks/useAppReview';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
@@ -38,6 +41,12 @@ export function SurveyToast() {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const { trackEvent, createEventBuilder } = useAnalytics();
+  const {
+    claimCompetingPromptSlot,
+    releaseCompetingPromptSlot,
+    recordCompetingPromptShown,
+    recordBlocker,
+  } = useAppReview();
   const lastViewedUserSurvey = useSelector(getLastViewedUserSurvey);
   const isOptedIn = useSelector(getOptedIn);
   const consentDecisionMade = useSelector(getConsentDecisionMade);
@@ -97,7 +106,7 @@ export function SurveyToast() {
   const survey = canFetchSurvey ? data : undefined;
 
   const trackAction = useCallback(
-    (response: 'accept' | 'deny') => {
+    (response: 'accept' | 'deny' | 'viewed') => {
       if (!isMetaMetricsEnabled || !survey) {
         return;
       }
@@ -126,9 +135,10 @@ export function SurveyToast() {
         queryKey: [surveyQueryKey, analyticsId],
       });
       trackAction(response);
+      recordBlocker(AppReviewBlocker.CompetingPromptResponded);
       toast.dismiss(getToastId(survey.id));
     },
-    [analyticsId, dispatch, queryClient, survey, trackAction],
+    [analyticsId, dispatch, queryClient, recordBlocker, survey, trackAction],
   );
 
   const handleActionClick = useCallback(() => {
@@ -148,45 +158,94 @@ export function SurveyToast() {
         toast.dismiss(shownToastIdRef.current);
         shownToastIdRef.current = null;
       }
-      return;
+      return undefined;
     }
 
-    const id = getToastId(survey.id);
-    if (shownToastIdRef.current && shownToastIdRef.current !== id) {
-      toast.dismiss(shownToastIdRef.current);
-    }
-    shownToastIdRef.current = id;
+    let isCancelled = false;
 
-    toast.success(
-      <ToastContent
-        dataTestId={toastIdPrefix}
-        title={survey.description}
-        description={survey.content}
-        actionText={survey.cta}
-        onActionClick={handleActionClick}
-      />,
-      {
-        id,
-        duration: Infinity,
-        icon: (
-          <Icon
-            className="self-start"
-            name={IconName.Feedback}
-            size={IconSize.Lg}
-          />
-        ),
-        onClose: () => dismissSurvey('deny'),
-      } as ToastWithClose,
-    );
-  }, [dismissSurvey, handleActionClick, lastViewedUserSurvey, survey]);
+    const showSurveyIfAllowed = async () => {
+      const id = getToastId(survey.id);
+      // Same survey already visible: skip re-show so effect dependency churn
+      // (survey object identity, trackAction, etc.) does not emit duplicate
+      // 'viewed' events or call recordCompetingPromptShown again.
+      if (shownToastIdRef.current === id) {
+        return;
+      }
+
+      const allowed = await claimCompetingPromptSlot(
+        AppReviewCompetingPrompt.SurveyToast,
+      );
+      if (!allowed) {
+        return;
+      }
+
+      // Re-check after the await: a concurrent show may have rendered this
+      // survey already. Keep the slot (same owner) and skip a duplicate show.
+      if (shownToastIdRef.current === id) {
+        return;
+      }
+
+      if (isCancelled) {
+        releaseCompetingPromptSlot(AppReviewCompetingPrompt.SurveyToast);
+        return;
+      }
+
+      if (shownToastIdRef.current && shownToastIdRef.current !== id) {
+        toast.dismiss(shownToastIdRef.current);
+      }
+      shownToastIdRef.current = id;
+
+      trackAction('viewed');
+      recordCompetingPromptShown(AppReviewCompetingPrompt.SurveyToast);
+
+      toast.success(
+        <ToastContent
+          dataTestId={toastIdPrefix}
+          title={survey.description}
+          description={survey.content}
+          actionText={survey.cta}
+          onActionClick={handleActionClick}
+        />,
+        {
+          id,
+          duration: Infinity,
+          icon: (
+            <Icon
+              className="self-start"
+              name={IconName.Feedback}
+              size={IconSize.Lg}
+            />
+          ),
+          onClose: () => dismissSurvey('deny'),
+        } as ToastWithClose,
+      );
+    };
+
+    showSurveyIfAllowed();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [
+    claimCompetingPromptSlot,
+    dismissSurvey,
+    handleActionClick,
+    lastViewedUserSurvey,
+    recordCompetingPromptShown,
+    releaseCompetingPromptSlot,
+    survey,
+    trackAction,
+  ]);
 
   useEffect(() => {
     return () => {
       if (shownToastIdRef.current) {
         toast.dismiss(shownToastIdRef.current);
+        shownToastIdRef.current = null;
+        releaseCompetingPromptSlot(AppReviewCompetingPrompt.SurveyToast);
       }
     };
-  }, []);
+  }, [releaseCompetingPromptSlot]);
 
   return null;
 }

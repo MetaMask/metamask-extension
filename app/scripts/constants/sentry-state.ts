@@ -73,6 +73,16 @@ export const SENTRY_BACKGROUND_STATE: SentryBackgroundControllerMasks = {
     previousMigrationVersion: true,
     installAttribution: false,
   },
+  AppReviewController: {
+    successCount: false,
+    dedupeKeys: false,
+    pendingTrigger: false,
+    blockerExpiries: false,
+    lastShownAt: false,
+    shownCount: false,
+    dismissedCount: false,
+    hasRated: false,
+  },
   ApprovalController: {
     approvalFlows: false,
     pendingApprovals: false,

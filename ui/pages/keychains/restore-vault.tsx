@@ -19,6 +19,7 @@ import {
   BoxAlignItems,
   ButtonSize,
 } from '@metamask/design-system-react';
+import { AppReviewBlocker } from '@metamask/app-review-controller';
 import {
   createNewVaultAndRestore,
   resetOAuthLoginState,
@@ -44,12 +45,14 @@ import SrpInputForm from '../srp-input-form';
 import { CreatePasswordForm } from '../create-password-form';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { useDispatch } from '../../store/hooks';
+import { useAppReview } from '../../hooks/useAppReview';
 
 function RestoreVaultPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const t = useI18nContext();
   const { trackEvent, createEventBuilder } = useAnalytics();
+  const { recordBlocker } = useAppReview();
   const isSocialLoginFlow = useSelector(getIsSocialLoginFlow);
   const isPasskeyFeatureAvailable = useSelector(getIsPasskeyFeatureAvailable);
 
@@ -85,6 +88,10 @@ function RestoreVaultPage() {
           createNewVaultAndRestore(password, secretRecoveryPhrase),
         );
 
+        await recordBlocker(AppReviewBlocker.VaultOrStateRecovery).catch(
+          () => undefined,
+        );
+
         trackEvent(
           createEventBuilder(MetaMetricsEventName.WalletRestored)
             .addCategory(MetaMetricsEventCategory.Retention)
@@ -115,6 +122,7 @@ function RestoreVaultPage() {
       isPasskeyFeatureAvailable,
       secretRecoveryPhrase,
       dispatch,
+      recordBlocker,
       trackEvent,
       navigate,
     ],

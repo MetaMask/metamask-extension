@@ -62,6 +62,16 @@
       "previousAppVersion": "",
       "previousMigrationVersion": 0
     },
+    "AppReviewController": {
+      "successCount": 0,
+      "dedupeKeys": [],
+      "pendingTrigger": null,
+      "blockerExpiries": {},
+      "lastShownAt": null,
+      "shownCount": 0,
+      "dismissedCount": 0,
+      "hasRated": false
+    },
     "AppStateController": {
       "arcUsageNoticeShown": false,
       "browserEnvironment": {

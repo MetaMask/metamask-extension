@@ -7271,6 +7271,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@metamask/app-review-controller@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@metamask/app-review-controller@npm:1.0.0"
+  dependencies:
+    "@metamask/base-controller": "npm:^10.1.0"
+    "@metamask/bridge-controller": "npm:^86.0.0"
+    "@metamask/bridge-status-controller": "npm:^80.2.3"
+    "@metamask/controller-utils": "npm:^13.1.0"
+    "@metamask/messenger": "npm:^3.0.0"
+    "@metamask/ramps-controller": "npm:^33.0.0"
+    "@metamask/transaction-controller": "npm:^75.0.0"
+    "@metamask/utils": "npm:^12.1.0"
+    reselect: "npm:^5.3.0"
+  checksum: 10/ce16b2847543fd8ada8d30468b7eb517ed75817f789dfea8a50112f9701973a72f3d5bc578eac8426ae9ce283dc21d5421ee9ed6df66ba35796b70c451721b2f
+  languageName: node
+  linkType: hard
+
 "@metamask/approval-controller@npm:^10.0.0, @metamask/approval-controller@npm:^10.1.0":
   version: 10.1.0
   resolution: "@metamask/approval-controller@npm:10.1.0"
@@ -33837,6 +33854,7 @@ __metadata:
     "@metamask/analytics-controller": "npm:^4.3.1"
     "@metamask/announcement-controller": "npm:^9.0.0"
     "@metamask/api-specs": "npm:^0.13.0"
+    "@metamask/app-review-controller": "npm:^1.0.0"
     "@metamask/approval-controller": "npm:^10.0.0"
     "@metamask/assets-controller": "npm:22.0.2"
     "@metamask/assets-controllers": "npm:^113.3.6"

@@ -1140,6 +1140,16 @@
         "@metamask/base-controller": true
       }
     },
+    "@metamask/app-review-controller": {
+      "packages": {
+        "@metamask/base-controller": true,
+        "@metamask/bridge-controller": true,
+        "@metamask/controller-utils": true,
+        "@metamask/transaction-controller": true,
+        "@metamask/utils": true,
+        "@metamask/app-review-controller>reselect": true
+      }
+    },
     "@metamask/approval-controller": {
       "globals": {
         "console.info": true
@@ -7207,6 +7217,12 @@
       }
     },
     "reselect": {
+      "globals": {
+        "WeakRef": true,
+        "console.warn": true
+      }
+    },
+    "@metamask/app-review-controller>reselect": {
       "globals": {
         "WeakRef": true,
         "console.warn": true
