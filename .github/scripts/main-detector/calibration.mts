@@ -1,4 +1,3 @@
-// origin: ai-synthesis
 /**
  * Weekly check of the detector's floors against its own A/A canaries. The
  * detector runs about 1 in 10 main commits against itself (base and head are

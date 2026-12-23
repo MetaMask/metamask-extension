@@ -1,4 +1,3 @@
-// origin: ai-synthesis
 /**
  * Usage: node .github/scripts/main-detector/scheduled-plan-cli.mts --kind daily|drift --rate 2 --iterations 20 [--head SHA] [--base SHA] [--canary] [--inject-ms 147] [--depth 1500] [--main-ref origin/main] [--github-output FILE]
  * Plans a scheduled run that slows Chrome's CPU. The head is the newest

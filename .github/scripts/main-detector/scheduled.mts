@@ -1,4 +1,3 @@
-// origin: ai-synthesis
 /**
  * Plans the scheduled runs of the main detector that slow Chrome's CPU: which
  * commit each measures (the head) and which it compares with (the base). The

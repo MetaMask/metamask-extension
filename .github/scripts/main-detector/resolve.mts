@@ -57,7 +57,6 @@ export async function resolveBuilds(
   return { status: 'no-base', head, checked: ancestors.length };
 }
 
-// origin: ai-synthesis
 /**
  * Like {@link resolveBuilds}, against a named base instead of the nearest
  * ancestor with a build, so the range covers every commit since the base.

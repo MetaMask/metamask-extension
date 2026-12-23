@@ -1,4 +1,3 @@
-// origin: ai-synthesis
 /**
  * Usage: node .github/scripts/main-detector/calibration-cli.mts [--days 7] [--out calibration.json] [--summary FILE] [--run-url URL] [--post] [--event workflow_run]
  * Reads the `detector-result` artifacts of the detector runs of the last

@@ -326,7 +326,6 @@ jobs:
           overwrite: true
           retention-days: 30
 
-  # origin: ai-synthesis
   # Plans the scheduled runs that slow Chrome's CPU: the daily run, which
   # compares the newest main commit with a build against the one the last daily
   # run measured, and the weekly drift check against the pinned reference build.

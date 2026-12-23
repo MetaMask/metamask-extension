@@ -95,7 +95,6 @@ describe('detector artifacts', () => {
     expect(loadBatch(root, 1, 2, true)).toBeDefined();
   });
 
-  // origin: ai-synthesis
   it('reads the folders of a prefix and scores the browsers of its config', () => {
     writeJob('throttled-b1-chrome-s1', goodJob);
     writeJob('detector-b1-firefox-s1', goodJob);

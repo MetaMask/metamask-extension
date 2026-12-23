@@ -34,7 +34,6 @@ describe('plan helpers', () => {
     expect(planPrefix(throttled)).toBe('throttled');
   });
 
-  // origin: ai-synthesis
   it('tell the daily, power-user and drift runs apart', () => {
     const powerUser: PlanInfo = {
       ...throttled,
@@ -54,7 +53,6 @@ describe('plan helpers', () => {
 });
 
 describe('renderSummary', () => {
-  // origin: ai-synthesis
   it('titles a throttled run by its range and lists only Chrome', () => {
     const config = throttledConfig();
     const first = {

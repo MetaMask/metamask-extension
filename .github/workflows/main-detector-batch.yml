@@ -100,7 +100,6 @@ jobs:
       inject_head_ms: ${{ inputs.inject_head_ms }}
       artifact_prefix: ${{ needs.meta.outputs.prefix }}
 
-  # origin: ai-synthesis
   # The critical user flows with an admitted series, on the plan's base and head
   # builds with Chrome's CPU slowed. Each job alternates the two builds per
   # iteration on one runner; the report job pairs consecutive iterations and
