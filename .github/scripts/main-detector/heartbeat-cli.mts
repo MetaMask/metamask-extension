@@ -11,9 +11,12 @@ import { parseArgs } from 'node:util';
 import { ghApi } from '../shared/gh-api.mts';
 import {
   assessHealth,
+  assessSchedule,
   buildHeartbeatMessage,
   latestSlot,
+  scheduledDue,
   type RunInfo,
+  type ScheduledKind,
 } from './heartbeat.mts';
 import { postOrPrint, requireSlackInCi } from './post-slack.mts';
 
@@ -76,8 +79,21 @@ async function main(): Promise<void> {
     // Positive controls and canaries say nothing about whether the commit was checked.
     .filter((run) => run.sha !== '' && !/\((aa|inject)\)/u.test(run.title));
 
-  const health = assessHealth(mainRuns, detectorRuns);
-  const line = `Main finished ${health.expected} commit(s) between ${new Date(from).toISOString()} and ${new Date(to).toISOString()}: ${health.missing.length} without a detector run, ${health.failed.length} with only failed runs (${health.status}).`;
+  // Scheduled runs are named after their kind, not a commit. No upper bound on
+  // the start time: GitHub can start a cron run hours late, past the window's end,
+  // and the next slot of each kind falls after this check runs.
+  const scheduledRuns = listRuns(
+    'main-detector.yml',
+    new Date(from),
+    '&event=schedule',
+  ).flatMap((run) => {
+    const kind = run.title.match(/\((throttled|drift|calibration)\)/u)?.[1];
+    return kind ? [{ ...run, kind: kind as ScheduledKind }] : [];
+  });
+  const schedule = assessSchedule(scheduledDue(from, to), scheduledRuns);
+
+  const health = assessHealth(mainRuns, detectorRuns, schedule);
+  const line = `Main finished ${health.expected} commit(s) between ${new Date(from).toISOString()} and ${new Date(to).toISOString()}: ${health.missing.length} without a detector run, ${health.failed.length} with only failed runs; scheduled runs: ${health.scheduleMissing.length} not started, ${health.scheduleFailed.length} failed (${health.status}).`;
   console.log(line);
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(
