@@ -15,7 +15,7 @@ import '../../shared/constants/infura-project-id';
 import log from 'loglevel';
 import browser from 'webextension-polyfill';
 import type { Runtime, Tabs } from 'webextension-polyfill';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { ExtensionPortStream } from 'extension-port-stream';
 import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
@@ -39,7 +39,9 @@ import {
 } from '../../shared/constants/metametrics';
 import {
   asChromeRuntimePort,
+  checkForLastError,
   checkForLastErrorAndLog,
+  isBfcachePortDisconnect,
 } from '../../shared/lib/browser-runtime.utils';
 import { isManifestV3 } from '../../shared/lib/mv3.utils';
 import { maskObject } from '../../shared/lib/object.utils';
@@ -83,6 +85,7 @@ import {
 
 import setupEnsIpfsResolver from './lib/ens-ipfs/setup';
 import { getPlatform, initInstallType } from './lib/util';
+import { createFullscreenTabTracker } from './lib/metrics/fullscreen-tab-tracker';
 import { createUiPresenceTracker } from './lib/metrics/ui-presence-tracker';
 import { createDappMetrics } from './lib/metrics/dapp-metrics';
 import { installActiveTabTracker } from './lib/active-tab/active-tab-tracker';
@@ -218,6 +221,7 @@ let notificationIsOpen = false;
 let uiIsTriggering = false;
 let openSidePanelCount = 0;
 const openMetamaskTabsIDs: Record<number, true> = {};
+const fullscreenTabTracker = createFullscreenTabTracker(openMetamaskTabsIDs);
 const requestAccountTabIds: Record<string, number> = {};
 let controller: MetaMaskControllerInstance | undefined;
 
@@ -412,6 +416,10 @@ const trackPortUntilInitialized = (
   try {
     port.onDisconnect.addListener(() => {
       portDisconnected = true;
+      const error = checkForLastError();
+      if (error && !isBfcachePortDisconnect(error)) {
+        log.warn(`MetaMask - ${caller}: Port disconnected`, error);
+      }
     });
   } catch (e) {
     log.error(
@@ -1017,14 +1025,13 @@ export function setupController(
       if (processName === ENVIRONMENT_TYPE_FULLSCREEN) {
         clearFailedTxBadge();
         const tabId = remotePort.sender?.tab?.id;
-        if (tabId !== undefined) {
-          openMetamaskTabsIDs[tabId] = true;
-        }
+        const untrackFullscreenPort =
+          tabId === undefined
+            ? undefined
+            : fullscreenTabTracker.trackPort(tabId);
 
         onStreamFinished(portStream, () => {
-          if (tabId !== undefined) {
-            delete openMetamaskTabsIDs[tabId];
-          }
+          untrackFullscreenPort?.();
           const isClientOpen = isClientOpenStatus();
           metamaskController.isClientOpen = isClientOpen;
           if (!isClientOpen) {

@@ -53,7 +53,7 @@ export type {
   PerpsTrackEventFn,
   UsePerpsEventTrackingDeclarativeOptions,
 } from './usePerpsEventTracking';
-export { usePerpsBottomNavSource } from './usePerpsBottomNavSource';
+export { usePerpsEntrySource } from './usePerpsEntrySource';
 export {
   estimateLiquidationPrice,
   liquidationDistancePercent,

@@ -11,12 +11,9 @@ import {
   ApprovalControllerAcceptRequestAction,
   ApprovalControllerAddRequestAction,
 } from '@metamask/approval-controller';
-import {
-  DeferredPromise,
-  Hex,
-  Json,
-  createDeferredPromise,
-} from '@metamask/utils';
+import { DeferredPromise, createDeferredPromise } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json } from '@metamask/type-utils';
 import type { QrScanRequest, SerializedUR } from '@metamask/eth-qr-keyring';
 import type { Messenger } from '@metamask/messenger';
 import { Browser } from 'webextension-polyfill';

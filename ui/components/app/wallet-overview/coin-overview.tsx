@@ -7,9 +7,8 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import classnames from 'clsx';
 import { CaipChainId } from '@metamask/utils';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import { Box, Skeleton } from '@metamask/design-system-react';
@@ -24,32 +23,16 @@ import {
 import { I18nContext } from '../../../contexts/i18n';
 import { getMultichainAccountAddressListReceivePagePath } from '../../../pages/multichain-accounts/multichain-account-address-list-page';
 import Tooltip from '../../ui/tooltip';
-import UserPreferencedCurrencyDisplay from '../user-preferenced-currency-display';
-import { PRIMARY, SECONDARY } from '../../../helpers/constants/common';
 import { trace, TraceName, TraceOperation } from '../../../../shared/lib/trace';
-import {
-  getShouldHideZeroBalanceTokens,
-  getIsTestnet,
-  getIsTokenNetworkFilterEqualCurrentNetwork,
-  getChainIdsToPoll,
-  getEnabledNetworksByNamespace,
-  selectAnyEnabledNetworksAreAvailable,
-} from '../../../selectors';
+import { getEnabledNetworksByNamespace } from '../../../selectors';
 import { getPreferences } from '../../../../shared/lib/selectors/preferences';
 
 import { AccountGroupBalance } from '../assets/account-group-balance/account-group-balance';
 import { AccountGroupBalanceChange } from '../assets/account-group-balance-change/account-group-balance-change';
 
-import {
-  getMultichainShouldShowFiat,
-  getMultichainIsTestnet,
-} from '../../../selectors/multichain';
+import { getMultichainIsTestnet } from '../../../selectors/multichain';
 import { setPrivacyMode } from '../../../store/actions';
 import { useI18nContext } from '../../../hooks/useI18nContext';
-import { useAccountTotalCrossChainFiatBalance } from '../../../hooks/useAccountTotalCrossChainFiatBalance';
-
-import { useGetFormattedTokensPerChain } from '../../../hooks/useGetFormattedTokensPerChain';
-import { useMultichainSelector } from '../../../hooks/useMultichainSelector';
 import { useRewardsModal } from '../../../hooks/rewards/useRewardsModal';
 import { isZeroAmount } from '../../../helpers/utils/number-utils';
 import { BalanceEmptyState } from '../balance-empty-state';
@@ -59,10 +42,22 @@ import {
   selectBalanceBySelectedAccountGroup,
 } from '../../../selectors/assets';
 import { getSelectedAccountGroup } from '../../../selectors/multichain-accounts/account-tree';
+import { useAccountGroupLiveTotal } from '../../../hooks/assets/use-account-group-live-total';
 import { useAccountGroupBalanceDisplay } from '../assets/account-group-balance-change/useAccountGroupBalanceDisplay';
 import { useDispatch } from '../../../store/hooks';
 import { useAppLayout } from '../../../contexts/app-layout';
 import { useAssetsHaveLoaded } from '../assets/hooks/useAssetsHaveLoaded';
+import { selectCoreUxBalanceBreakdownEnabled } from '../../../selectors/multichain/feature-flags';
+import { useBalanceBreakdown } from '../../../hooks/balance-breakdown/useBalanceBreakdown';
+import {
+  BALANCE_SLICE_ORDER,
+  hasBalanceSliceValue,
+} from '../../../../shared/lib/balance-breakdown/constants';
+import type { BalanceBreakdown } from '../../../../shared/lib/balance-breakdown/types';
+import {
+  BalanceBreakdownRows,
+  getVisibleBalanceSliceKeys,
+} from '../balance-breakdown/balance-breakdown-rows';
 import WalletOverview from './wallet-overview';
 import CoinButtons from './coin-buttons';
 
@@ -90,106 +85,11 @@ const BalanceChangeSkeleton = () => (
   </Box>
 );
 
-export const LegacyAggregatedBalance = ({
-  classPrefix,
-  account,
-  balance,
-  balanceIsCached,
-  handleSensitiveToggle,
-}: {
-  classPrefix: string;
-  account: InternalAccount;
-  balance: string;
-  balanceIsCached: boolean;
-  handleSensitiveToggle: () => void;
-}) => {
-  const isTokenNetworkFilterEqualCurrentNetwork = useSelector(
-    getIsTokenNetworkFilterEqualCurrentNetwork,
-  );
-  const shouldHideZeroBalanceTokens = useSelector(
-    getShouldHideZeroBalanceTokens,
-  );
-  const enabledNetworks = useSelector(getEnabledNetworksByNamespace);
-
-  const allChainIDs = useSelector(getChainIdsToPoll) as string[];
-  const shouldShowFiat = useMultichainSelector(
-    getMultichainShouldShowFiat,
-    account,
-  );
-  const { privacyMode, showNativeTokenAsMainBalance } =
-    useSelector(getPreferences);
-  const isTestnet = useSelector(getIsTestnet);
-
-  const { formattedTokensWithBalancesPerChain } = useGetFormattedTokensPerChain(
-    account,
-    shouldHideZeroBalanceTokens,
-    isTokenNetworkFilterEqualCurrentNetwork,
-    allChainIDs,
-  );
-
-  const { totalFiatBalance } = useAccountTotalCrossChainFiatBalance(
-    account,
-    formattedTokensWithBalancesPerChain,
-  );
-
-  const anyEnabledNetworksAreAvailable = useSelector(
-    selectAnyEnabledNetworksAreAvailable,
-  );
-
-  const showNativeTokenAsMain = useMemo(
-    () =>
-      showNativeTokenAsMainBalance && Object.keys(enabledNetworks).length === 1,
-    [showNativeTokenAsMainBalance, enabledNetworks],
-  );
-
-  const isNotAggregatedFiatBalance = useMemo(
-    () => !shouldShowFiat || showNativeTokenAsMain || isTestnet,
-    [shouldShowFiat, showNativeTokenAsMain, isTestnet],
-  );
-
-  const balanceToDisplay = useMemo(
-    () => (isNotAggregatedFiatBalance ? balance : totalFiatBalance),
-    [isNotAggregatedFiatBalance, balance, totalFiatBalance],
-  );
-
-  const currencyDisplayType = useMemo((): typeof PRIMARY | typeof SECONDARY => {
-    const isMultiNetwork = Object.keys(enabledNetworks).length > 1;
-    if (isMultiNetwork && showNativeTokenAsMainBalance) {
-      return SECONDARY;
-    }
-    return PRIMARY;
-  }, [enabledNetworks, showNativeTokenAsMainBalance]);
-
-  return (
-    <Skeleton
-      hideChildren={
-        !anyEnabledNetworksAreAvailable && isZeroAmount(balanceToDisplay)
-      }
-      className="mb-1"
-    >
-      <UserPreferencedCurrencyDisplay
-        style={{ display: 'contents' }}
-        account={account}
-        className={classnames(`${classPrefix}-overview__primary-balance`, {
-          [`${classPrefix}-overview__cached-balance`]: balanceIsCached,
-        })}
-        data-testid={`${classPrefix}-overview__primary-currency`}
-        value={balanceToDisplay}
-        type={currencyDisplayType}
-        ethNumberOfDecimals={4}
-        hideTitle
-        shouldCheckShowNativeToken
-        isAggregatedFiatOverviewBalance={
-          !showNativeTokenAsMain && !isTestnet && shouldShowFiat
-        }
-        privacyMode={privacyMode}
-        onClick={handleSensitiveToggle}
-      />
-    </Skeleton>
-  );
+type CoinOverviewContentProps = CoinOverviewProps & {
+  balanceBreakdown?: BalanceBreakdown;
 };
 
-export const CoinOverview = ({
+const CoinOverviewContent = ({
   account,
   balance,
   balanceIsCached,
@@ -199,7 +99,8 @@ export const CoinOverview = ({
   isBridgeChain,
   isSwapsChain,
   isSigningEnabled,
-}: CoinOverviewProps) => {
+  balanceBreakdown,
+}: CoinOverviewContentProps) => {
   const t: ReturnType<typeof useI18nContext> = useContext(I18nContext);
   const { isWideLayout } = useAppLayout();
 
@@ -221,8 +122,7 @@ export const CoinOverview = ({
   );
 
   const selectedAccountGroup = useSelector(getSelectedAccountGroup);
-
-  const hasBalance = useSelector(selectAccountGroupBalanceForEmptyState);
+  const hasTokenBalance = useSelector(selectAccountGroupBalanceForEmptyState);
   const balanceIsLoaded = useSelector(
     selectAccountGroupBalanceIsLoadedForEmptyState,
   );
@@ -231,8 +131,60 @@ export const CoinOverview = ({
   const isTestnet = useSelector(getMultichainIsTestnet);
   const isEvm = isEvmChainId(chainId);
 
-  const period = '1d';
-  const { isLoading: balanceIsLoading } = useAccountGroupBalanceDisplay(period);
+  // The hero keeps its native-token and testnet modes; only the fiat total
+  // takes the breakdown across products.
+  const breakdownHero =
+    balanceBreakdown &&
+    !showNativeTokenAsMain &&
+    !isTestnet &&
+    hasBalanceSliceValue[balanceBreakdown.hero.status]
+      ? balanceBreakdown.hero
+      : undefined;
+  const breakdownHasBalance =
+    breakdownHero !== undefined && breakdownHero.totalFiat !== 0;
+  const hasBalance = hasTokenBalance || breakdownHasBalance;
+  // An empty footer would still take a gap in the overview column once settled.
+  const hasLoadingBreakdownSlice =
+    balanceBreakdown !== undefined &&
+    BALANCE_SLICE_ORDER.some(
+      (key) =>
+        balanceBreakdown.slices[key].isVisible &&
+        balanceBreakdown.slices[key].status === 'loading',
+    );
+  const hasBreakdownRows =
+    balanceBreakdown !== undefined &&
+    (getVisibleBalanceSliceKeys(balanceBreakdown.slices).length > 0 ||
+      hasLoadingBreakdownSlice);
+
+  const { total: liveTotal, currency: liveTotalCurrency } =
+    useAccountGroupLiveTotal();
+  const {
+    amountChange,
+    percentChange,
+    isLoading: balanceIsLoading,
+  } = useAccountGroupBalanceDisplay('1d');
+
+  const heroTotal = breakdownHero
+    ? {
+        fiatTotal: breakdownHero.totalFiat,
+        currency: breakdownHero.userCurrency,
+      }
+    : {
+        fiatTotal: liveTotal,
+        currency: liveTotalCurrency,
+      };
+
+  const heroChange = breakdownHero?.delta
+    ? {
+        amountChange: breakdownHero.delta.amount,
+        percentChange: breakdownHero.delta.percent ?? 0,
+        isLoading: false,
+      }
+    : {
+        amountChange,
+        percentChange,
+        isLoading: balanceIsLoading,
+      };
 
   useRewardsModal();
 
@@ -246,7 +198,8 @@ export const CoinOverview = ({
   const shouldDelayZeroFiatBalance =
     shouldCheckBalanceState &&
     !showNativeTokenAsMain &&
-    hasBalance &&
+    hasTokenBalance &&
+    !breakdownHasBalance &&
     aggregateFiatBalanceIsZero;
 
   const enabledNetworksDelayKey = useMemo(
@@ -301,6 +254,8 @@ export const CoinOverview = ({
     return () => clearTimeout(timeoutId);
   }, [enabledNetworksDelayKey, shouldDelayZeroFiatBalance]);
 
+  const isBreakdownHeroLoading = balanceBreakdown?.hero.status === 'loading';
+
   const shouldShowBalanceLoadingState = useMemo(
     () =>
       isEvm &&
@@ -309,7 +264,10 @@ export const CoinOverview = ({
           !hasZeroFiatBalanceDelayElapsed)) ||
         (shouldCheckBalanceState &&
           !hasBalance &&
-          (balanceIsLoading || !balanceIsLoaded || !assetsHaveLoaded))),
+          (balanceIsLoading ||
+            !balanceIsLoaded ||
+            !assetsHaveLoaded ||
+            isBreakdownHeroLoading))),
     [
       isEvm,
       shouldDelayZeroFiatBalance,
@@ -320,6 +278,7 @@ export const CoinOverview = ({
       balanceIsLoading,
       balanceIsLoaded,
       assetsHaveLoaded,
+      isBreakdownHeroLoading,
     ],
   );
 
@@ -331,13 +290,11 @@ export const CoinOverview = ({
       !shouldShowBalanceLoadingState,
     [isEvm, shouldCheckBalanceState, hasBalance, shouldShowBalanceLoadingState],
   );
-  const balanceReady = !shouldShowBalanceLoadingState;
-
   useCoordinatedTrace({
     name: TraceName.HomepageSectionTimeToContent,
     op: TraceOperation.HomepageSectionPerformance,
     generationKey: `${selectedAccountGroup ?? 'none'}:${enabledNetworksDelayKey}`,
-    ready: balanceReady,
+    ready: !shouldShowBalanceLoadingState,
     sectionId: 'balance',
     data: {
       success: true,
@@ -372,17 +329,15 @@ export const CoinOverview = ({
     }
   }, [selectedAccountGroup, navigate, trackEvent, chainId, createEventBuilder]);
 
-  const renderPercentageAndAmountChange = () => (
-    <AccountGroupBalanceChange period={period} />
-  );
-
   const balanceSection: React.ReactNode = (
     <AccountGroupBalance
       classPrefix={classPrefix}
       balanceIsCached={balanceIsCached}
       handleSensitiveToggle={handleSensitiveToggle}
-      balance={balance}
+      evmNativeBalance={balance}
       chainId={chainId}
+      fiatTotal={heroTotal.fiatTotal}
+      currency={heroTotal.currency}
       isLoading={shouldShowBalanceLoadingState}
     />
   );
@@ -401,9 +356,14 @@ export const CoinOverview = ({
           )}
         </div>
         {shouldShowBalanceLoadingState && <BalanceChangeSkeleton />}
-        {!shouldShowBalanceLoadingState &&
-          !shouldShowBalanceEmptyState &&
-          renderPercentageAndAmountChange()}
+        {!shouldShowBalanceLoadingState && !shouldShowBalanceEmptyState && (
+          <AccountGroupBalanceChange
+            amountChange={heroChange.amountChange}
+            percentChange={heroChange.percentChange}
+            currency={heroTotal.currency}
+            isLoading={heroChange.isLoading}
+          />
+        )}
       </div>
     </Tooltip>
   );
@@ -435,7 +395,28 @@ export const CoinOverview = ({
           showAsPills={isWideLayout}
         />
       }
+      footer={
+        hasBreakdownRows ? (
+          <BalanceBreakdownRows breakdown={balanceBreakdown} />
+        ) : undefined
+      }
       className={className}
     />
+  );
+};
+
+const CoinOverviewWithBalanceBreakdown = (props: CoinOverviewProps) => {
+  const balanceBreakdown = useBalanceBreakdown();
+  return <CoinOverviewContent {...props} balanceBreakdown={balanceBreakdown} />;
+};
+
+export const CoinOverview = (props: CoinOverviewProps) => {
+  const isBalanceBreakdownEnabled = useSelector(
+    selectCoreUxBalanceBreakdownEnabled,
+  );
+  return isBalanceBreakdownEnabled ? (
+    <CoinOverviewWithBalanceBreakdown {...props} />
+  ) : (
+    <CoinOverviewContent {...props} />
   );
 };

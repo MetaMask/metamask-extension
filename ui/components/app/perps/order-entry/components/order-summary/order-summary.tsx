@@ -145,6 +145,7 @@ const FeeTooltipRow = ({ label, value }: FeeTooltipRowProps) => (
  * @param props.originalEstimatedFees - Estimated trading fees before discount
  * @param props.liquidationPrice - Estimated liquidation price
  * @param props.metamaskFeeRateDiscountPercentage - MetaMask fee discount percentage (whole numbers)
+ * @param props.feeSource - Quote source. `subscription` shows the orange Member badge.
  * @param props.metamaskFeeRate - Live MetaMask fee rate for the fees tooltip
  * @param props.protocolFeeRate - Live protocol/provider fee rate for the fees tooltip
  * @param props.protocolFeeLabel - Label for the protocol/provider fee row
@@ -160,6 +161,7 @@ export const OrderSummary = ({
   originalEstimatedFees,
   liquidationPrice,
   metamaskFeeRateDiscountPercentage,
+  feeSource,
   metamaskFeeRate,
   protocolFeeRate,
   protocolFeeLabel,
@@ -315,6 +317,7 @@ export const OrderSummary = ({
               ? undefined
               : metamaskFeeRateDiscountPercentage
           }
+          feeSource={feeSource}
           originalFee={originalEstimatedFees ?? undefined}
           fee={estimatedFees ?? undefined}
           feeTextTestId="perps-order-summary-estimated-fees"

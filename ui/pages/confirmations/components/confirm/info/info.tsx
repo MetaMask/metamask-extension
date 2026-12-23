@@ -13,6 +13,7 @@ import { useConfirmContext } from '../../../context/confirm';
 import { useInitialTransactionConfirmationReady } from '../../../confirmation-performance';
 import { useSmartTransactionFeatureFlags } from '../../../hooks/useSmartTransactionFeatureFlags';
 import { useTransactionFocusEffect } from '../../../hooks/useTransactionFocusEffect';
+import { useRefreshNonSelectedFromBalance } from '../../../hooks/useRefreshNonSelectedFromBalance';
 import { SignatureRequestType } from '../../../types/confirm';
 import { AddEthereumChain } from '../../../external/add-ethereum-chain/add-ethereum-chain';
 import {
@@ -117,6 +118,7 @@ const Info = () => {
   useTransactionFocusEffect();
 
   useTrustSignalMetrics();
+  useRefreshNonSelectedFromBalance();
 
   const ConfirmationInfoComponentMap = useMemo(
     () => ({

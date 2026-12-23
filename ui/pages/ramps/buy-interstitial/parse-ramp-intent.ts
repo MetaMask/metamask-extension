@@ -43,7 +43,8 @@ export function parseRampIntent(
   }
 
   if (!address || address === NATIVE_TOKEN_ADDRESS) {
-    // `slip44:.` is the native placeholder matched by `resolveRampControllerToken`.
+    // `slip44:.` is the native placeholder the controller's `getCanonicalAssetId`
+    // resolves to the chain's catalog native token.
     return { assetId: `${evmChainId}/slip44:.` as CaipAssetType };
   }
   if (isValidHexAddress(address)) {

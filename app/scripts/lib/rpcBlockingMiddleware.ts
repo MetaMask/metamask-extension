@@ -1,5 +1,6 @@
 import type { JsonRpcMiddleware } from '@metamask/json-rpc-engine';
-import type { Json, JsonRpcParams } from '@metamask/utils';
+import type { JsonRpcParams } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { rpcErrors } from '@metamask/rpc-errors';
 import { type SnapId } from '@metamask/snaps-sdk';
 import { isSnapPreinstalled } from '../../../shared/lib/snaps/snaps';

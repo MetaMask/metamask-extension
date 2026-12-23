@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { AssetsContractControllerGetTokenStandardAndDetailsAction } from '@metamask/assets-controllers';
 import { Interface } from '@ethersproject/abi';
 import {
@@ -9,7 +10,8 @@ import {
   Messenger,
   MockAnyNamespace,
 } from '@metamask/messenger';
-import { Hex } from '@metamask/utils';
+import { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
+import { Hex } from '@metamask/byte-utils';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
 import { revokeApprovals } from './revoke-approval';
 
@@ -29,6 +31,7 @@ const NESTED_APPROVE_MOCK: NestedTransactionMetadata = {
 
 const TRANSACTION_META_MOCK = {
   id: '123-456',
+  origin: 'https://app.uniswap.org',
   networkClientId: NETWORK_CLIENT_ID_MOCK,
   nestedTransactions: [NESTED_APPROVE_MOCK],
   simulationData: {
@@ -47,29 +50,33 @@ const TRANSACTION_META_MOCK = {
 } as unknown as TransactionMeta;
 
 describe('revokeApprovals', () => {
+  let getRemoteFeatureFlagStateMock: jest.Mock;
   let getTokenStandardAndDetailsMock: jest.Mock;
   let messenger: TransactionControllerInitMessenger;
 
-  afterEach(() => {
-    delete process.env.REVOKE_APPROVALS;
-  });
-
   beforeEach(() => {
     jest.resetAllMocks();
-    process.env.REVOKE_APPROVALS = 'true';
 
+    getRemoteFeatureFlagStateMock = jest.fn().mockReturnValue({
+      remoteFeatureFlags: { confirmations_revoke_approvals: { enabled: true } },
+    });
     getTokenStandardAndDetailsMock = jest
       .fn()
       .mockResolvedValue({ standard: 'ERC20' });
 
     const baseMessenger = new Messenger<
       MockAnyNamespace,
-      AssetsContractControllerGetTokenStandardAndDetailsAction,
+      | AssetsContractControllerGetTokenStandardAndDetailsAction
+      | RemoteFeatureFlagControllerGetStateAction,
       never
     >({
       namespace: MOCK_ANY_NAMESPACE,
     });
 
+    baseMessenger.registerActionHandler(
+      'RemoteFeatureFlagController:getState',
+      getRemoteFeatureFlagStateMock,
+    );
     baseMessenger.registerActionHandler(
       'AssetsContractController:getTokenStandardAndDetails',
       getTokenStandardAndDetailsMock,
@@ -77,7 +84,8 @@ describe('revokeApprovals', () => {
 
     messenger = new Messenger<
       'TransactionControllerInitMessenger',
-      AssetsContractControllerGetTokenStandardAndDetailsAction,
+      | AssetsContractControllerGetTokenStandardAndDetailsAction
+      | RemoteFeatureFlagControllerGetStateAction,
       never,
       typeof baseMessenger
     >({
@@ -86,7 +94,10 @@ describe('revokeApprovals', () => {
     }) as unknown as TransactionControllerInitMessenger;
     baseMessenger.delegate({
       messenger,
-      actions: ['AssetsContractController:getTokenStandardAndDetails'],
+      actions: [
+        'AssetsContractController:getTokenStandardAndDetails',
+        'RemoteFeatureFlagController:getState',
+      ],
     });
   });
 
@@ -142,8 +153,12 @@ describe('revokeApprovals', () => {
     ]);
   });
 
-  it('returns no resets and a no-op update when REVOKE_APPROVALS is not true', async () => {
-    delete process.env.REVOKE_APPROVALS;
+  it('returns no resets and a no-op update when the flag is disabled', async () => {
+    getRemoteFeatureFlagStateMock.mockReturnValue({
+      remoteFeatureFlags: {
+        confirmations_revoke_approvals: { enabled: false },
+      },
+    });
 
     const { resets, updateTransaction } = await revokeApprovals({
       messenger,
@@ -161,6 +176,52 @@ describe('revokeApprovals', () => {
       NESTED_APPROVE_MOCK,
     ]);
     expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
+  });
+
+  it('returns no resets and does not look up tokens for an ignored origin', async () => {
+    getRemoteFeatureFlagStateMock.mockReturnValue({
+      remoteFeatureFlags: {
+        confirmations_revoke_approvals: {
+          enabled: true,
+          ignoredOrigins: ['uniswap.org'],
+        },
+      },
+    });
+
+    const { resets, updateTransaction } = await revokeApprovals({
+      messenger,
+      transactionMeta: TRANSACTION_META_MOCK,
+    });
+
+    const transactionToUpdate = {
+      ...TRANSACTION_META_MOCK,
+      nestedTransactions: [NESTED_APPROVE_MOCK],
+    } as TransactionMeta;
+    updateTransaction(transactionToUpdate);
+
+    expect(resets).toStrictEqual([]);
+    expect(transactionToUpdate.nestedTransactions).toStrictEqual([
+      NESTED_APPROVE_MOCK,
+    ]);
+    expect(getTokenStandardAndDetailsMock).not.toHaveBeenCalled();
+  });
+
+  it('returns the resets when other origins are ignored', async () => {
+    getRemoteFeatureFlagStateMock.mockReturnValue({
+      remoteFeatureFlags: {
+        confirmations_revoke_approvals: {
+          enabled: true,
+          ignoredOrigins: ['opensea.io'],
+        },
+      },
+    });
+
+    const { resets } = await revokeApprovals({
+      messenger,
+      transactionMeta: TRANSACTION_META_MOCK,
+    });
+
+    expect(resets).toHaveLength(1);
   });
 
   it('returns no resets when the transaction has no nested transactions', async () => {

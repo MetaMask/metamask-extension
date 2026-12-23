@@ -1,5 +1,5 @@
 import { TransactionStatus } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 /**
  * With this list we can detect if a transaction is still in progress.
@@ -281,7 +281,22 @@ export const APPROVAL_METHOD_NAMES = [
   'increaseAllowance',
   'increaseApproval',
   'setApprovalForAll',
-];
+] as const;
+
+/**
+ * Names of the token approval methods that the confirmations decode. Switches
+ * over this union end in a `never` check, so adding a name to
+ * `APPROVAL_METHOD_NAMES` fails to compile until every consumer handles it.
+ */
+export type ApprovalMethodName = (typeof APPROVAL_METHOD_NAMES)[number];
+
+export function isApprovalMethodName(
+  name: string | undefined,
+): name is ApprovalMethodName {
+  return (APPROVAL_METHOD_NAMES as readonly (string | undefined)[]).includes(
+    name,
+  );
+}
 
 // 4-byte selector for setApprovalForAll(address,bool) (ERC-721 + ERC-1155)
 export const SET_APPROVAL_FOR_ALL = '0xa22cb465' as const;

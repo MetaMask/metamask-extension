@@ -1,4 +1,4 @@
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import * as ManifestFlags from '../manifestFlags';
 import type { AnalyticsEvent } from '../analytics/create-event-builder';
 import {
