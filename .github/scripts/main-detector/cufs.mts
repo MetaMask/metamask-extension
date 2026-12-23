@@ -1,4 +1,3 @@
-// origin: ai-synthesis
 // source_refs: #48049 (paired decision rule), #48068 (rule per admitted series), #47800 (gate on main commits)
 /**
  * Scores the critical user flows (CUFs) of a main commit with ADR 0072's

@@ -238,7 +238,6 @@ describe('buildSlackMessage', () => {
     expect(text).toContain('Could not measure: Firefox');
   });
 
-  // origin: ai-synthesis
   describe('critical user flows', () => {
     const slowCuf = {
       series: 'loadNewAccount.load_new_account',

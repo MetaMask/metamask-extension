@@ -93,7 +93,6 @@ export const GATED_METRICS: ReadonlySet<GatedMetric> = new Set(
   GATED_METRIC_VALUES,
 );
 
-// origin: ai-synthesis
 export {
   ADMITTED_SERIES,
   getAdmittedDeltaBlockMs,

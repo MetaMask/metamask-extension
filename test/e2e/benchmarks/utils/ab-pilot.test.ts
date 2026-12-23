@@ -99,7 +99,6 @@ describe('ab-pilot', () => {
     });
   });
 
-  // origin: ai-synthesis
   describe('runBenchmarkWithIterations', () => {
     it('runs each iteration on its build and keeps the values aligned to the iteration', async () => {
       // retry() logs the failed iteration.

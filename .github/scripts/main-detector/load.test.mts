@@ -61,7 +61,6 @@ describe('detector artifacts', () => {
     }
   });
 
-  // origin: ai-synthesis
   it('reads every flow of a job that ran several, skipping a flow with no A/B data', () => {
     const flowSamples = { step: [100, 101] };
     writeJob(

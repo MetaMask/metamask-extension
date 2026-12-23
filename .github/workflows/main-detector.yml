@@ -302,7 +302,6 @@ jobs:
       batch: 1
       inject_head_ms: ${{ inputs.inject_head_ms }}
 
-  # origin: ai-synthesis
   # The critical user flows (CUFs) with an admitted series, on the plan's base
   # and head builds, so they share the startup check's trigger, skip and canary.
   # Each job alternates the two builds per iteration on one runner; the report
