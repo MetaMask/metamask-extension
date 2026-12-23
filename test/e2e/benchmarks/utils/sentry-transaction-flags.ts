@@ -1,4 +1,3 @@
-// origin: ai-synthesis
 import type { ManifestFlags } from '../../../../shared/lib/manifestFlags';
 
 /**

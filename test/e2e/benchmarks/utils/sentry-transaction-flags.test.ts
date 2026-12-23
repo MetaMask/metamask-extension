@@ -1,4 +1,3 @@
-// origin: ai-synthesis
 import fs from 'fs';
 import path from 'path';
 import * as Sentry from '@sentry/browser';
