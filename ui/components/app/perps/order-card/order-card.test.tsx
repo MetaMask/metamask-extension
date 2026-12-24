@@ -346,6 +346,23 @@ describe('OrderCard', () => {
       expect(screen.queryByText('$3,500')).not.toBeInTheDocument();
     });
 
+    it('keeps the ticker visible on a TP/SL order while its size and trigger price are masked', () => {
+      const order = createMockOrder({
+        symbol: 'xyz:TSLA',
+        side: 'sell',
+        isTrigger: true,
+        detailedOrderType: 'Take Profit Limit',
+        size: '2.5',
+        triggerPrice: '3500.00',
+      });
+      renderWithProvider(<OrderCard order={order} />, privacyStore);
+
+      expect(screen.getByText('TSLA')).toBeInTheDocument();
+      expect(screen.queryByText(/2\.5/u)).not.toBeInTheDocument();
+      expect(screen.queryByText('$3,500')).not.toBeInTheDocument();
+      expect(screen.getAllByText('••••••')).toHaveLength(2);
+    });
+
     it('does not mask the "Market" label when the order has no price (privacy mode enabled)', () => {
       const order = createMockOrder({
         orderType: 'market',

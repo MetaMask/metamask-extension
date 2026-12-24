@@ -155,13 +155,29 @@ export const OrderCard = ({
             </Text>
           </Box>
         )}
-        <SensitiveText
-          variant={TextVariant.BodySm}
-          color={TextColor.TextAlternative}
-          isHidden={privacyMode}
+        <Box
+          flexDirection={BoxFlexDirection.Row}
+          alignItems={BoxAlignItems.Center}
+          gap={1}
         >
-          {`${order.size} ${displaySymbol}`}
-        </SensitiveText>
+          <SensitiveText
+            variant={TextVariant.BodySm}
+            color={TextColor.TextAlternative}
+            isHidden={privacyMode}
+          >
+            {`${order.size} ${displaySymbol}`}
+          </SensitiveText>
+          {/* TP/SL rows have no symbol in the title, so masking the size line
+              would otherwise hide the row's only ticker. */}
+          {isTriggerBasedOrder && privacyMode && (
+            <Text
+              variant={TextVariant.BodySm}
+              color={TextColor.TextAlternative}
+            >
+              {displaySymbol}
+            </Text>
+          )}
+        </Box>
       </Box>
       {/* Right side: USD value */}
       <Box
