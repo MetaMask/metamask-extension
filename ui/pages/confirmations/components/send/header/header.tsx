@@ -1,18 +1,16 @@
 import React, { useCallback } from 'react';
-
-import {
-  AlignItems,
-  Display,
-  JustifyContent,
-  TextVariant,
-} from '../../../../../helpers/constants/design-system';
 import {
   Box,
+  BoxAlignItems,
+  BoxFlexDirection,
+  BoxJustifyContent,
   ButtonIcon,
   ButtonIconSize,
   IconName,
   Text,
-} from '../../../../../components/component-library';
+  TextVariant,
+} from '@metamask/design-system-react';
+
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useNavigateSendPage } from '../../../hooks/send/useNavigateSendPage';
 import { transitionBack } from '../../../../../components/ui/transition';
@@ -27,10 +25,10 @@ export const Header = () => {
 
   return (
     <Box
-      alignItems={AlignItems.center}
+      alignItems={BoxAlignItems.Center}
       className="send-header__wrapper"
-      display={Display.Flex}
-      justifyContent={JustifyContent.center}
+      flexDirection={BoxFlexDirection.Row}
+      justifyContent={BoxJustifyContent.Center}
     >
       <ButtonIcon
         ariaLabel="go to previous page"
@@ -38,8 +36,9 @@ export const Header = () => {
         iconName={IconName.ArrowLeft}
         onClick={handleBack}
         size={ButtonIconSize.Md}
+        type="button"
       />
-      <Text variant={TextVariant.headingSm}>{t('send')}</Text>
+      <Text variant={TextVariant.HeadingSm}>{t('send')}</Text>
     </Box>
   );
 };
