@@ -2,7 +2,9 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import {
   CHAIN_IDS,
+  CHAIN_ID_TO_CURRENCY_SYMBOL_MAP,
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,
+  CHAIN_ID_TOKEN_IMAGE_MAP,
   FEATURED_RPCS,
   NETWORK_TO_NAME_MAP,
 } from './network';
@@ -18,6 +20,17 @@ describe('NetworkConstants', () => {
     expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x1863d']).toBe(
       './images/elysium-network.png',
     );
+  });
+
+  it('maps SELEMAN Chain to its network logo without CHAIN_IDS entry', () => {
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x11f63']).toBe('./images/smn.png');
+    expect(CHAIN_ID_TOKEN_IMAGE_MAP['0x11f63']).toBe('./images/smn.png');
+    expect(NETWORK_TO_NAME_MAP['0x11f63']).toBe('SELEMAN Chain');
+    expect(CHAIN_ID_TO_CURRENCY_SYMBOL_MAP['0x11f63']).toBe('SMN');
+    expect(
+      Object.prototype.hasOwnProperty.call(CHAIN_IDS, 'SELEMAN'),
+    ).toBe(false);
+    expect(FEATURED_RPCS.some((rpc) => rpc.chainId === '0x11f63')).toBe(false);
   });
 
   it('returns network name for chain ids', () => {
