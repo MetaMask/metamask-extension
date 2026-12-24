@@ -1,6 +1,7 @@
 import { addHexPrefix } from 'ethereumjs-util';
 import { Interface, ParamType } from '@ethersproject/abi';
-import { Hex, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   DecodedTransactionDataMethod,
   DecodedTransactionDataParam,

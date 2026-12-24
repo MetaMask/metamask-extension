@@ -5,7 +5,8 @@ import {
   formatChainIdToCaip,
   isNativeAddress as isNativeAddressFromBridge,
 } from '@metamask/bridge-controller';
-import { isCaipChainId, Hex } from '@metamask/utils';
+import { isCaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { handleFetch } from '@metamask/controller-utils';
 import { isEvmChainId, toAssetId } from '../../shared/lib/asset-utils';
 import { getMarketData } from '../selectors';

@@ -1,15 +1,14 @@
 /* eslint-disable no-plusplus */
+import { isValidChecksumAddress, isValidHexAddress } from '@metamask/utils';
 import {
   bytesToHex,
   isHexString,
   isStrictHexString,
-  isValidChecksumAddress,
-  isValidHexAddress,
   numberToHex,
   remove0x,
   stringToBytes,
   type Hex,
-} from '@metamask/utils';
+} from '@metamask/byte-utils';
 import { keccak } from 'ethereumjs-util';
 
 type Address = Hex;

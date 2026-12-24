@@ -1,7 +1,7 @@
 import React from 'react';
 import { NameType } from '@metamask/name-controller';
 import { useSelector } from 'react-redux';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   AvatarNetwork,
   AvatarNetworkSize,

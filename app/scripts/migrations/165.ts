@@ -5,7 +5,7 @@ import {
   type Json,
   assert,
   isPlainObject,
-} from '@metamask/utils';
+} from '@metamask/type-utils';
 import { SnapId } from '@metamask/snaps-sdk';
 import { DateTime } from 'luxon';
 import { parseExpression } from 'cron-parser';

@@ -5,7 +5,7 @@ import { WindowPostMessageStream } from '@metamask/post-message-stream';
 import { pipeline, Transform } from 'readable-stream';
 import browser from 'webextension-polyfill';
 import { ExtensionPortStream } from 'extension-port-stream';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import {
   CONTENT_SCRIPT,
   LEGACY_CONTENT_SCRIPT,
@@ -20,7 +20,10 @@ import {
   PHISHING_STREAM,
 } from '../constants/stream';
 import { EXTENSION_MESSAGES } from '../../../shared/constants/messages';
-import { checkForLastError } from '../../../shared/lib/browser-runtime.utils';
+import {
+  checkForLastError,
+  isBfcachePortDisconnect,
+} from '../../../shared/lib/browser-runtime.utils';
 import { onRequestOpenSidepanel } from '../sidepanel/content-script';
 import { logStreamDisconnectWarning, MessageType } from './stream-utils';
 import { connectPhishingChannelToWarningSystem } from './phishing-stream';
@@ -112,6 +115,9 @@ const setupPageStreams = () => {
 let METAMASK_EXTENSION_CONNECT_SENT = false;
 
 export const setupExtensionStreams = () => {
+  if (extensionPort || !browser.runtime?.id) {
+    return;
+  }
   METAMASK_EXTENSION_CONNECT_SENT = true;
   extensionPort = browser.runtime.connect({ name: CONTENT_SCRIPT });
   extensionStream = new ExtensionPortStream(extensionPort, { chunkSize: 0 });
@@ -167,7 +173,8 @@ export const setupExtensionStreams = () => {
   // connect "phishing" channel to warning system
   connectPhishingChannelToWarningSystem(extensionMux);
 
-  extensionPort.onDisconnect.addListener(onDisconnectDestroyStreams);
+  extensionPort.onDisconnect.addListener(handlePortDisconnect);
+  setupLegacyExtensionStreams();
 };
 
 /** Destroys all of the extension streams */
@@ -218,7 +225,7 @@ const setupLegacyPageStreams = () => {
 };
 
 // TODO:LegacyProvider: Delete
-const setupLegacyExtensionStreams = () => {
+function setupLegacyExtensionStreams(): void {
   legacyExtMux = new ObjectMultiplex();
   legacyExtMux.setMaxListeners(25);
 
@@ -263,7 +270,7 @@ const setupLegacyExtensionStreams = () => {
   legacyExtMux.ignoreStream(LEGACY_PROVIDER);
   legacyExtMux.ignoreStream(PHISHING_SAFELIST);
   legacyExtMux.ignoreStream(PHISHING_STREAM);
-};
+}
 
 /**
  * Destroys all of the legacy extension streams
@@ -295,10 +302,7 @@ const onMessageSetUpExtensionStreams = (
   msg: unknown,
 ): Promise<string> | undefined => {
   if (isObject(msg) && msg.name === EXTENSION_MESSAGES.READY) {
-    if (!extensionStream) {
-      setupExtensionStreams();
-      setupLegacyExtensionStreams();
-    }
+    setupExtensionStreams();
     return Promise.resolve(`MetaMask: handled ${EXTENSION_MESSAGES.READY}`);
   }
   // A Promise would claim the response channel from other message listeners.
@@ -313,7 +317,7 @@ export function destroyStreams() {
   if (!extensionPort) {
     return;
   }
-  extensionPort.onDisconnect.removeListener(onDisconnectDestroyStreams);
+  extensionPort.onDisconnect.removeListener(handlePortDisconnect);
 
   destroyExtensionStreams();
   destroyLegacyExtensionStreams();
@@ -324,30 +328,27 @@ export function destroyStreams() {
   METAMASK_EXTENSION_CONNECT_SENT = false;
 }
 
-/**
- * This listener destroys the extension streams when the extension port is disconnected,
- * so that streams may be re-established later when the extension port is reconnected.
- *
- * @param [err] - Stream connection error
- */
-export function onDisconnectDestroyStreams(err: unknown) {
-  const lastErr = err || checkForLastError();
+function handlePortDisconnect(): void {
+  onDisconnectDestroyStreams(checkForLastError());
+}
 
+/**
+ * Retry after a disconnect unless pageshow will restore the streams. A service
+ * worker restart can disconnect the port without setting a runtime error.
+ *
+ * @param error - Stream connection error, if any.
+ */
+export function onDisconnectDestroyStreams(error?: Error): void {
   destroyStreams();
 
-  /**
-   * If an error is found, reset the streams. When running two or more dapps, resetting the service
-   * worker may cause the error, "Error: Could not establish connection. Receiving end does not
-   * exist.", due to a race-condition. The disconnect event may be called by runtime.connect which
-   * may cause issues. We suspect that this is a chromium bug as this event should only be called
-   * once the port and connections are ready. Delay time is arbitrary.
-   */
-  if (lastErr) {
-    // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31893
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-    console.warn(`${lastErr} Resetting the streams.`);
-    setTimeout(setupExtensionStreams, 1000);
+  if (isBfcachePortDisconnect(error)) {
+    return;
   }
+
+  if (error) {
+    console.warn(`${error.message} Resetting the streams.`);
+  }
+  setTimeout(setupExtensionStreams, 1000);
 }
 
 /**
@@ -360,7 +361,6 @@ export const initStreams = () => {
   setupLegacyPageStreams();
 
   setupExtensionStreams();
-  setupLegacyExtensionStreams();
 
   browser.runtime.onMessage.addListener(onMessageSetUpExtensionStreams);
 
