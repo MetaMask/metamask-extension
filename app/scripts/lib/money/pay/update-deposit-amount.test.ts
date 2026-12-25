@@ -147,6 +147,21 @@ describe('updateMoneyAccountDepositAmount', () => {
     expect(withCalldata.requiredAssets?.[0].amount).toBe('0xf4240');
   });
 
+  it('skips committing when approved while encoding', async () => {
+    const transaction = createDepositTransaction();
+    const { messenger, updateTransactionMetadata } = setup([transaction]);
+
+    const pending = updateMoneyAccountDepositAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+    );
+    transaction.status = TransactionStatus.approved;
+
+    await expect(pending).resolves.toBe(false);
+    expect(updateTransactionMetadata).not.toHaveBeenCalled();
+  });
+
   it('rounds fractional mUSD down before encoding', async () => {
     const { messenger, updateTransactionMetadata } = setup();
 

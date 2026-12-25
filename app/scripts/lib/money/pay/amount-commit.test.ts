@@ -321,13 +321,37 @@ describe('commitWithdrawBatchCalls', () => {
   });
 
   it('skips committing when superseded while the estimate is in flight', async () => {
-    const { messenger, updateTransactionMetadata } = setup();
+    const { messenger, estimateGas, updateTransactionMetadata } = setup();
+    let isCurrent = true;
+    estimateGas.mockImplementation(async () => {
+      isCurrent = false;
+      return { gas: '0x7a120' };
+    });
 
     const committed = await commitWithdrawBatchCalls(
       messenger,
       TRANSACTION_ID,
       SPLIT_CALLS,
-      () => false,
+      () => isCurrent,
+    );
+
+    expect(committed).toBe(false);
+    expect(updateTransactionMetadata).not.toHaveBeenCalled();
+  });
+
+  it('skips committing when approved while the estimate is in flight', async () => {
+    const { messenger, transaction, estimateGas, updateTransactionMetadata } =
+      setup();
+    estimateGas.mockImplementation(async () => {
+      transaction.status = TransactionStatus.approved;
+      return { gas: '0x7a120' };
+    });
+
+    const committed = await commitWithdrawBatchCalls(
+      messenger,
+      TRANSACTION_ID,
+      SPLIT_CALLS,
+      () => true,
     );
 
     expect(committed).toBe(false);

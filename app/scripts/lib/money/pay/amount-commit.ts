@@ -268,7 +268,16 @@ export async function commitWithdrawBatchCalls(
     }
   }
 
-  if (!isCurrent()) {
+  // The estimate yields, so the user may have typed a new amount or approved
+  // the transaction since. An old amount must not replace the approved one.
+  // Keep this check and the write free of `await`.
+  // shortcut: relies on external signing, which skips the nonce fetch before
+  // `approved`. Cancel pending commits on confirm if the account signs locally.
+  if (
+    !isCurrent() ||
+    getTransactionMeta(messenger, transactionId)?.status !==
+      TransactionStatus.unapproved
+  ) {
     return false;
   }
 
