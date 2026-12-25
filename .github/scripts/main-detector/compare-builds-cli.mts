@@ -58,7 +58,11 @@ async function zipFingerprint(url: string): Promise<string> {
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
-    options: { resolve: { type: 'string' }, out: { type: 'string' } },
+    options: {
+      resolve: { type: 'string' },
+      out: { type: 'string' },
+      zips: { type: 'boolean', default: false },
+    },
   });
   if (!values.resolve || !values.out) {
     throw new Error('--resolve and --out are required');
@@ -72,8 +76,9 @@ async function main(): Promise<void> {
   // Equal source hashes, or the same donor run, are what main.yml trusts to
   // reuse one build for both commits, so no zip needs reading.
   if (
-    baseRef.run === headRef.run ||
-    (baseRef.sourceHash && baseRef.sourceHash === headRef.sourceHash)
+    !values.zips &&
+    (baseRef.run === headRef.run ||
+      (baseRef.sourceHash && baseRef.sourceHash === headRef.sourceHash))
   ) {
     result.identical = true;
     result.via = baseRef.run === headRef.run ? 'same-run' : 'source-hash';
