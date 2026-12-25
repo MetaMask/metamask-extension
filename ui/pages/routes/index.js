@@ -1,6 +1,2 @@
 export { default } from './routes.component';
-export {
-  routeConfig,
-  TokenManagementFeatureRoute,
-  PageNotFound,
-} from './routes.component';
+export { routeConfig, TokenManagementFeatureRoute } from './routes.component';
