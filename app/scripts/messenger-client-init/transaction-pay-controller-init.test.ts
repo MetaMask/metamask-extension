@@ -959,6 +959,53 @@ describe('TransactionPayControllerInit', () => {
       expect(config).toEqual({ isQuoteRequired: true });
     });
 
+    // @ts-expect-error This function is missing from the Mocha type definitions
+    it.each([
+      {
+        label: 'sets for a premium candidate',
+        options: PREMIUM_CANDIDATE_OPTIONS,
+        initial: undefined,
+        atomic: false,
+      },
+      {
+        label: 'clears when no longer a premium candidate',
+        options: undefined,
+        initial: false,
+        atomic: undefined,
+      },
+    ])(
+      '$label the non-atomic hint on a typed amount',
+      async ({
+        options,
+        initial,
+        atomic,
+      }: {
+        options?: PremiumCandidateMockOptions;
+        initial?: boolean;
+        atomic?: boolean;
+      }) => {
+        const { api, messengerClient } = TransactionPayControllerInit(
+          getInitRequestMock([], options),
+        );
+        if (!api) {
+          throw new Error('Expected init result to expose an api');
+        }
+        updateDepositAmountMock.mockResolvedValue(true);
+        const setTransactionConfigMock = jest.mocked(
+          messengerClient.setTransactionConfig,
+        );
+
+        await api.updateMoneyAccountDepositAmount('tx-1', '10');
+
+        const updater = setTransactionConfigMock.mock.calls[0][1];
+        const config: { atomic?: boolean; isQuoteRequired?: boolean } = {
+          atomic: initial,
+        };
+        updater(config as never);
+        expect(config).toEqual({ atomic, isQuoteRequired: true });
+      },
+    );
+
     it('refreshes the payment token before forwarding the amount', async () => {
       const { api, messengerClient } =
         TransactionPayControllerInit(getInitRequestMock());

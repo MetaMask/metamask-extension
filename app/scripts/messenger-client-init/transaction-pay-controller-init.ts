@@ -263,13 +263,21 @@ function getApi(
       }
 
       // Re-assert quote-required on every amount update so confirmations
-      // created before seedDepositPayConfig still quote. Leave `atomic` and
-      // `isMaxAmount` alone: seedDepositPayConfig and
-      // setTransactionPayIsMaxAmount own them. Forcing `atomic: false` here
-      // would make Relay quote EXACT_INPUT for standard deposits, which must
-      // stay atomic (EXACT_OUTPUT), matching mobile.
+      // created before seedDepositPayConfig still quote. Also re-derive
+      // `atomic` while Max is off, since premium candidacy can change while the
+      // confirmation is open. Max keeps the hint from
+      // setTransactionPayIsMaxAmount and setTransactionPayAtomic. Only premium
+      // candidates are non-atomic: standard deposits must stay atomic so Relay
+      // quotes EXACT_OUTPUT, matching mobile.
+      const isPremiumCandidate = isDepositTransactionPremiumCandidate(
+        moneyPayMessenger,
+        transactionId,
+      );
       messengerClient.setTransactionConfig(transactionId, (config) => {
         config.isQuoteRequired = true;
+        if (!config.isMaxAmount) {
+          config.atomic = isPremiumCandidate ? false : undefined;
+        }
       });
       return updateMoneyAccountDepositAmount(
         moneyPayMessenger,
