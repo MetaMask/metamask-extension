@@ -10,7 +10,7 @@ import { getVaultWhitelistSignature } from '../../transaction/sentinel-api';
 import {
   encodePremiumDeposit,
   getPremiumDepositAuthorization,
-  isPremiumDepositCandidate,
+  getPremiumDepositVaultConfig,
 } from './premium-deposit';
 import {
   createMoneyPayMessengerMock,
@@ -33,32 +33,35 @@ describe('premium-deposit', () => {
     jest.clearAllMocks();
   });
 
-  describe('isPremiumDepositCandidate', () => {
+  describe('getPremiumDepositVaultConfig', () => {
     it.each([
       SUBSCRIPTION_STATUSES.active,
       SUBSCRIPTION_STATUSES.trialing,
       SUBSCRIPTION_STATUSES.provisional,
       SUBSCRIPTION_STATUSES.pastDue,
-    ])('returns true when Plus subscription status is %s', (status) => {
-      const { messenger } = createMoneyPayMessengerMock({
-        remoteFeatureFlags: {
-          moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
-          moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
-        },
-        subscriptions: [createPlusSubscription(status)],
-      });
+    ])(
+      'returns the premium vault config when Plus subscription status is %s',
+      (status) => {
+        const { messenger } = createMoneyPayMessengerMock({
+          remoteFeatureFlags: {
+            moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+            moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+          },
+          subscriptions: [createPlusSubscription(status)],
+        });
 
-      expect(
-        isPremiumDepositCandidate(messenger, VAULT_CONFIG_MOCK.chainId),
-      ).toBe(true);
-    });
+        expect(
+          getPremiumDepositVaultConfig(messenger, VAULT_CONFIG_MOCK.chainId),
+        ).toStrictEqual(PREMIUM_VAULT_CONFIG_MOCK);
+      },
+    );
 
     it.each([
       SUBSCRIPTION_STATUSES.paused,
       SUBSCRIPTION_STATUSES.canceled,
       SUBSCRIPTION_STATUSES.unpaid,
       SUBSCRIPTION_STATUSES.awaitingFunds,
-    ])('returns false when Plus subscription status is %s', (status) => {
+    ])('returns undefined when Plus subscription status is %s', (status) => {
       const { messenger } = createMoneyPayMessengerMock({
         remoteFeatureFlags: {
           moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
@@ -68,11 +71,11 @@ describe('premium-deposit', () => {
       });
 
       expect(
-        isPremiumDepositCandidate(messenger, VAULT_CONFIG_MOCK.chainId),
-      ).toBe(false);
+        getPremiumDepositVaultConfig(messenger, VAULT_CONFIG_MOCK.chainId),
+      ).toBeUndefined();
     });
 
-    it('returns true when an active Plus subscription follows a canceled one', () => {
+    it('returns the premium vault config when an active Plus subscription follows a canceled one', () => {
       const { messenger } = createMoneyPayMessengerMock({
         remoteFeatureFlags: {
           moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
@@ -85,11 +88,11 @@ describe('premium-deposit', () => {
       });
 
       expect(
-        isPremiumDepositCandidate(messenger, VAULT_CONFIG_MOCK.chainId),
-      ).toBe(true);
+        getPremiumDepositVaultConfig(messenger, VAULT_CONFIG_MOCK.chainId),
+      ).toStrictEqual(PREMIUM_VAULT_CONFIG_MOCK);
     });
 
-    it('returns false when there is no Plus subscription', () => {
+    it('returns undefined when there is no Plus subscription', () => {
       const { messenger } = createMoneyPayMessengerMock({
         remoteFeatureFlags: {
           moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
@@ -105,11 +108,11 @@ describe('premium-deposit', () => {
       });
 
       expect(
-        isPremiumDepositCandidate(messenger, VAULT_CONFIG_MOCK.chainId),
-      ).toBe(false);
+        getPremiumDepositVaultConfig(messenger, VAULT_CONFIG_MOCK.chainId),
+      ).toBeUndefined();
     });
 
-    it('returns false when the premium vault config targets another chain', () => {
+    it('returns undefined when the premium vault config targets another chain', () => {
       const { messenger } = createMoneyPayMessengerMock({
         remoteFeatureFlags: {
           moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
@@ -122,11 +125,11 @@ describe('premium-deposit', () => {
       });
 
       expect(
-        isPremiumDepositCandidate(messenger, VAULT_CONFIG_MOCK.chainId),
-      ).toBe(false);
+        getPremiumDepositVaultConfig(messenger, VAULT_CONFIG_MOCK.chainId),
+      ).toBeUndefined();
     });
 
-    it('returns false when the premium vault config is missing', () => {
+    it('returns undefined when the premium vault config is missing', () => {
       const { messenger } = createMoneyPayMessengerMock({
         remoteFeatureFlags: {
           moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
@@ -135,8 +138,8 @@ describe('premium-deposit', () => {
       });
 
       expect(
-        isPremiumDepositCandidate(messenger, VAULT_CONFIG_MOCK.chainId),
-      ).toBe(false);
+        getPremiumDepositVaultConfig(messenger, VAULT_CONFIG_MOCK.chainId),
+      ).toBeUndefined();
     });
   });
 

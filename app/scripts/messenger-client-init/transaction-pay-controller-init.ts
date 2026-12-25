@@ -41,7 +41,8 @@ import {
   type MoneyPayMessenger,
   type PaymentOverrideMessenger,
 } from '../lib/money/pay/pay-context';
-import { isPremiumDepositCandidate } from '../lib/money/pay/premium-deposit';
+import { getPremiumDepositVaultConfig } from '../lib/money/pay/premium-deposit';
+import { getTransactionMeta } from '../lib/money/pay/amount-commit';
 import type {
   MessengerClientInitFunction,
   MessengerClientInitResult,
@@ -464,16 +465,13 @@ function isDepositTransactionPremiumCandidate(
   moneyPayMessenger: MoneyPayMessenger,
   transactionId: string,
 ): boolean {
-  const transaction = moneyPayMessenger
-    .call('TransactionController:getState')
-    .transactions.find(({ id }) => id === transactionId);
   const chainId = getDepositChainId(
-    transaction,
+    getTransactionMeta(moneyPayMessenger, transactionId),
     getVaultConfig(moneyPayMessenger)?.chainId,
   );
 
   return Boolean(
-    chainId && isPremiumDepositCandidate(moneyPayMessenger, chainId),
+    chainId && getPremiumDepositVaultConfig(moneyPayMessenger, chainId),
   );
 }
 

@@ -75,21 +75,6 @@ export function getPremiumDepositVaultConfig(
 }
 
 /**
- * Whether a deposit on `chainId` is a premium route candidate. See
- * {@link getPremiumDepositVaultConfig}.
- *
- * @param messenger - Messenger used to read feature flags and subscriptions.
- * @param chainId - Deposit chain.
- * @returns Whether the premium route is a candidate for this deposit.
- */
-export function isPremiumDepositCandidate(
-  messenger: MoneyPayMessenger,
-  chainId: Hex,
-): boolean {
-  return Boolean(getPremiumDepositVaultConfig(messenger, chainId));
-}
-
-/**
  * Requests Sentinel authorization for the exact settled mUSD amount received
  * by the Money Account. Throws on service failures so the mUSD stays in the
  * Money Account for CHOMP to deposit.
