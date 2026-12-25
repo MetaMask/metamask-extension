@@ -36,9 +36,7 @@ import {
 } from '../lib/money/pay/update-withdraw-amount';
 import { subscribePersistPayMetadata } from '../lib/money/pay/persist-pay-metadata';
 import {
-  getDepositChainId,
   getPayEvmAccountOverride,
-  getVaultConfig,
   type MoneyPayMessenger,
   type PaymentOverrideMessenger,
 } from '../lib/money/pay/pay-context';
@@ -174,13 +172,10 @@ function getApi(
         }
       }
 
-      const isNonMaxPremiumCandidate =
+      const nonMaxAtomic =
         options.isMoneyAccountDeposit && !isMaxAmount
-          ? isDepositTransactionPremiumCandidate(
-              moneyPayMessenger,
-              transactionId,
-            )
-          : false;
+          ? getNonMaxDepositAtomic(moneyPayMessenger, transactionId)
+          : undefined;
 
       messengerClient.setTransactionConfig(transactionId, (config) => {
         config.isMaxAmount = isMaxAmount;
@@ -194,7 +189,7 @@ function getApi(
           } else {
             // Non-max premium candidates settle non-atomically so Sentinel can
             // sign the exact settled mUSD amount on the second leg.
-            config.atomic = isNonMaxPremiumCandidate ? false : undefined;
+            config.atomic = nonMaxAtomic;
           }
         }
       });
@@ -271,14 +266,14 @@ function getApi(
       // setTransactionPayIsMaxAmount and setTransactionPayAtomic. Only premium
       // candidates are non-atomic: standard deposits must stay atomic so Relay
       // quotes EXACT_OUTPUT, matching mobile.
-      const isPremiumCandidate = isDepositTransactionPremiumCandidate(
+      const nonMaxAtomic = getNonMaxDepositAtomic(
         moneyPayMessenger,
         transactionId,
       );
       messengerClient.setTransactionConfig(transactionId, (config) => {
         config.isQuoteRequired = true;
         if (!config.isMaxAmount) {
-          config.atomic = isPremiumCandidate ? false : undefined;
+          config.atomic = nonMaxAtomic;
         }
       });
       return updateMoneyAccountDepositAmount(
@@ -462,26 +457,24 @@ function seedWithdrawPayConfig(
 }
 
 /**
- * Checks whether a Money Account deposit transaction is a candidate for direct
- * premium-vault routing on the second leg.
+ * Returns the `atomic` hint for a non-max Money Account deposit: `false` when
+ * the transaction is a candidate for direct premium-vault routing on the
+ * second leg, or `undefined` otherwise.
  *
  * @param moneyPayMessenger - Messenger used to read transaction, flags, and
  * subscription state.
  * @param transactionId - Deposit transaction id.
- * @returns Whether the deposit is a premium candidate.
+ * @returns `false` for a premium candidate, else `undefined`.
  */
-function isDepositTransactionPremiumCandidate(
+function getNonMaxDepositAtomic(
   moneyPayMessenger: MoneyPayMessenger,
   transactionId: string,
-): boolean {
-  const chainId = getDepositChainId(
-    getTransactionMeta(moneyPayMessenger, transactionId),
-    getVaultConfig(moneyPayMessenger)?.chainId,
-  );
+): false | undefined {
+  const chainId = getTransactionMeta(moneyPayMessenger, transactionId)?.chainId;
 
-  return Boolean(
-    chainId && getPremiumDepositVaultConfig(moneyPayMessenger, chainId),
-  );
+  return chainId && getPremiumDepositVaultConfig(moneyPayMessenger, chainId)
+    ? false
+    : undefined;
 }
 
 /**
@@ -493,10 +486,11 @@ function isDepositTransactionPremiumCandidate(
  * EOA onto the money account or embeds the vault calls. Forcing a quote
  * makes Relay own submit.
  *
- * Sets `atomic: false` for premium deposit candidates so Relay settles the
- * exact mUSD amount on the Money Account first and Core runs the second leg
- * with a Sentinel compliance signature. Leaves `atomic` unset for standard
- * non-max deposits so Relay embeds the vault calls atomically (EXACT_OUTPUT).
+ * Sets `atomic: false` for premium deposit candidates so Relay settles mUSD
+ * on the Money Account first and Core runs the second leg with a Sentinel
+ * compliance signature for the settled amount. Leaves `atomic` unset for
+ * standard non-max deposits so Relay embeds the vault calls atomically
+ * (EXACT_OUTPUT).
  *
  * @param messengerClient - TransactionPayController to write config on.
  * @param moneyPayMessenger - Messenger used to check premium candidacy.
@@ -509,16 +503,11 @@ function seedDepositPayConfig(
   transactionId: string,
   accountOverride: string,
 ): void {
-  const isPremiumCandidate = isDepositTransactionPremiumCandidate(
-    moneyPayMessenger,
-    transactionId,
-  );
+  const atomic = getNonMaxDepositAtomic(moneyPayMessenger, transactionId);
   messengerClient.setTransactionConfig(transactionId, (config) => {
     config.accountOverride = accountOverride;
     config.isQuoteRequired = true;
-    if (isPremiumCandidate) {
-      config.atomic = false;
-    }
+    config.atomic = atomic;
   });
 }
 

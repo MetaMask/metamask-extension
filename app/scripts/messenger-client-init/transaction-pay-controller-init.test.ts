@@ -964,12 +964,21 @@ describe('TransactionPayControllerInit', () => {
       {
         label: 'sets for a premium candidate',
         options: PREMIUM_CANDIDATE_OPTIONS,
+        chainId: VAULT_CONFIG_MOCK.chainId,
         initial: undefined,
         atomic: false,
       },
       {
         label: 'clears when no longer a premium candidate',
         options: undefined,
+        chainId: VAULT_CONFIG_MOCK.chainId,
+        initial: false,
+        atomic: undefined,
+      },
+      {
+        label: 'clears when the transaction is on another chain',
+        options: PREMIUM_CANDIDATE_OPTIONS,
+        chainId: '0x1' as Hex,
         initial: false,
         atomic: undefined,
       },
@@ -977,15 +986,26 @@ describe('TransactionPayControllerInit', () => {
       '$label the non-atomic hint on a typed amount',
       async ({
         options,
+        chainId,
         initial,
         atomic,
       }: {
         options?: PremiumCandidateMockOptions;
+        chainId: Hex;
         initial?: boolean;
         atomic?: boolean;
       }) => {
         const { api, messengerClient } = TransactionPayControllerInit(
-          getInitRequestMock([], options),
+          getInitRequestMock(
+            [
+              {
+                id: 'tx-1',
+                chainId,
+                type: TransactionType.moneyAccountDeposit,
+              } as TransactionMeta,
+            ],
+            options,
+          ),
         );
         if (!api) {
           throw new Error('Expected init result to expose an api');

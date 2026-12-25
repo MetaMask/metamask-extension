@@ -621,5 +621,23 @@ describe('getMoneyAccountAmountData', () => {
 
       expect(buildDepositBatchMock).not.toHaveBeenCalled();
     });
+
+    it('stays on the base teller when the transaction is on another chain', async () => {
+      const { messenger } = setupPremiumCandidate();
+
+      const result = await getMoneyAccountAmountData(messenger, {
+        amount: '1000000',
+        secondLeg: true,
+        transaction: createDepositTransaction({ chainId: '0x1' }),
+      });
+
+      expect(getVaultWhitelistSignatureMock).not.toHaveBeenCalled();
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
+        }),
+      );
+      expect(result.updates[1].to).toBe(VAULT_CONFIG_MOCK.tellerAddress);
+    });
   });
 });
