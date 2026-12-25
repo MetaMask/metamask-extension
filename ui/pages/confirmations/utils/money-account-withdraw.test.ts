@@ -218,10 +218,14 @@ describe('money-account-withdraw', () => {
         asFundedWithdrawUpdate({
           calls: FUNDED_NESTED,
           transactionData: PLACEHOLDER_DATA,
+          gas: '0x7a120',
+          gasLimitNoBuffer: '0x5000',
         }),
       ).toStrictEqual({
         calls: FUNDED_NESTED,
         transactionData: PLACEHOLDER_DATA,
+        gas: '0x7a120',
+        gasLimitNoBuffer: '0x5000',
       });
     });
 
@@ -391,14 +395,6 @@ describe('money-account-withdraw', () => {
 
     it('returns null when there is no transaction', () => {
       expect(applyWithdrawCalldata(undefined, update)).toBeNull();
-    });
-
-    it('returns null when the update has fewer than two calls', () => {
-      expect(
-        applyWithdrawCalldata(buildTransaction(PLACEHOLDER_NESTED), {
-          calls: [],
-        }),
-      ).toBeNull();
     });
 
     it('returns null when the update is not funded', () => {

@@ -162,9 +162,17 @@ export function useMoneyAccountWithdrawConfirm() {
           amountHuman as string,
           recipient,
         );
-      // The debounced typing update can supersede the first encode. It has
-      // fired by then, so the second one is not superseded by it again.
-      const rawUpdate = (await encode()) || (await encode());
+      const isAmountStillCurrent = () =>
+        getLastMoneyAccountWithdrawAmount(transactionMeta.id) === amountHuman;
+      // The debounced typing update can supersede the first encode. Retry only
+      // when the user has not typed a different amount since.
+      let rawUpdate = await encode();
+      if (!rawUpdate && isAmountStillCurrent()) {
+        rawUpdate = await encode();
+      }
+      if (!isAmountStillCurrent()) {
+        return null;
+      }
       const update = asFundedWithdrawUpdate(rawUpdate);
       if (update) {
         const applied =

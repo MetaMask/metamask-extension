@@ -83,10 +83,9 @@ describe('getMoneyPayContext', () => {
 });
 
 describe('getPremiumVaultConfig', () => {
-  it('returns the premium config when its chain matches the base config', () => {
+  it('returns the parsed premium config', () => {
     const { messenger } = createMoneyPayMessengerMock({
       remoteFeatureFlags: {
-        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
         moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
       },
     });
@@ -98,30 +97,6 @@ describe('getPremiumVaultConfig', () => {
 
   it('returns undefined when the premium config is absent', () => {
     const { messenger } = createMoneyPayMessengerMock();
-
-    expect(getPremiumVaultConfig(messenger)).toBeUndefined();
-  });
-
-  it('returns undefined when the base config is absent', () => {
-    const { messenger } = createMoneyPayMessengerMock({
-      remoteFeatureFlags: {
-        moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
-      },
-    });
-
-    expect(getPremiumVaultConfig(messenger)).toBeUndefined();
-  });
-
-  it('returns undefined when the premium config is on a different chain', () => {
-    const { messenger } = createMoneyPayMessengerMock({
-      remoteFeatureFlags: {
-        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
-        moneyAccountPremiumVaultConfig: {
-          ...PREMIUM_VAULT_CONFIG_MOCK,
-          chainId: '0x1',
-        },
-      },
-    });
 
     expect(getPremiumVaultConfig(messenger)).toBeUndefined();
   });

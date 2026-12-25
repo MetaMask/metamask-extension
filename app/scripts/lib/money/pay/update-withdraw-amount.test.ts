@@ -1,4 +1,3 @@
-import { it } from '@jest/globals';
 import { Interface } from '@ethersproject/abi';
 import { buildMoneyAccountMultiVaultWithdrawBatch } from '@metamask/money-account-utils';
 import {
@@ -351,37 +350,55 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     expect(tx.gasLimitNoBuffer).toBeUndefined();
   });
 
-  it.each([
-    { case: 'absent', premiumConfig: undefined },
-    {
-      case: 'configured for a different chain',
-      premiumConfig: { ...PREMIUM_VAULT_CONFIG_MOCK, chainId: '0x1' },
-    },
-  ])(
-    'passes undefined premiumVaultConfig when $case',
-    async ({ premiumConfig }) => {
-      const { messenger } = setup({
-        remoteFeatureFlags: {
-          moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
-          moneyAccountPremiumVaultConfig: premiumConfig,
-        },
-      });
+  it('returns the kept gasLimitNoBuffer when gas estimation fails', async () => {
+    const tx = createWithdrawTransaction();
+    tx.txParams.gas = '0x5208';
+    tx.gasLimitNoBuffer = '0x5000';
+    const { messenger } = setup({
+      transactions: [tx],
+      handlers: {
+        'TransactionController:estimateGasBuffered': jest
+          .fn()
+          .mockRejectedValue(new Error('RPC error')),
+      },
+    });
 
-      await updateMoneyAccountWithdrawAmount(
-        messenger,
-        TRANSACTION_ID,
-        '1',
-        ACCOUNT_OVERRIDE,
-      );
+    const result = await updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
 
-      expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
-        expect.objectContaining({
-          baseVaultConfig: VAULT_CONFIG_MOCK,
-          premiumVaultConfig: undefined,
-        }),
-      );
-    },
-  );
+    expect(result).toStrictEqual({
+      calls: EXPECTED_DEFAULT_CALLS,
+      transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x5208',
+      gasLimitNoBuffer: '0x5000',
+    });
+  });
+
+  it('passes undefined premiumVaultConfig when absent', async () => {
+    const { messenger } = setup({
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+      },
+    });
+
+    await updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        baseVaultConfig: VAULT_CONFIG_MOCK,
+        premiumVaultConfig: undefined,
+      }),
+    );
+  });
 
   it('encodes for a locked hardware recipient without calling any keyring', async () => {
     const lockedKeyring = jest.fn(() => {

@@ -229,10 +229,6 @@ export async function commitWithdrawBatchCalls(
   calls: NestedTransactionMetadata[],
   isCurrent: () => boolean,
 ): Promise<boolean> {
-  if (!calls.length) {
-    return false;
-  }
-
   const transaction = getTransactionMeta(messenger, transactionId);
   if (!transaction) {
     return false;

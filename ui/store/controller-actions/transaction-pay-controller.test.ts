@@ -12,7 +12,6 @@ import {
   updateMoneyAccountWithdrawAmount,
   getLastMoneyAccountWithdrawAmount,
   getRejectedMoneyAccountWithdrawAmount,
-  clearRejectedMoneyAccountWithdrawAmount,
   subscribeLastMoneyAccountWithdrawAmount,
 } from './transaction-pay-controller';
 
@@ -274,22 +273,6 @@ describe('transaction-pay-controller actions', () => {
       unsubscribe();
 
       expect(seen.at(-1)).toBe('5');
-    });
-
-    it('forgets a refused amount on request', async () => {
-      const transactionId = 'tx-withdraw-forget';
-      mockSubmitRequestToBackground.mockRejectedValueOnce(
-        new Error('Insufficient Money Account vault balance for withdrawal'),
-      );
-      await expect(
-        updateMoneyAccountWithdrawAmount(transactionId, '5'),
-      ).rejects.toThrow('Insufficient');
-
-      clearRejectedMoneyAccountWithdrawAmount(transactionId);
-
-      expect(
-        getRejectedMoneyAccountWithdrawAmount(transactionId),
-      ).toBeUndefined();
     });
 
     it('does not record an amount when the request fails for another reason', async () => {

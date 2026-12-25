@@ -108,11 +108,11 @@ export function getVaultConfig(
 
 /**
  * Reads and parses the Money Account premium vault config from remote feature
- * flags, returning it only when its chain matches the base vault config.
+ * flags.
  *
  * @param messenger - The messenger to read the flags through.
- * @returns The parsed premium vault config, or `undefined` when unserved,
- * malformed, or on a different chain than the base vault.
+ * @returns The parsed premium vault config, or `undefined` when unserved or
+ * malformed.
  */
 export function getPremiumVaultConfig(
   messenger: MoneyPayMessenger,
@@ -120,17 +120,7 @@ export function getPremiumVaultConfig(
   const { remoteFeatureFlags } = messenger.call(
     'RemoteFeatureFlagController:getState',
   );
-  const baseConfig = getMoneyAccountVaultConfig(remoteFeatureFlags);
-  const premiumConfig = getMoneyAccountPremiumVaultConfig(remoteFeatureFlags);
-  if (
-    !baseConfig ||
-    !premiumConfig ||
-    premiumConfig.chainId.toLowerCase() !== baseConfig.chainId.toLowerCase()
-  ) {
-    return undefined;
-  }
-
-  return premiumConfig;
+  return getMoneyAccountPremiumVaultConfig(remoteFeatureFlags);
 }
 
 /**

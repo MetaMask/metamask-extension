@@ -256,9 +256,12 @@ describe('commitWithdrawBatchCalls', () => {
       () => true,
     );
 
+    const from = transaction.txParams.from as Hex;
     expect(committed).toBe(true);
     expect(transaction.nestedTransactions).toStrictEqual(SPLIT_CALLS);
-    expect(transaction.txParams.data).not.toBe('0x');
+    expect(transaction.txParams.data).toBe(
+      generateEIP7702BatchTransaction(from, SPLIT_CALLS).data,
+    );
   });
 
   it('stores the buffered estimate even when the call count is unchanged', async () => {

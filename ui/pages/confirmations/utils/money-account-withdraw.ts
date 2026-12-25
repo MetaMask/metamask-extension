@@ -291,7 +291,7 @@ export function applyWithdrawCalldata(
   transaction: TransactionMeta | undefined,
   update: MoneyAccountWithdrawAmountUpdate,
 ): TransactionMeta | null {
-  if (!transaction || update.calls.length < 2) {
+  if (!transaction) {
     return null;
   }
   const next = asWithdrawTransactionToApprove(transaction);

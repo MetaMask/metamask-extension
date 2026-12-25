@@ -198,19 +198,6 @@ export function subscribeLastMoneyAccountWithdrawAmount(
 }
 
 /**
- * Forgets the refused amount, so the next Send asks the vaults again.
- *
- * @param transactionId - Id of the Money Account withdrawal transaction.
- */
-export function clearRejectedMoneyAccountWithdrawAmount(
-  transactionId: string,
-): void {
-  if (rejectedWithdrawAmountByTransactionId.delete(transactionId)) {
-    lastWithdrawAmountListeners.forEach((listener) => listener());
-  }
-}
-
-/**
  * @param transactionId - Id of the Money Account withdrawal transaction.
  * @returns The last amount the vaults could not cover, if any.
  */
@@ -228,8 +215,8 @@ export function getRejectedMoneyAccountWithdrawAmount(
  * @param transactionId - Id of the Money Account withdrawal transaction.
  * @param amountHuman - Exact human-readable amount.
  * @param recipientOverride - Optional EVM address to receive the redeemed mUSD.
- * @returns The encoded nested calldata, or `false` if this intent did not
- * commit.
+ * @returns The encoded calls, transaction data, and gas limit, or `false` if
+ * this intent did not commit.
  */
 export async function updateMoneyAccountWithdrawAmount(
   transactionId: string,
