@@ -575,6 +575,20 @@ describe('useMoneyAccountWithdrawConfirm', () => {
     expect(mockUpdateMoneyAccountWithdrawAmount).not.toHaveBeenCalled();
   });
 
+  it('encodes again when a debounced typing update supersedes the first encode', async () => {
+    mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
+    mockUpdateMoneyAccountWithdrawAmount
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(FUNDED_UPDATE);
+    const { prepareWithdrawTransaction } = runHook();
+
+    const result = await prepareWithdrawTransaction(
+      buildTransaction(PLACEHOLDER_NESTED),
+    );
+
+    expect(result?.nestedTransactions?.[1].data).toBe(FUNDED_TRANSFER_DATA);
+  });
+
   it('returns null when the encoder does not commit', async () => {
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue(false);

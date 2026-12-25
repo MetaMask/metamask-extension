@@ -156,11 +156,15 @@ export function useMoneyAccountWithdrawConfirm() {
         return null;
       }
 
-      const rawUpdate = await updateMoneyAccountWithdrawAmount(
-        transactionMeta.id,
-        amountHuman as string,
-        recipient,
-      );
+      const encode = () =>
+        updateMoneyAccountWithdrawAmount(
+          transactionMeta.id,
+          amountHuman as string,
+          recipient,
+        );
+      // The debounced typing update can supersede the first encode. It has
+      // fired by then, so the second one is not superseded by it again.
+      const rawUpdate = (await encode()) || (await encode());
       const update = asFundedWithdrawUpdate(rawUpdate);
       if (update) {
         const applied =
