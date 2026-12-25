@@ -13,10 +13,7 @@ import type { MoneyPayMessenger } from './pay-context';
 
 const MUSD_UNIT = 10 ** MUSD_DECIMALS;
 
-const latestIntentByTransactionId = new Map<
-  string,
-  { intent: number; amountRaw?: bigint }
->();
+const latestIntentByTransactionId = new Map<string, { amountRaw?: bigint }>();
 
 /**
  * Parses a human-readable mUSD amount into base units. Returns `undefined`
@@ -78,11 +75,11 @@ export function beginAmountCommit(
   transactionId: string,
   amountRaw?: bigint,
 ): () => boolean {
-  const intent =
-    (latestIntentByTransactionId.get(transactionId)?.intent ?? 0) + 1;
-  latestIntentByTransactionId.set(transactionId, { intent, amountRaw });
-  return () =>
-    latestIntentByTransactionId.get(transactionId)?.intent === intent;
+  // Compared by reference. Entries are deleted after each commit, so a
+  // per-transaction counter would restart and make an old intent current again.
+  const intent = { amountRaw };
+  latestIntentByTransactionId.set(transactionId, intent);
+  return () => latestIntentByTransactionId.get(transactionId) === intent;
 }
 
 /**
@@ -113,16 +110,6 @@ export function clearAmountCommitIfCurrent(
   if (isCurrent()) {
     latestIntentByTransactionId.delete(transactionId);
   }
-}
-
-/**
- * Drops a transaction's intent entry when it leaves the unapproved set (or
- * is otherwise gone). Safe to call for unknown ids.
- *
- * @param transactionId - Id whose intent entry should be removed.
- */
-export function clearAmountCommit(transactionId: string): void {
-  latestIntentByTransactionId.delete(transactionId);
 }
 
 /**

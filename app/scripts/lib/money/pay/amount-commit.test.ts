@@ -9,6 +9,8 @@ import {
 import type { Hex } from '@metamask/byte-utils';
 import { BigNumber } from 'bignumber.js';
 import {
+  beginAmountCommit,
+  clearAmountCommitIfCurrent,
   commitTransactionPayUpdates,
   commitWithdrawBatchCalls,
   parseMusdHumanAmount,
@@ -330,5 +332,17 @@ describe('commitWithdrawBatchCalls', () => {
 
     expect(committed).toBe(false);
     expect(updateTransactionMetadata).not.toHaveBeenCalled();
+  });
+});
+
+describe('beginAmountCommit', () => {
+  it('keeps a superseded intent stale after the newer intent is cleared', () => {
+    const first = beginAmountCommit(TRANSACTION_ID);
+    const second = beginAmountCommit(TRANSACTION_ID);
+    clearAmountCommitIfCurrent(TRANSACTION_ID, second);
+    const third = beginAmountCommit(TRANSACTION_ID);
+
+    expect(first()).toBe(false);
+    expect(third()).toBe(true);
   });
 });
