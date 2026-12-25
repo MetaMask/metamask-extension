@@ -12,7 +12,7 @@ import { clearPaymentOverride } from '../../utils/transaction-pay';
  * Clears any active paymentOverride on the current confirmation.
  * Call from non-money-account pay option handlers.
  *
- * The background preserves non-atomic mode when a max-amount Money Account
+ * The background leaves the `atomic` hint untouched when a Money Account
  * deposit switches payment methods.
  */
 export function useClearPaymentOverride(): () => void {
