@@ -195,6 +195,8 @@ async function commitWithdrawAmount({
   } catch (error) {
     // A re-encode for a new recipient or token cannot report to the UI, so a
     // superseded request still reports a failure for the same amount.
+    // shortcut: a re-encode that settles first hides it until Send asks again,
+    // push the refusal from the background if that matters.
     if (
       !isCurrent() &&
       getPendingAmountCommit(transactionId)?.amountRaw !== amountRaw
