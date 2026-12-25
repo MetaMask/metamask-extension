@@ -589,6 +589,23 @@ describe('useMoneyAccountWithdrawConfirm', () => {
     expect(result?.nestedTransactions?.[1].data).toBe(FUNDED_TRANSFER_DATA);
   });
 
+  it('approves with the gas limit the encoder returned', async () => {
+    mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
+    mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
+      ...FUNDED_UPDATE,
+      gas: '0x7a120',
+    });
+    const transaction = buildTransaction(PLACEHOLDER_NESTED);
+    transaction.txParams.gas = '0x5208';
+    transaction.gasLimitNoBuffer = '0x5000';
+    const { prepareWithdrawTransaction } = runHook();
+
+    const result = await prepareWithdrawTransaction(transaction);
+
+    expect(result?.txParams.gas).toBe('0x7a120');
+    expect(result?.gasLimitNoBuffer).toBeUndefined();
+  });
+
   it('returns null when the encoder does not commit', async () => {
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue(false);

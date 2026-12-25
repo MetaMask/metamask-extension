@@ -13,6 +13,7 @@ import {
   getLastMoneyAccountWithdrawAmount,
   getRejectedMoneyAccountWithdrawAmount,
   clearRejectedMoneyAccountWithdrawAmount,
+  subscribeLastMoneyAccountWithdrawAmount,
 } from './transaction-pay-controller';
 
 jest.mock('../background-connection');
@@ -255,6 +256,24 @@ describe('transaction-pay-controller actions', () => {
       expect(
         getRejectedMoneyAccountWithdrawAmount(transactionId),
       ).toBeUndefined();
+    });
+
+    it('notifies subscribers once a refused amount is recorded', async () => {
+      const transactionId = 'tx-withdraw-notify';
+      const seen: (string | undefined)[] = [];
+      const unsubscribe = subscribeLastMoneyAccountWithdrawAmount(() =>
+        seen.push(getRejectedMoneyAccountWithdrawAmount(transactionId)),
+      );
+      mockSubmitRequestToBackground.mockRejectedValueOnce(
+        new Error('Insufficient Money Account vault balance for withdrawal'),
+      );
+
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '5'),
+      ).rejects.toThrow('Insufficient');
+      unsubscribe();
+
+      expect(seen.at(-1)).toBe('5');
     });
 
     it('forgets a refused amount on request', async () => {
