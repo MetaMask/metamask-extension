@@ -605,23 +605,6 @@ describe('getMoneyAccountAmountData', () => {
       expect(result.updates[1].to).toBe(VAULT_CONFIG_MOCK.tellerAddress);
     });
 
-    it('throws without building a deposit when the Sentinel request times out', async () => {
-      const { messenger } = setupPremiumCandidate();
-      // What `AbortSignal.timeout` rejects with inside SentinelApiService.
-      getVaultWhitelistSignatureMock.mockRejectedValueOnce(
-        new DOMException('The operation timed out.', 'TimeoutError'),
-      );
-
-      await expect(
-        getMoneyAccountAmountData(messenger, {
-          amount: '1000000',
-          secondLeg: true,
-          transaction: createDepositTransaction(),
-        }),
-      ).rejects.toThrow('Premium Deposit: The operation timed out.');
-      expect(buildDepositBatchMock).not.toHaveBeenCalled();
-    });
-
     it('throws without building a deposit when Sentinel fails', async () => {
       const { messenger } = setupPremiumCandidate();
       getVaultWhitelistSignatureMock.mockRejectedValueOnce(

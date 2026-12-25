@@ -200,6 +200,22 @@ describe('sentinel-api', () => {
       ).rejects.toThrow('Sentinel API: Request timed out');
     });
 
+    it('re-throws a request timeout with the prefix and original cause', async () => {
+      // What `AbortSignal.timeout` rejects with inside SentinelApiService.
+      const timeout = new DOMException(
+        'The operation timed out.',
+        'TimeoutError',
+      );
+      getVaultWhitelistSignatureMock.mockRejectedValueOnce(timeout);
+
+      await expect(
+        getVaultWhitelistSignature('0x8f', SIGNERS_MOCK[0], '1000000'),
+      ).rejects.toMatchObject({
+        message: 'Sentinel API: The operation timed out.',
+        cause: timeout,
+      });
+    });
+
     it('re-throws with prefix when messenger is not set', async () => {
       setSentinelApiMessenger(undefined);
 
