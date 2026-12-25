@@ -193,7 +193,12 @@ async function commitWithdrawAmount({
       ...(gasLimitNoBuffer ? { gasLimitNoBuffer } : {}),
     };
   } catch (error) {
-    if (!isCurrent()) {
+    // A re-encode for a new recipient or token cannot report to the UI, so a
+    // superseded request still reports a failure for the same amount.
+    if (
+      !isCurrent() &&
+      getPendingAmountCommit(transactionId)?.amountRaw !== amountRaw
+    ) {
       return false;
     }
     throw error;

@@ -198,6 +198,19 @@ export function subscribeLastMoneyAccountWithdrawAmount(
 }
 
 /**
+ * Forgets the refused amount, so the next Send asks the vaults again.
+ *
+ * @param transactionId - Id of the Money Account withdrawal transaction.
+ */
+export function clearRejectedMoneyAccountWithdrawAmount(
+  transactionId: string,
+): void {
+  if (rejectedWithdrawAmountByTransactionId.delete(transactionId)) {
+    lastWithdrawAmountListeners.forEach((listener) => listener());
+  }
+}
+
+/**
  * @param transactionId - Id of the Money Account withdrawal transaction.
  * @returns The last amount the vaults could not cover, if any.
  */

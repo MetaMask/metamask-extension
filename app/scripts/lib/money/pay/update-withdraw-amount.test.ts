@@ -584,6 +584,36 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     await expect(first).resolves.toBe(false);
     expect(updateTransactionMetadata).toHaveBeenCalledTimes(1);
   });
+
+  it('reports a failure when the newer intent re-encodes the same amount', async () => {
+    const { messenger } = setup();
+    let rejectFirst: (error: Error) => void = () => undefined;
+    buildMultiVaultWithdrawBatchMock
+      .mockImplementationOnce(
+        async () =>
+          await new Promise((_resolve, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValueOnce(buildMultiVaultResult());
+
+    const first = updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+    const second = updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+    rejectFirst(new Error('Insufficient Money Account vault balance'));
+
+    await expect(first).rejects.toThrow('Insufficient');
+    await second;
+  });
 });
 
 describe('syncMoneyAccountWithdrawTransfer', () => {

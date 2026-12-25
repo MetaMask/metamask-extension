@@ -1,6 +1,6 @@
 'use no memo';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { BigNumber } from 'bignumber.js';
 import {
   TransactionMeta,
@@ -15,6 +15,7 @@ import { RowAlertKey } from '../../../../../components/app/confirm/info/row/cons
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { hasTransactionType } from '../../../../../../shared/lib/transactions.utils';
 import { MoneyAccountBalanceServiceQueryKeys } from '../../../../../../shared/lib/money/query-keys';
+import { clearRejectedMoneyAccountWithdrawAmount } from '../../../../../store/controller-actions/transaction-pay-controller';
 import { useConfirmContext } from '../../../context/confirm';
 import { useTransactionPayPrimaryRequiredToken } from '../../pay/useTransactionPayData';
 import {
@@ -127,9 +128,21 @@ export function useInsufficientMoneyAccountBalanceAlert({
     moneyBalanceQuery.isLoading,
   ]);
 
+  // A refusal describes the vaults at that time. Drop it when funds arrive.
+  const balanceRaw = moneyBalanceQuery.data?.vmusdValueInMusd;
+  const previousBalanceRef = useRef(balanceRaw);
+  useEffect(() => {
+    const previous = previousBalanceRef.current;
+    previousBalanceRef.current = balanceRaw;
+    if (previous && balanceRaw && new BigNumber(balanceRaw).gt(previous)) {
+      clearRejectedMoneyAccountWithdrawAmount(currentConfirmation?.id ?? '');
+    }
+  }, [balanceRaw, currentConfirmation?.id]);
+
   const isInsufficient =
     isMoneyAccountWithdraw &&
-    (rejectedWithdrawAmount === amountHuman ||
+    ((rejectedWithdrawAmount !== undefined &&
+      new BigNumber(rejectedWithdrawAmount).eq(amountHuman)) ||
       Boolean(withdrawableMusd?.lt(amountHuman)));
 
   return useMemo(() => {

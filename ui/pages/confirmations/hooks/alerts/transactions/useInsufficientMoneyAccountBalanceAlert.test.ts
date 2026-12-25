@@ -10,6 +10,7 @@ import { MoneyAccountBalanceServiceQueryKeys } from '../../../../../../shared/li
 import { getMockConfirmStateForTransaction } from '../../../../../../test/data/confirmations/helper';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderHookWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
+import { clearRejectedMoneyAccountWithdrawAmount } from '../../../../../store/controller-actions/transaction-pay-controller';
 import { useTransactionPayPrimaryRequiredToken } from '../../pay/useTransactionPayData';
 import {
   useLastMoneyAccountWithdrawAmount,
@@ -25,8 +26,13 @@ jest.mock('@metamask/react-data-query', () => ({
 }));
 jest.mock('../../pay/useTransactionPayData');
 jest.mock('../../transactions/useLastMoneyAccountWithdrawAmount');
+jest.mock(
+  '../../../../../store/controller-actions/transaction-pay-controller',
+  () => ({ clearRejectedMoneyAccountWithdrawAmount: jest.fn() }),
+);
 
 const useQueryMock = jest.mocked(useQuery);
+const clearRejectedMock = jest.mocked(clearRejectedMoneyAccountWithdrawAmount);
 const usePrimaryRequiredTokenMock = jest.mocked(
   useTransactionPayPrimaryRequiredToken,
 );
@@ -130,6 +136,24 @@ describe('useInsufficientMoneyAccountBalanceAlert', () => {
     const { result } = runHook({ pendingAmount: '50' });
 
     expect(result.current).toEqual([EXPECTED_ALERT]);
+  });
+
+  it('matches a refused amount written with other decimals', () => {
+    useRejectedWithdrawAmountMock.mockReturnValue('50');
+
+    const { result } = runHook({ pendingAmount: '50.00' });
+
+    expect(result.current).toEqual([EXPECTED_ALERT]);
+  });
+
+  it('forgets a refused amount once the balance goes up', () => {
+    const { rerender } = runHook({ pendingAmount: '50' });
+    expect(clearRejectedMock).not.toHaveBeenCalled();
+
+    mockBalance({ vmusdHuman: '120' });
+    rerender();
+
+    expect(clearRejectedMock).toHaveBeenCalledTimes(1);
   });
 
   it('returns no alert after the amount changes from a refused one', () => {
