@@ -1,12 +1,20 @@
 import type {
   SentinelApiServiceMessenger,
   SentinelNetwork,
+  SentinelVaultWhitelistSignResponse,
 } from '@metamask/sentinel-api-service';
 import { createProjectLogger } from '@metamask/utils';
 import { Hex } from '@metamask/byte-utils';
 import { hexToDecimal } from '../../../../shared/lib/conversion.utils';
+import {
+  createSentryError,
+  extractMessageFromUnknownError,
+} from '../../../../shared/lib/error';
 
-export type { SentinelNetwork } from '@metamask/sentinel-api-service';
+export type {
+  SentinelNetwork,
+  SentinelVaultWhitelistSignResponse,
+} from '@metamask/sentinel-api-service';
 
 /**
  * Minimal messenger used to call the `SentinelApiService`.
@@ -14,6 +22,8 @@ export type { SentinelNetwork } from '@metamask/sentinel-api-service';
 export type SentinelApiMessenger = Pick<SentinelApiServiceMessenger, 'call'>;
 
 const log = createProjectLogger('sentinel-api');
+
+const ERROR_PREFIX = 'Sentinel API: ';
 
 let sentinelApiMessenger: SentinelApiMessenger | undefined;
 
@@ -84,6 +94,34 @@ export async function getSentinelSigners(chainId: Hex): Promise<Hex[]> {
   const signers = network?.cubistSigners;
 
   return Array.isArray(signers) ? signers : [];
+}
+
+/**
+ * Requests a premium vault signature for a Money Account self-deposit.
+ *
+ * @param chainId - The deposit chain.
+ * @param address - The Money Account depositing and receiving shares.
+ * @param amount - The settled amount in raw mUSD units.
+ * @returns The signature and deadline, or an ineligible result.
+ * @throws If the messenger is not initialized or the service request fails. The
+ * message has the `Sentinel API: ` prefix and `cause` holds the original error.
+ */
+export async function getVaultWhitelistSignature(
+  chainId: Hex,
+  address: Hex,
+  amount: string,
+): Promise<SentinelVaultWhitelistSignResponse> {
+  try {
+    return await getSentinelApiMessenger().call(
+      'SentinelApiService:getVaultWhitelistSignature',
+      { chainId, sender: address, recipient: address, amount },
+    );
+  } catch (error) {
+    throw createSentryError(
+      `${ERROR_PREFIX}${extractMessageFromUnknownError(error)}`,
+      error,
+    );
+  }
 }
 
 /**

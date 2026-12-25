@@ -4,6 +4,7 @@ import {
   TransactionPayController,
   TransactionPayControllerMessenger,
   TransactionPayStrategy,
+  type TransactionData,
 } from '@metamask/transaction-pay-controller';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import type { Hex } from '@metamask/byte-utils';
@@ -39,6 +40,8 @@ import {
   type MoneyPayMessenger,
   type PaymentOverrideMessenger,
 } from '../lib/money/pay/pay-context';
+import { getPremiumDepositVaultConfig } from '../lib/money/pay/premium-deposit';
+import { getTransactionMeta } from '../lib/money/pay/amount-commit';
 import type {
   MessengerClientInitFunction,
   MessengerClientInitResult,
@@ -67,25 +70,30 @@ export const TransactionPayControllerInit: MessengerClientInitFunction<
       transaction,
     );
 
-  const messengerClient = new TransactionPayController({
-    clientId: TransactionPayClientId.Extension,
-    getAmountData: (amountDataRequest) =>
-      getMoneyAccountAmountData(
-        initMessenger as MoneyPayMessenger,
-        amountDataRequest,
-      ),
-    getBalance: (balanceRequest) =>
-      getBalance(balanceRequest, initMessenger as MoneyPayMessenger),
-    getDelegationTransaction: getDelegationTransactionCallback,
-    getPaymentOverrideData: (paymentOverrideRequest) =>
-      getPaymentOverrideData(
-        paymentOverrideRequest,
-        initMessenger as PaymentOverrideMessenger,
-      ),
-    getStrategy,
-    messenger: controllerMessenger,
-    state: persistedState.TransactionPayController,
-  });
+  const messengerClient: TransactionPayController =
+    new TransactionPayController({
+      clientId: TransactionPayClientId.Extension,
+      getAmountData: (amountDataRequest) =>
+        getMoneyAccountAmountData(
+          initMessenger as MoneyPayMessenger,
+          amountDataRequest,
+          getPayTransactionData(
+            messengerClient,
+            amountDataRequest.transaction.id,
+          ),
+        ),
+      getBalance: (balanceRequest) =>
+        getBalance(balanceRequest, initMessenger as MoneyPayMessenger),
+      getDelegationTransaction: getDelegationTransactionCallback,
+      getPaymentOverrideData: (paymentOverrideRequest) =>
+        getPaymentOverrideData(
+          paymentOverrideRequest,
+          initMessenger as PaymentOverrideMessenger,
+        ),
+      getStrategy,
+      messenger: controllerMessenger,
+      state: persistedState.TransactionPayController,
+    });
 
   subscribePersistPayMetadata(controllerMessenger);
   subscribeWithdrawTransferSync(
@@ -114,6 +122,7 @@ function getApi(
       );
       seedDepositPayConfig(
         messengerClient,
+        moneyPayMessenger,
         result.transactionId,
         accountOverride,
       );
@@ -163,15 +172,25 @@ function getApi(
         }
       }
 
+      const nonMaxAtomic =
+        options.isMoneyAccountDeposit && !isMaxAmount
+          ? getNonMaxDepositAtomic(moneyPayMessenger, transactionId)
+          : undefined;
+
       messengerClient.setTransactionConfig(transactionId, (config) => {
         config.isMaxAmount = isMaxAmount;
 
         if (options.isMoneyAccountDeposit) {
-          // Leave `atomic` unset when Core may quote Max atomically: the route
-          // match only predicts the subsidy, and Core verifies it and re-quotes
-          // non-atomically when the response is unsubsidized.
-          config.atomic =
-            isMaxAmount && !options.isAtomicMaxAllowed ? false : undefined;
+          if (isMaxAmount) {
+            // Leave `atomic` unset when Core may quote Max atomically: the route
+            // match only predicts the subsidy, and Core verifies it and re-quotes
+            // non-atomically when the response is unsubsidized.
+            config.atomic = options.isAtomicMaxAllowed ? undefined : false;
+          } else {
+            // Non-max premium candidates settle non-atomically so Sentinel can
+            // sign the exact settled mUSD amount on the second leg.
+            config.atomic = nonMaxAtomic;
+          }
         }
       });
     },
@@ -225,8 +244,10 @@ function getApi(
       // `updatePaymentToken` is synchronous: it resolves the token and writes
       // state before returning, so the refresh cannot land after the amount
       // commit below and only throws synchronously.
-      const paymentToken =
-        messengerClient.state?.transactionData?.[transactionId]?.paymentToken;
+      const paymentToken = getPayTransactionData(
+        messengerClient,
+        transactionId,
+      )?.paymentToken;
       if (paymentToken) {
         try {
           messengerClient.updatePaymentToken({
@@ -239,13 +260,21 @@ function getApi(
       }
 
       // Re-assert quote-required on every amount update so confirmations
-      // created before seedDepositPayConfig still quote. Leave atomic and
-      // isMaxAmount alone — Max / uncapped 100% prefill set those separately.
-      // Forcing `atomic: false` here made Relay quote EXACT_INPUT for every
-      // typed amount (no embedded vault txs). Non-max deposits must stay
-      // atomic so Relay uses EXACT_OUTPUT, matching mobile.
+      // created before seedDepositPayConfig still quote. Also re-derive
+      // `atomic` while Max is off, since premium candidacy can change while the
+      // confirmation is open. Max keeps the hint from
+      // setTransactionPayIsMaxAmount and setTransactionPayAtomic. Only premium
+      // candidates are non-atomic: standard deposits must stay atomic so Relay
+      // quotes EXACT_OUTPUT, matching mobile.
+      const nonMaxAtomic = getNonMaxDepositAtomic(
+        moneyPayMessenger,
+        transactionId,
+      );
       messengerClient.setTransactionConfig(transactionId, (config) => {
         config.isQuoteRequired = true;
+        if (!config.isMaxAmount) {
+          config.atomic = nonMaxAtomic;
+        }
       });
       return updateMoneyAccountDepositAmount(
         moneyPayMessenger,
@@ -258,8 +287,10 @@ function getApi(
       amountHuman: string,
       recipientOverride?: Hex,
     ) => {
-      const transactionData =
-        messengerClient.state?.transactionData?.[transactionId];
+      const transactionData = getPayTransactionData(
+        messengerClient,
+        transactionId,
+      );
       return updateMoneyAccountWithdrawAmount(
         moneyPayMessenger,
         transactionId,
@@ -290,11 +321,10 @@ function getApi(
           const transaction = moneyPayMessenger
             .call('TransactionController:getState')
             .transactions.find(({ id }) => id === transactionId);
-          // An armed Max deposit already holds the correct hint (`false`, or
-          // `undefined` when Core may quote it atomically). Clearing the
-          // override must not re-derive it.
+          // Money Account deposits own their `atomic` hint (Max and premium
+          // candidate rules), and payment overrides never set it for them.
+          // Clearing the override must leave `atomic` untouched.
           const keepAtomicHint =
-            config.isMaxAmount &&
             getMoneyAccountFlow(transaction) === MoneyAccountFlow.Deposit;
           if (!keepAtomicHint) {
             config.atomic = undefined;
@@ -360,6 +390,21 @@ function subscribeWithdrawTransferSync(
   );
 }
 
+/**
+ * Reads the Pay state of one transaction. The state is optional-chained
+ * because tests mock the controller without it.
+ *
+ * @param messengerClient - TransactionPayController to read state from.
+ * @param transactionId - Transaction id.
+ * @returns The transaction's Pay state, or `undefined` if there is none.
+ */
+function getPayTransactionData(
+  messengerClient: TransactionPayController,
+  transactionId: string,
+): TransactionData | undefined {
+  return messengerClient.state?.transactionData?.[transactionId];
+}
+
 function getWithdrawPaymentToken(
   transactionData:
     | TransactionPayController['state']['transactionData'][string]
@@ -374,8 +419,7 @@ async function syncWithdrawTransfer(
   moneyPayMessenger: MoneyPayMessenger,
   transactionId: string,
 ): Promise<void> {
-  const transactionData =
-    messengerClient.state?.transactionData?.[transactionId];
+  const transactionData = getPayTransactionData(messengerClient, transactionId);
 
   await syncMoneyAccountWithdrawTransfer(
     moneyPayMessenger,
@@ -413,29 +457,57 @@ function seedWithdrawPayConfig(
 }
 
 /**
- * Seeds deposit Pay config: funding account and `isQuoteRequired`.
+ * Returns the `atomic` hint for a non-max Money Account deposit: `false` when
+ * the transaction is a candidate for direct premium-vault routing on the
+ * second leg, or `undefined` otherwise.
+ *
+ * @param moneyPayMessenger - Messenger used to read transaction, flags, and
+ * subscription state.
+ * @param transactionId - Deposit transaction id.
+ * @returns `false` for a premium candidate, else `undefined`.
+ */
+function getNonMaxDepositAtomic(
+  moneyPayMessenger: MoneyPayMessenger,
+  transactionId: string,
+): false | undefined {
+  const chainId = getTransactionMeta(moneyPayMessenger, transactionId)?.chainId;
+
+  return chainId && getPremiumDepositVaultConfig(moneyPayMessenger, chainId)
+    ? false
+    : undefined;
+}
+
+/**
+ * Seeds deposit Pay config: funding account, `isQuoteRequired`, and the
+ * initial `atomic` hint.
  *
  * Paying with same-chain mUSD is otherwise a Pay no-op (Strategy.None). The
  * publish hook then skips, so Add funds never moves mUSD from the selected
  * EOA onto the money account or embeds the vault calls. Forcing a quote
  * makes Relay own submit.
  *
- * Leave `atomic` unset. Relay embeds the vault calls for EXACT_OUTPUT only
- * on the atomic path. `atomic: false` is Max-only (exact source spend /
- * EXACT_INPUT), matching mobile `setIsMax`.
+ * Sets `atomic: false` for premium deposit candidates so Relay settles mUSD
+ * on the Money Account first and Core runs the second leg with a Sentinel
+ * compliance signature for the settled amount. Leaves `atomic` unset for
+ * standard non-max deposits so Relay embeds the vault calls atomically
+ * (EXACT_OUTPUT).
  *
  * @param messengerClient - TransactionPayController to write config on.
+ * @param moneyPayMessenger - Messenger used to check premium candidacy.
  * @param transactionId - Created transaction id.
  * @param accountOverride - ID of the funding EVM account.
  */
 function seedDepositPayConfig(
   messengerClient: TransactionPayController,
+  moneyPayMessenger: MoneyPayMessenger,
   transactionId: string,
   accountOverride: string,
 ): void {
+  const atomic = getNonMaxDepositAtomic(moneyPayMessenger, transactionId);
   messengerClient.setTransactionConfig(transactionId, (config) => {
     config.accountOverride = accountOverride;
     config.isQuoteRequired = true;
+    config.atomic = atomic;
   });
 }
 

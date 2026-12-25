@@ -1,8 +1,11 @@
+import type { Hex } from '@metamask/byte-utils';
 import { buildMoneyAccountDepositBatch } from '@metamask/money-account-utils';
+import type { TransactionMeta } from '@metamask/transaction-controller';
 import { BigNumber } from 'bignumber.js';
 import type {
   GetAmountDataRequest,
   GetAmountDataResponse,
+  TransactionData,
 } from '@metamask/transaction-pay-controller';
 import {
   getMoneyAccountFlow,
@@ -18,23 +21,53 @@ import {
   toMusdAmountHex,
 } from './amount-commit';
 import { getMoneyPayContext, type MoneyPayMessenger } from './pay-context';
+import {
+  encodePremiumDeposit,
+  getPremiumDepositAuthorization,
+  getPremiumDepositVaultConfig,
+} from './premium-deposit';
 
 const LOG_TAG = '[Money Account]';
 
 /**
+ * Excludes max-amount and fiat-funded deposits from direct premium routing.
+ * Keep the base teller for those even if Core requests a second leg.
+ *
+ * @param transaction - Deposit transaction metadata.
+ * @param transactionData - Optional TransactionPayController state for this transaction.
+ * @returns Whether this deposit must not route directly to the premium teller.
+ */
+function isExcludedFromPremiumRoute(
+  transaction: TransactionMeta,
+  transactionData?: TransactionData,
+): boolean {
+  return Boolean(
+    transactionData?.isMaxAmount ||
+    transaction.metamaskPay?.fiat?.orderId ||
+    transactionData?.fiatPayment?.orderId,
+  );
+}
+
+/**
  * Re-encodes nested approve + deposit calldata for a raw mUSD amount.
  * Used both when the user types an amount and when Pay re-encodes the vault
- * calls after Relay settles (`getAmountData`).
+ * calls after Relay settles (`getAmountData`). Eligible non-max, non-fiat
+ * second-leg deposits switch to the premium teller with a Sentinel signature.
  *
  * @param messenger - Messenger used to resolve vault context.
  * @param request - Raw amount and the transaction whose nested calls to encode.
  * @param request.amount - Deposit amount in mUSD base units (decimal string).
+ * @param request.secondLeg - True only on Pay's non-atomic second leg.
  * @param request.transaction - Transaction whose nested vault calls are re-encoded.
+ * @param transactionData - Optional TransactionPayController state for the transaction.
  * @returns Nested calldata updates, or empty when this is not a deposit.
+ * @throws If the vault context is unavailable, building the deposit batch
+ * fails, or Sentinel authorization fails (prefixed `Premium Deposit: `).
  */
 export async function getMoneyAccountAmountData(
   messenger: MoneyPayMessenger,
-  { amount, transaction }: GetAmountDataRequest,
+  { amount, secondLeg, transaction }: GetAmountDataRequest,
+  transactionData?: TransactionData,
 ): Promise<GetAmountDataResponse> {
   if (getMoneyAccountFlow(transaction) !== MoneyAccountFlow.Deposit) {
     return { updates: [] };
@@ -51,7 +84,60 @@ export async function getMoneyAccountAmountData(
     return { updates: [] };
   }
 
-  return { updates: await encodeDepositCalldata(messenger, amountRaw) };
+  const context = getMoneyPayContext(messenger);
+  if (!context) {
+    throw new Error(`${LOG_TAG} Money account deposit is not available`);
+  }
+
+  const { chainId } = transaction;
+
+  const premiumVaultConfig =
+    secondLeg && !isExcludedFromPremiumRoute(transaction, transactionData)
+      ? getPremiumDepositVaultConfig(messenger, chainId)
+      : undefined;
+
+  const premiumAuthorization = premiumVaultConfig
+    ? await getPremiumDepositAuthorization(
+        chainId,
+        transaction.txParams.from,
+        amount,
+      )
+    : undefined;
+
+  const targetVaultConfig =
+    premiumVaultConfig && premiumAuthorization
+      ? premiumVaultConfig
+      : context.vaultConfig;
+
+  const { approveTx, depositTx } = await buildMoneyAccountDepositBatch({
+    amount: amountRaw,
+    chainId: targetVaultConfig.chainId,
+    boringVault: targetVaultConfig.boringVault,
+    tellerAddress: targetVaultConfig.tellerAddress,
+    accountantAddress: targetVaultConfig.accountantAddress,
+    lensAddress: targetVaultConfig.lensAddress,
+    provider: context.provider,
+  });
+
+  const depositData =
+    premiumVaultConfig && premiumAuthorization
+      ? encodePremiumDeposit(
+          depositTx.params.data,
+          transaction.txParams.from as Hex,
+          premiumAuthorization,
+        )
+      : depositTx.params.data;
+
+  return {
+    updates: [
+      { nestedTransactionIndex: 0, data: approveTx.params.data },
+      {
+        nestedTransactionIndex: 1,
+        data: depositData,
+        ...(secondLeg && { to: depositTx.params.to }),
+      },
+    ],
+  };
 }
 
 /**
@@ -110,37 +196,4 @@ export async function updateMoneyAccountDepositAmount(
   } finally {
     clearAmountCommitIfCurrent(transactionId, isCurrent);
   }
-}
-
-/**
- * Encodes the approve + deposit pair for a raw mUSD amount.
- *
- * @param messenger - Messenger used to resolve vault context.
- * @param amount - Deposit amount in mUSD base units.
- * @returns Nested calldata updates for the approve and deposit calls.
- */
-async function encodeDepositCalldata(
-  messenger: MoneyPayMessenger,
-  amount: bigint,
-): Promise<GetAmountDataResponse['updates']> {
-  const context = getMoneyPayContext(messenger);
-  if (!context) {
-    throw new Error(`${LOG_TAG} Money account deposit is not available`);
-  }
-
-  const { vaultConfig, provider } = context;
-  const { approveTx, depositTx } = await buildMoneyAccountDepositBatch({
-    amount,
-    chainId: vaultConfig.chainId,
-    boringVault: vaultConfig.boringVault,
-    tellerAddress: vaultConfig.tellerAddress,
-    accountantAddress: vaultConfig.accountantAddress,
-    lensAddress: vaultConfig.lensAddress,
-    provider,
-  });
-
-  return [
-    { nestedTransactionIndex: 0, data: approveTx.params.data },
-    { nestedTransactionIndex: 1, data: depositTx.params.data },
-  ];
 }

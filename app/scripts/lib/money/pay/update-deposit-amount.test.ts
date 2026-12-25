@@ -1,22 +1,50 @@
-import { buildMoneyAccountDepositBatch } from '@metamask/money-account-utils';
+import { Interface } from '@ethersproject/abi';
+import {
+  buildMoneyAccountDepositBatch,
+  TELLER_ABI,
+} from '@metamask/money-account-utils';
+import { SUBSCRIPTION_STATUSES } from '@metamask/subscription-controller';
 import {
   TransactionStatus,
   TransactionType,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
+import type { TransactionData } from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/byte-utils';
+import { getVaultWhitelistSignature } from '../../transaction/sentinel-api';
 import {
   getMoneyAccountAmountData,
   updateMoneyAccountDepositAmount,
 } from './update-deposit-amount';
-import { createMoneyPayMessengerMock, VAULT_CONFIG_MOCK } from './test-mocks';
+import {
+  createMoneyPayMessengerMock,
+  createPlusSubscription,
+  MONEY_ACCOUNT_ADDRESS_MOCK,
+  PREMIUM_VAULT_CONFIG_MOCK,
+  VAULT_CONFIG_MOCK,
+  type PremiumCandidateMockOptions,
+} from './test-mocks';
 
 jest.mock('@metamask/money-account-utils', () => ({
   ...jest.requireActual('@metamask/money-account-utils'),
   buildMoneyAccountDepositBatch: jest.fn(),
 }));
+jest.mock('../../transaction/sentinel-api', () => ({
+  getVaultWhitelistSignature: jest.fn(),
+}));
 
 const buildDepositBatchMock = jest.mocked(buildMoneyAccountDepositBatch);
+const getVaultWhitelistSignatureMock = jest.mocked(getVaultWhitelistSignature);
+
+const VALID_BASE_DEPOSIT_DATA = new Interface(TELLER_ABI).encodeFunctionData(
+  'deposit',
+  [
+    VAULT_CONFIG_MOCK.underlyingToken,
+    '1000000',
+    '998000',
+    '0x0000000000000000000000000000000000000000',
+  ],
+) as Hex;
 
 const TRANSACTION_ID = 'deposit-amount-tx';
 const APPROVE_DATA = '0xaaa1' as Hex;
@@ -38,12 +66,15 @@ function getUpdateCallback(
   return options.callback;
 }
 
-function createDepositTransaction(): TransactionMeta {
+function createDepositTransaction(
+  overrides: Partial<TransactionMeta> = {},
+): TransactionMeta {
   return {
     id: TRANSACTION_ID,
+    chainId: VAULT_CONFIG_MOCK.chainId,
     status: TransactionStatus.unapproved,
     txParams: {
-      from: '0x4444444444444444444444444444444444444444',
+      from: MONEY_ACCOUNT_ADDRESS_MOCK,
       data: '0x',
     },
     nestedTransactions: [
@@ -65,13 +96,17 @@ function createDepositTransaction(): TransactionMeta {
         standard: 'erc20',
       },
     ],
+    ...overrides,
   } as unknown as TransactionMeta;
 }
 
-function setup(transactions: TransactionMeta[] = [createDepositTransaction()]) {
-  const updateTransactionMetadata = jest.fn((options: unknown) => {
+function setup(
+  transactions: TransactionMeta[] = [createDepositTransaction()],
+  options: PremiumCandidateMockOptions = {},
+) {
+  const updateTransactionMetadata = jest.fn((updateOptions: unknown) => {
     const { transactionId, callback } =
-      options as UpdateTransactionMetadataOptions;
+      updateOptions as UpdateTransactionMetadataOptions;
     const transaction = transactions.find(({ id }) => id === transactionId);
     if (!transaction) {
       throw new Error(`Transaction not found: ${transactionId}`);
@@ -80,6 +115,8 @@ function setup(transactions: TransactionMeta[] = [createDepositTransaction()]) {
     return transaction;
   });
   const mock = createMoneyPayMessengerMock({
+    remoteFeatureFlags: options.remoteFeatureFlags,
+    subscriptions: options.subscriptions,
     handlers: {
       'TransactionController:getState': () => ({ transactions }),
       'TransactionController:updateTransactionMetadata':
@@ -378,5 +415,229 @@ describe('getMoneyAccountAmountData', () => {
 
     expect(result).toStrictEqual({ updates: [] });
     expect(buildDepositBatchMock).not.toHaveBeenCalled();
+  });
+
+  describe('premium deposit routing', () => {
+    function setupPremiumCandidate() {
+      return setup([createDepositTransaction()], {
+        remoteFeatureFlags: {
+          moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+          moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+        },
+        subscriptions: [createPlusSubscription(SUBSCRIPTION_STATUSES.active)],
+      });
+    }
+
+    it('routes an eligible second-leg deposit to the premium teller with compliance calldata and target override', async () => {
+      const { messenger } = setupPremiumCandidate();
+      getVaultWhitelistSignatureMock.mockResolvedValueOnce({
+        eligible: true,
+        deadline: 1800000000,
+        signature: '0x1234',
+      });
+      buildDepositBatchMock.mockResolvedValueOnce({
+        approveTx: {
+          params: {
+            to: PREMIUM_VAULT_CONFIG_MOCK.underlyingToken,
+            data: APPROVE_DATA,
+            value: '0x0',
+          },
+          type: TransactionType.tokenMethodApprove,
+        },
+        depositTx: {
+          params: {
+            to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+            data: VALID_BASE_DEPOSIT_DATA,
+            value: '0x0',
+          },
+          type: TransactionType.moneyAccountDeposit,
+        },
+      });
+
+      const result = await getMoneyAccountAmountData(messenger, {
+        amount: '1000000',
+        secondLeg: true,
+        transaction: createDepositTransaction(),
+      });
+
+      expect(getVaultWhitelistSignatureMock).toHaveBeenCalledWith(
+        VAULT_CONFIG_MOCK.chainId,
+        MONEY_ACCOUNT_ADDRESS_MOCK,
+        '1000000',
+      );
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          amount: 1_000_000n,
+          boringVault: PREMIUM_VAULT_CONFIG_MOCK.boringVault,
+          tellerAddress: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+          accountantAddress: PREMIUM_VAULT_CONFIG_MOCK.accountantAddress,
+          lensAddress: PREMIUM_VAULT_CONFIG_MOCK.lensAddress,
+        }),
+      );
+      expect(result.updates[0]).toStrictEqual({
+        nestedTransactionIndex: 0,
+        data: APPROVE_DATA,
+      });
+      expect(result.updates[1]).toStrictEqual({
+        nestedTransactionIndex: 1,
+        data: expect.stringMatching(/^0x7bad3765/u),
+        to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+      });
+    });
+
+    it('falls back to the base teller when Sentinel returns ineligible', async () => {
+      const { messenger } = setupPremiumCandidate();
+      getVaultWhitelistSignatureMock.mockResolvedValueOnce({
+        eligible: false,
+      });
+
+      const result = await getMoneyAccountAmountData(messenger, {
+        amount: '1000000',
+        secondLeg: true,
+        transaction: createDepositTransaction(),
+      });
+
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          boringVault: VAULT_CONFIG_MOCK.boringVault,
+          tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
+        }),
+      );
+      expect(result).toStrictEqual({
+        updates: [
+          { nestedTransactionIndex: 0, data: APPROVE_DATA },
+          {
+            nestedTransactionIndex: 1,
+            data: DEPOSIT_DATA,
+            to: VAULT_CONFIG_MOCK.tellerAddress,
+          },
+        ],
+      });
+    });
+
+    it('stays on the base teller without calling Sentinel when secondLeg is not set', async () => {
+      const { messenger } = setupPremiumCandidate();
+
+      const result = await getMoneyAccountAmountData(messenger, {
+        amount: '1000000',
+        transaction: createDepositTransaction(),
+      });
+
+      expect(getVaultWhitelistSignatureMock).not.toHaveBeenCalled();
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
+        }),
+      );
+      expect(result).toStrictEqual({
+        updates: [
+          { nestedTransactionIndex: 0, data: APPROVE_DATA },
+          { nestedTransactionIndex: 1, data: DEPOSIT_DATA },
+        ],
+      });
+    });
+
+    it('stays on the base teller without calling Sentinel for max-amount deposits', async () => {
+      const { messenger } = setupPremiumCandidate();
+
+      const result = await getMoneyAccountAmountData(
+        messenger,
+        {
+          amount: '1000000',
+          secondLeg: true,
+          transaction: createDepositTransaction(),
+        },
+        { isMaxAmount: true } as TransactionData,
+      );
+
+      expect(getVaultWhitelistSignatureMock).not.toHaveBeenCalled();
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
+        }),
+      );
+      expect(result.updates[1]).toStrictEqual({
+        nestedTransactionIndex: 1,
+        data: DEPOSIT_DATA,
+        to: VAULT_CONFIG_MOCK.tellerAddress,
+      });
+    });
+
+    it('stays on the base teller without calling Sentinel when fiat orderId is on transaction metadata', async () => {
+      const { messenger } = setupPremiumCandidate();
+
+      const result = await getMoneyAccountAmountData(messenger, {
+        amount: '1000000',
+        secondLeg: true,
+        transaction: createDepositTransaction({
+          metamaskPay: { fiat: { orderId: 'fiat-order-1' } } as never,
+        }),
+      });
+
+      expect(getVaultWhitelistSignatureMock).not.toHaveBeenCalled();
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
+        }),
+      );
+      expect(result.updates[1].to).toBe(VAULT_CONFIG_MOCK.tellerAddress);
+    });
+
+    it('stays on the base teller without calling Sentinel when fiat orderId is on Pay transactionData', async () => {
+      const { messenger } = setupPremiumCandidate();
+
+      const result = await getMoneyAccountAmountData(
+        messenger,
+        {
+          amount: '1000000',
+          secondLeg: true,
+          transaction: createDepositTransaction(),
+        },
+        { fiatPayment: { orderId: 'fiat-order-2' } } as TransactionData,
+      );
+
+      expect(getVaultWhitelistSignatureMock).not.toHaveBeenCalled();
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
+        }),
+      );
+      expect(result.updates[1].to).toBe(VAULT_CONFIG_MOCK.tellerAddress);
+    });
+
+    it('throws without building a deposit when Sentinel fails', async () => {
+      const { messenger } = setupPremiumCandidate();
+      getVaultWhitelistSignatureMock.mockRejectedValueOnce(
+        new Error('Sentinel API: timeout'),
+      );
+
+      await expect(
+        getMoneyAccountAmountData(messenger, {
+          amount: '1000000',
+          secondLeg: true,
+          transaction: createDepositTransaction(),
+        }),
+      ).rejects.toThrow('Premium Deposit: Sentinel API: timeout');
+
+      expect(buildDepositBatchMock).not.toHaveBeenCalled();
+    });
+
+    it('stays on the base teller when the transaction is on another chain', async () => {
+      const { messenger } = setupPremiumCandidate();
+
+      const result = await getMoneyAccountAmountData(messenger, {
+        amount: '1000000',
+        secondLeg: true,
+        transaction: createDepositTransaction({ chainId: '0x1' }),
+      });
+
+      expect(getVaultWhitelistSignatureMock).not.toHaveBeenCalled();
+      expect(buildDepositBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
+        }),
+      );
+      expect(result.updates[1].to).toBe(VAULT_CONFIG_MOCK.tellerAddress);
+    });
   });
 });

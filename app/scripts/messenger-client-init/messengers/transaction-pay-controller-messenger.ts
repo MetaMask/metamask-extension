@@ -16,6 +16,7 @@ import type {
   NetworkControllerGetNetworkClientByIdAction,
 } from '@metamask/network-controller';
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
+import type { SubscriptionControllerGetStateAction } from '@metamask/subscription-controller';
 import type {
   TransactionControllerAddTransactionBatchAction,
   TransactionControllerGetNonceLockAction,
@@ -93,6 +94,7 @@ type InitMessengerActions =
   | NetworkControllerFindNetworkClientIdByChainIdAction
   | NetworkControllerGetNetworkClientByIdAction
   | RemoteFeatureFlagControllerGetStateAction
+  | SubscriptionControllerGetStateAction
   | TransactionControllerAddTransactionBatchAction;
 
 type InitMessengerEvents = TransactionControllerUnapprovedTransactionAddedEvent;
@@ -126,6 +128,7 @@ export function getTransactionPayControllerInitMessenger(
       'NetworkController:findNetworkClientIdByChainId',
       'NetworkController:getNetworkClientById',
       'RemoteFeatureFlagController:getState',
+      'SubscriptionController:getState',
       'TransactionController:addTransactionBatch',
       'TransactionController:getNonceLock',
       'TransactionController:getState',
