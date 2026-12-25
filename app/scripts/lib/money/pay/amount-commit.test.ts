@@ -3,6 +3,7 @@ import type {
   TransactionMeta,
 } from '@metamask/transaction-controller';
 import {
+  generateEIP7702BatchTransaction,
   TransactionStatus,
   TransactionType,
 } from '@metamask/transaction-controller';
@@ -270,11 +271,15 @@ describe('commitWithdrawBatchCalls', () => {
       () => true,
     );
 
+    const from = transaction.txParams.from as Hex;
     expect(estimateGas).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: transaction.txParams.from,
-        to: transaction.txParams.from,
-        data: transaction.txParams.data,
+        from,
+        to: from,
+        data: generateEIP7702BatchTransaction(from, [
+          WITHDRAW_CALL_PREMIUM,
+          TRANSFER_CALL,
+        ]).data,
       }),
       undefined,
       NETWORK_CLIENT_ID_MOCK,

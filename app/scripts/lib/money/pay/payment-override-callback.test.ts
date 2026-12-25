@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import {
   TransactionStatus,
   type AuthorizationList,
@@ -212,14 +213,17 @@ describe('getPaymentOverrideData', () => {
     );
   });
 
-  it('omits premiumVaultConfig when absent or configured for a different chain', async () => {
+  it.each([
+    { case: 'absent', premiumConfig: undefined },
+    {
+      case: 'configured for a different chain',
+      premiumConfig: { ...PREMIUM_VAULT_CONFIG_MOCK, chainId: '0x1' },
+    },
+  ])('omits premiumVaultConfig when $case', async ({ premiumConfig }) => {
     const { messenger } = createMoneyPayMessengerMock({
       remoteFeatureFlags: {
         moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
-        moneyAccountPremiumVaultConfig: {
-          ...PREMIUM_VAULT_CONFIG_MOCK,
-          chainId: '0x1',
-        },
+        moneyAccountPremiumVaultConfig: premiumConfig,
       },
     });
 

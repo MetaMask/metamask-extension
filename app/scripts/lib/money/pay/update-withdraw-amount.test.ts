@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import { Interface } from '@ethersproject/abi';
 import { buildMoneyAccountMultiVaultWithdrawBatch } from '@metamask/money-account-utils';
 import {
@@ -350,31 +351,37 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     expect(tx.gasLimitNoBuffer).toBeUndefined();
   });
 
-  it('passes undefined premiumVaultConfig when missing or on a different chain', async () => {
-    const { messenger } = setup({
-      remoteFeatureFlags: {
-        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
-        moneyAccountPremiumVaultConfig: {
-          ...PREMIUM_VAULT_CONFIG_MOCK,
-          chainId: '0x1',
+  it.each([
+    { case: 'absent', premiumConfig: undefined },
+    {
+      case: 'configured for a different chain',
+      premiumConfig: { ...PREMIUM_VAULT_CONFIG_MOCK, chainId: '0x1' },
+    },
+  ])(
+    'passes undefined premiumVaultConfig when $case',
+    async ({ premiumConfig }) => {
+      const { messenger } = setup({
+        remoteFeatureFlags: {
+          moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+          moneyAccountPremiumVaultConfig: premiumConfig,
         },
-      },
-    });
+      });
 
-    await updateMoneyAccountWithdrawAmount(
-      messenger,
-      TRANSACTION_ID,
-      '1',
-      ACCOUNT_OVERRIDE,
-    );
+      await updateMoneyAccountWithdrawAmount(
+        messenger,
+        TRANSACTION_ID,
+        '1',
+        ACCOUNT_OVERRIDE,
+      );
 
-    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        baseVaultConfig: VAULT_CONFIG_MOCK,
-        premiumVaultConfig: undefined,
-      }),
-    );
-  });
+      expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          baseVaultConfig: VAULT_CONFIG_MOCK,
+          premiumVaultConfig: undefined,
+        }),
+      );
+    },
+  );
 
   it('encodes for a locked hardware recipient without calling any keyring', async () => {
     const lockedKeyring = jest.fn(() => {
