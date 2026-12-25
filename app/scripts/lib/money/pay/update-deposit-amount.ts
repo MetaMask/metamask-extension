@@ -65,6 +65,8 @@ function isExcludedFromPremiumRoute(
  * @param request.transaction - Transaction whose nested vault calls are re-encoded.
  * @param transactionData - Optional TransactionPayController state for the transaction.
  * @returns Nested calldata updates, or empty when this is not a deposit.
+ * @throws If the vault context is unavailable, building the deposit batch
+ * fails, or Sentinel authorization fails (prefixed `Premium Deposit: `).
  */
 export async function getMoneyAccountAmountData(
   messenger: MoneyPayMessenger,

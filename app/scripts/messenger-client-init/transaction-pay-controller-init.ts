@@ -4,6 +4,7 @@ import {
   TransactionPayController,
   TransactionPayControllerMessenger,
   TransactionPayStrategy,
+  type TransactionData,
 } from '@metamask/transaction-pay-controller';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import type { Hex } from '@metamask/byte-utils';
@@ -394,10 +395,18 @@ function subscribeWithdrawTransferSync(
   );
 }
 
+/**
+ * Reads the Pay state of one transaction. The state is optional-chained
+ * because tests mock the controller without it.
+ *
+ * @param messengerClient - TransactionPayController to read state from.
+ * @param transactionId - Transaction id.
+ * @returns The transaction's Pay state, or `undefined` if there is none.
+ */
 function getPayTransactionData(
   messengerClient: TransactionPayController,
   transactionId: string,
-): TransactionPayController['state']['transactionData'][string] | undefined {
+): TransactionData | undefined {
   return messengerClient.state?.transactionData?.[transactionId];
 }
 
