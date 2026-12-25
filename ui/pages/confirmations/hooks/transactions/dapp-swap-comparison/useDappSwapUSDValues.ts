@@ -1,6 +1,6 @@
 import { BigNumber } from 'bignumber.js';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { getNativeAssetForChainId } from '@metamask/bridge-controller';
 import { CHAIN_IDS, TransactionMeta } from '@metamask/transaction-controller';
 import { useCallback } from 'react';

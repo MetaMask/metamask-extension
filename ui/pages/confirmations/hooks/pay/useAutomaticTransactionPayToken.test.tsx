@@ -8,7 +8,7 @@ import {
   PaymentOverride,
   type TransactionPayRequiredToken,
 } from '@metamask/transaction-pay-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { ConfirmContext } from '../../context/confirm';
 import { Asset } from '../../types/send';
 import { useIsHardwareWalletAccount } from '../../../../hooks/useIsHardwareWalletAccount';

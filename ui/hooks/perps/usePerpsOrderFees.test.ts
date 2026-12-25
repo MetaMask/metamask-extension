@@ -454,6 +454,29 @@ describe('usePerpsOrderFees', () => {
       },
     );
 
+    it('keeps a partial subscription quote over a higher rewards lookup', async () => {
+      const quote = makeFeeResult({
+        feeSource: 'subscription',
+        metamaskFeeDiscountBips: 3333,
+        undiscountedMetamaskFeeRate: 0.001,
+        metamaskFeeRate: 0.00066,
+        feeRate: 0.00025 + 0.00066,
+      });
+      setBackgroundResponses({ feeResponse: quote, discountBips: 6500 });
+      const { result } = renderHook(() =>
+        usePerpsOrderFees({
+          symbol: 'BTC',
+          orderType: 'market',
+          amount: '1000',
+        }),
+      );
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.metamaskFeeRateDiscountPercentage).toBe(33.33);
+      expect(result.current.originalMetamaskFeeRate).toBe(0.001);
+      expect(result.current.undiscountedFeeRate).toBe(0.00125);
+      expect(result.current.feeResult).toEqual(quote);
+    });
+
     it.each([
       { feeSource: 'default' as const, metamaskFeeDiscountBips: 0 },
       { feeSource: 'rewards' as const, metamaskFeeDiscountBips: 0 },

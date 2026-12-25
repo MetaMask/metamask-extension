@@ -1,4 +1,4 @@
-import { assert, type Json } from '@metamask/utils';
+import { assert, type Json } from '@metamask/type-utils';
 import type { WalletOptions } from '@metamask/wallet';
 import {
   ClientConfigApiService,

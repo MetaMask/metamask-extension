@@ -6,6 +6,8 @@ import { getCleanAppState } from '../../helpers';
 import { Anvil } from '../../seeder/anvil';
 import { Driver } from '../../webdriver/driver';
 import { reloadExtension } from '../../tests/state-persistence/helpers';
+import { waitUntilAccountTreeSyncIdle } from './add-account.flow';
+import { switchToNetworkFromNetworkSelect } from './network.flow';
 
 const LOCK_TO_LOGIN_PAGE_TIMEOUT = 30000;
 
@@ -89,6 +91,31 @@ export const login = async (
   if (options?.waitForSignIn) {
     await waitForSignIn(driver);
   }
+};
+
+/**
+ * Logs in without validating the balance, waits for the account tree to finish
+ * syncing, scopes the asset list to the given network and returns the home
+ * page. Non-EVM networks stay disabled until the account group has synced, so
+ * the sync wait must come before the switch. Use it for specs that start from
+ * a funded wallet on a single network.
+ *
+ * @param driver - The webdriver instance.
+ * @param network - The display name of the network to switch to, or its CAIP
+ * chain id, e.g. `eip155:1`.
+ * @returns The home page, ready for interaction.
+ */
+export const loginAndSwitchToNetwork = async (
+  driver: Driver,
+  network: string,
+): Promise<HomePage> => {
+  await login(driver, { validateBalance: false });
+  await waitUntilAccountTreeSyncIdle(driver);
+  await switchToNetworkFromNetworkSelect(driver, network);
+
+  const homePage = new HomePage(driver);
+  await homePage.checkPageIsLoaded();
+  return homePage;
 };
 
 /**

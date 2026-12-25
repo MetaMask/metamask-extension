@@ -1,5 +1,5 @@
 import type { KeyringAccountType } from '@metamask/keyring-api';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { MUSD_TOKEN_ADDRESS } from '../../components/app/musd/constants';
 import { CHAIN_IDS } from '../../../shared/constants/chain-ids';
 import {

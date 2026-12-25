@@ -1,15 +1,16 @@
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { useCallback, useState } from 'react';
 
-import { NATIVE_TOKEN_ADDRESS } from '../../../../shared/constants/transaction';
 import { useAsyncResult } from '../../../hooks/useAsync';
 import { forceUpdateMetamaskState } from '../../../store/actions';
 import { updateSelectedGasFeeToken } from '../../../store/controller-actions/transaction-controller';
 import { useConfirmContext } from '../context/confirm';
+import { getAutomaticGasFeeTokenAddress } from '../utils/gas-fee-token';
 import { useDispatch } from '../../../store/hooks';
 import { useIsGaslessSupported } from './gas/useIsGaslessSupported';
 import { useHasInsufficientBalance } from './useHasInsufficientBalance';
 import { useTransactionEventFragment } from './useTransactionEventFragment';
+import { useIsMaxTokenFeePending } from './send/useIsMaxTokenFeePending';
 
 export function useAutomaticGasFeeTokenSelect() {
   const dispatch = useDispatch();
@@ -26,6 +27,9 @@ export function useAutomaticGasFeeTokenSelect() {
   const { hasInsufficientBalance, isNativeBalanceKnown } =
     useHasInsufficientBalance();
   const { updateTransactionEventFragment } = useTransactionEventFragment();
+  // A max token send may still reduce its amount, which changes the
+  // gas fee tokens on offer, so wait for the final simulation.
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
 
   const {
     gasFeeTokens,
@@ -34,14 +38,11 @@ export function useAutomaticGasFeeTokenSelect() {
     excludeNativeTokenForFee,
   } = transactionMeta;
 
-  let firstGasFeeTokenAddress = gasFeeTokens?.[0]?.tokenAddress;
-
-  if (
-    (!isSmartTransaction || excludeNativeTokenForFee) &&
-    firstGasFeeTokenAddress === NATIVE_TOKEN_ADDRESS
-  ) {
-    firstGasFeeTokenAddress = gasFeeTokens?.[1]?.tokenAddress;
-  }
+  const firstGasFeeTokenAddress = getAutomaticGasFeeTokenAddress({
+    gasFeeTokens,
+    isSmartTransaction,
+    excludeNativeTokenForFee,
+  });
 
   const selectFirstToken = useCallback(async () => {
     await updateSelectedGasFeeToken(transactionId, firstGasFeeTokenAddress);
@@ -77,7 +78,12 @@ export function useAutomaticGasFeeTokenSelect() {
       hasSelectedGasFeeTokenNotInList);
 
   useAsyncResult(async () => {
-    if (!gasFeeTokens || !transactionId || !firstCheck) {
+    if (
+      !gasFeeTokens ||
+      !transactionId ||
+      !firstCheck ||
+      isMaxTokenFeePending
+    ) {
       return;
     }
 
@@ -110,6 +116,7 @@ export function useAutomaticGasFeeTokenSelect() {
     selectFirstToken,
     firstCheck,
     gasFeeTokens,
+    isMaxTokenFeePending,
     transactionId,
     updateTransactionEventFragment,
     firstGasFeeTokenAddress,

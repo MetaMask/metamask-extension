@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { BigNumber } from 'bignumber.js';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { QuoteResponseV1, TxData } from '@metamask/bridge-controller';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { useEffect, useMemo } from 'react';

@@ -10,7 +10,7 @@ import {
   TransactionPaySourceAmount,
   type TransactionPayTotals,
 } from '@metamask/transaction-pay-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { ConfirmContext } from '../../context/confirm';
 import {
   useIsTransactionPayQuotePending,
@@ -97,6 +97,8 @@ function createWrapper(
     setIsScrollToBottomCompleted: jest.fn(),
     isAmountPending,
     setIsAmountPending: jest.fn(),
+    setMaxTokenFeeAdjustment: jest.fn(),
+    setMaxTokenFeeSettled: jest.fn(),
   };
 
   return ({ children }: { children: React.ReactNode }) => (

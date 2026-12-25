@@ -52,9 +52,6 @@
   "SrpListShowSingleAccount": {
     "message": "Show 1 account"
   },
-  "about": {
-    "message": "About"
-  },
   "aboutMetaMask": {
     "message": "About MetaMask"
   },
@@ -1332,8 +1329,8 @@
   "add_device_error_title": {
     "message": "Couldn't add to mobile"
   },
-  "add_device_success_title": {
-    "message": "Continue in MetaMask mobile"
+  "add_device_success_description": {
+    "message": "Continue in the MetaMask mobile app."
   },
   "add_device_syncing_desc": {
     "message": "Sending your selected accounts to MetaMask mobile."
@@ -1356,6 +1353,9 @@
   "addedProtectionDescription": {
     "message": "Because you're interacting with an unknown address, protection can prevent some malicious transactions."
   },
+  "addedProtectionDescriptionRevoke": {
+    "message": "Added protection makes malicious contracts fail if they try to change your estimated balance. Any approval granted in this transaction to spend your balance later is also revoked."
+  },
   "addedProtectionIncludesNetworkFee": {
     "message": "Includes $1 for added protection",
     "description": "$1 is the added-protection fee amount in the user's selected fiat currency."
@@ -1368,6 +1368,9 @@
   },
   "addedProtectionTooltip": {
     "message": "If the final transaction doesn't match this preview, it won't go through. You only pay the network fee."
+  },
+  "addedProtectionTooltipRevoke": {
+    "message": "If the final transaction doesn't match this preview, it won't go through. Approvals this transaction grants are reset to zero at the end. You only pay the network fee."
   },
   "additionalNetworks": {
     "message": "Additional networks"
@@ -1540,6 +1543,9 @@
   },
   "alertMessageGasLimitBelowMinimum": {
     "message": "To continue with this transaction, you’ll need to increase the gas limit to 12000 or higher."
+  },
+  "alertMessageGasLimitTooLow": {
+    "message": "This site is suggesting a gas limit below the estimated gas needed. Update the gas limit to avoid transaction failure."
   },
   "alertMessageInsufficientBalanceWithNativeCurrency": {
     "message": "You do not have enough $1 in your account to pay for network fees."
@@ -1734,6 +1740,13 @@
   "apply": {
     "message": "Apply"
   },
+  "approvalResetAll": {
+    "message": "Revoke all"
+  },
+  "approvalResetTitle": {
+    "message": "Revoke $1",
+    "description": "$1 is the token symbol whose approval is reset to zero."
+  },
   "approve": {
     "message": "Approve spend limit"
   },
@@ -1816,9 +1829,6 @@
     "message": "Get 4% back on trades with a MetaMask referral code.",
     "description": "The subtitle of the AsterDEX referral confirmation screen"
   },
-  "attemptToCancelSwapForFree": {
-    "message": "Attempt to cancel swap for free"
-  },
   "attributes": {
     "message": "Attributes"
   },
@@ -1860,9 +1870,6 @@
   },
   "available": {
     "message": "available"
-  },
-  "average": {
-    "message": "Average"
   },
   "back": {
     "message": "Back"
@@ -1933,8 +1940,21 @@
   "balance": {
     "message": "Balance"
   },
+  "balanceBreakdownErrorAccessibilityLabel": {
+    "message": "Balance data unavailable"
+  },
+  "balanceBreakdownErrorDescription": {
+    "message": "There was an error fetching data for $1. Please try again later.",
+    "description": "$1 is the name of the product whose balance failed to load, such as Money, Tokens or Perps"
+  },
+  "balanceBreakdownErrorTitle": {
+    "message": "Unable to load balance"
+  },
   "balanceOutdated": {
     "message": "Balance may be outdated"
+  },
+  "balanceUnavailable": {
+    "message": "Balance unavailable"
   },
   "baseFee": {
     "message": "Base fee"
@@ -2118,10 +2138,6 @@
   "blockExplorerAssetAction": {
     "message": "Asset",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
-  },
-  "blockExplorerSwapAction": {
-    "message": "Swap",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
   },
   "blockExplorerUrl": {
     "message": "Block explorer URL"
@@ -3324,9 +3340,6 @@
   "customTokenWarningInTokenDetectionNetwork": {
     "message": "Anyone can create a token, including creating fake versions of existing tokens. Learn about $1"
   },
-  "customerSupport": {
-    "message": "customer support"
-  },
   "dappSuggested": {
     "message": "Site suggested"
   },
@@ -3428,6 +3441,12 @@
   },
   "deepLinkQrPredictTitle": {
     "message": "Open Prediction Markets on mobile"
+  },
+  "deepLinkQrRecurringSwapsDescription": {
+    "message": "Recurring swaps are available on MetaMask mobile. Scan this code with your mobile device to use them."
+  },
+  "deepLinkQrRecurringSwapsTitle": {
+    "message": "Open Recurring swaps on mobile"
   },
   "deepLinkQrTrendingDescription": {
     "message": "Explore is available on MetaMask mobile. Scan this code with your mobile device to use it."
@@ -3918,10 +3937,6 @@
   },
   "enableSmartContractAccountDescription": {
     "message": "Unlock faster transactions, lower network fees, and added security on supported networks."
-  },
-  "enableToken": {
-    "message": "enable $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "enabled": {
     "message": "Enabled"
@@ -5341,9 +5356,6 @@
   "mainnetToken": {
     "message": "This address matches a known Ethereum Mainnet token address. Recheck the contract address and network for the token you are trying to add."
   },
-  "makeAnotherSwap": {
-    "message": "Create a new swap"
-  },
   "makeSmartContractsEasier": {
     "message": "Make smart contracts easier to read"
   },
@@ -5454,6 +5466,10 @@
     "message": "AI generated",
     "description": "Footer disclaimer on the market insights entry card"
   },
+  "marketInsightsSourcesTitle": {
+    "message": "News sources",
+    "description": "Title of the trend sources section in the market insights sources modal"
+  },
   "marketInsightsTimeAgoDays": {
     "message": "$1d ago",
     "description": "Relative age of a market insights report in days. $1 is the number of days"
@@ -5505,6 +5521,10 @@
     "message": "Use $1 for fast processing at current market price.",
     "description": "$1 is key 'medium' (text: 'Market') separated here so that it can be passed in with bold font-weight"
   },
+  "membershipMemberBadge": {
+    "message": "Member",
+    "description": "Label for an Orange membership fee discount."
+  },
   "memo": {
     "message": "memo"
   },
@@ -5544,9 +5564,6 @@
   },
   "metamaskSwap": {
     "message": "MetaMask Swap"
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "MetaMask Swaps is undergoing maintenance. Check back later."
   },
   "metamaskVersion": {
     "message": "MetaMask Version"
@@ -6091,6 +6108,14 @@
   "moneyApy": {
     "message": "$1 APY"
   },
+  "moneyApyDowngradingPill": {
+    "message": "Moving to standard APY",
+    "description": "Status pill shown on Money Home while funds are migrating from the Premium vault back to the standard vault."
+  },
+  "moneyApyUpgradingPill": {
+    "message": "Upgrading to Premium APY",
+    "description": "Status pill shown on Money Home while subscriber funds are migrating from the standard vault to the Premium vault."
+  },
   "moneyBalanceInfoBody": {
     "message": "Your dollar-backed mUSD balance that's always earning. We don't calculate this into your total account balance."
   },
@@ -6237,6 +6262,12 @@
   "moneyFundDescriptionWithApy": {
     "message": "Fund your Money account and watch your balance grow with up to $1 APY."
   },
+  "moneyGeoBlockDescription": {
+    "message": "Money is not available in your region."
+  },
+  "moneyGeoBlockTitle": {
+    "message": "Money unavailable"
+  },
   "moneyGetApy": {
     "message": "Get $1 APY",
     "description": "Token list row CTA that opens a Money account deposit. $1 is the Money account vault APY including the percent sign, e.g. \"6%\""
@@ -6244,12 +6275,18 @@
   "moneyHomeApyTooltip": {
     "message": "The rate shown is the current Annual Percentage Yield (APY). APY is variable and is not guaranteed."
   },
+  "moneyHomeApyTooltipDowngrading": {
+    "message": "Your funds are moving to the standard vault. The APY shown is for the vault your funds are in right now."
+  },
   "moneyHomeApyTooltipEarning": {
     "message": "Your Money account earns up to $1 APY automatically.",
     "description": "$1 is the current Money Account vault APY, e.g. \"6%\"."
   },
   "moneyHomeApyTooltipPoweredBy": {
     "message": "Money account is powered by Monad."
+  },
+  "moneyHomeApyTooltipUpgrading": {
+    "message": "Your funds are moving to the Premium vault. The APY shown is for the vault your funds are in right now."
   },
   "moneyHowItWorks": {
     "message": "How it works"
@@ -6279,10 +6316,10 @@
     "message": "How much can I earn with a MetaMask Money account?"
   },
   "moneyHowItWorksFaqControlsAnswer": {
-    "message": "You! MetaMask is a self-custodial wallet, meaning only the account holder's Private Keys control it. MetaMask can't access, freeze, or move your funds. This is what distinguishes us from traditional bank accounts and custodial crypto platforms—there's no third party holding your funds."
+    "message": "You do. MetaMask is self-custodial, so MetaMask can't access, freeze, or move your funds. That's what sets us apart from banks and custodial crypto platforms. No third party holds your funds. MetaMask Money is tied to your primary Secret Recovery Phrase, so back it up and keep it somewhere safe. Importing an account with a Private Key won't restore MetaMask Money. If you lose your primary Secret Recovery Phrase, you lose access to your MetaMask Money funds."
   },
   "moneyHowItWorksFaqControlsQuestion": {
-    "message": "Who controls my MetaMask Money account?"
+    "message": "Who controls my funds in MetaMask Money?"
   },
   "moneyHowItWorksFaqCountriesAnswer": {
     "message": "Most places! We currently aren't available in the UK and countries on the USA sanctions list."
@@ -6314,6 +6351,22 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "What is a MetaMask Money account?"
+  },
+  "moneyHowItWorksFaqPrimarySrpAnswer": {
+    "message": "MetaMask Money is tied to your primary Secret Recovery Phrase. That's the first one in your wallet: the one you created or imported when you first set up MetaMask. Adding funds from an account on a different Secret Recovery Phrase doesn't change this. Back up your primary Secret Recovery Phrase and keep it somewhere safe. If you lose it, you lose access to your MetaMask Money funds.",
+    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
+  },
+  "moneyHowItWorksFaqPrimarySrpQuestion": {
+    "message": "Which Secret Recovery Phrase is MetaMask Money tied to?",
+    "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
+  },
+  "moneyHowItWorksFaqReinstallAnswer": {
+    "message": "MetaMask Money only shows funds for your primary Secret Recovery Phrase. If you restored your wallet with a different one first, you'll see a different MetaMask Money. To get your balance back, reinstall MetaMask and import your primary Secret Recovery Phrase first. Importing an account with a Private Key won't restore MetaMask Money.",
+    "description": "Answer explaining how to restore a MetaMask Money balance by reinstalling MetaMask and importing the primary Secret Recovery Phrase first."
+  },
+  "moneyHowItWorksFaqReinstallQuestion": {
+    "message": "I reinstalled MetaMask and my MetaMask Money balance is gone. What happened?",
+    "description": "Question about a missing MetaMask Money balance after reinstalling MetaMask."
   },
   "moneyHowItWorksFaqSafeAnswer": {
     "message": "Yes, but like all DeFi products, it carries risk. It's a self-custodial wallet, meaning you have full control over your account with your Private Keys.\n\nRisks include smart-contract failures, protocol exploits, liquidity shortages, third-party failures, and legal or regulatory restrictions. The Money account isn't insured by the FDIC or any government agency. There is a risk of loss."
@@ -6357,6 +6410,9 @@
   },
   "moneyMeetMusd": {
     "message": "Meet mUSD"
+  },
+  "moneyMemberBadgeLabel": {
+    "message": "Member"
   },
   "moneyMfaReadOnlyBannerDescription": {
     "message": "You turned on extra security in MetaMask mobile. To add funds or withdraw, use your mobile app."
@@ -7210,9 +7266,6 @@
   },
   "off": {
     "message": "Off"
-  },
-  "offlineForMaintenance": {
-    "message": "Offline for maintenance"
   },
   "ok": {
     "message": "Ok"
@@ -9187,10 +9240,6 @@
   "personalAddressDetected": {
     "message": "Personal address detected. Input the token contract address."
   },
-  "pin": {
-    "message": "Pin",
-    "description": "Pin label used in multichain account menu"
-  },
   "pinMetaMask": {
     "message": "Pin the MetaMask extension"
   },
@@ -9391,24 +9440,36 @@
     "description": "$1 is the number of accounts in a wallet"
   },
   "qrSyncAccountImportedDescription": {
-    "message": "$1 account imported to MetaMask mobile",
-    "description": "$1 is the number of imported accounts"
+    "message": "$1 account added",
+    "description": "$1 is the number of accounts added to MetaMask mobile. Shown as the success screen title."
   },
   "qrSyncAccountsImportedDescription": {
-    "message": "$1 accounts imported to MetaMask mobile",
-    "description": "$1 is the number of imported accounts"
+    "message": "$1 accounts added",
+    "description": "$1 is the number of accounts added to MetaMask mobile. Shown as the success screen title."
   },
   "qrSyncImportAccountsCta": {
     "message": "Import accounts",
     "description": "Primary action on the account selection screen"
   },
+  "qrSyncSelectHdWalletRequired": {
+    "message": "Select at least one wallet to continue.",
+    "description": "Shown on the QR sync account selection screen when the mobile device has not completed onboarding and only private-key accounts are selected"
+  },
   "qrSyncSelectionSummary": {
     "message": "$1 wallets · $2 accounts selected",
     "description": "$1 is the selected wallet count and $2 is the selected account count"
   },
+  "qrSyncSelectionSummaryAccountsOnly": {
+    "message": "$1 accounts selected",
+    "description": "$1 is the selected account count. Shown when only imported private-key accounts are selected and no wallet is counted"
+  },
   "qrSyncSelectionSummaryOneAccount": {
     "message": "$1 wallets · $2 account selected",
     "description": "$1 is the selected wallet count and $2 is the selected account count"
+  },
+  "qrSyncSelectionSummaryOneAccountOnly": {
+    "message": "$1 account selected",
+    "description": "$1 is the selected account count. Shown when only one imported private-key account is selected and no wallet is counted"
   },
   "qrSyncSelectionSummaryOneWallet": {
     "message": "$1 wallet · $2 accounts selected",
@@ -10699,9 +10760,6 @@
   },
   "sendSelectReceiveAsset": {
     "message": "Select asset to receive"
-  },
-  "sendSelectSendAsset": {
-    "message": "Select asset to send"
   },
   "sendToPerps": {
     "message": "Send to Perps"
@@ -12077,56 +12135,8 @@
   "strong": {
     "message": "Strong"
   },
-  "stxCancelled": {
-    "message": "Swap would have failed"
-  },
-  "stxCancelledDescription": {
-    "message": "Your transaction would have failed and was cancelled to protect you from paying unnecessary network fees."
-  },
-  "stxCancelledSubDescription": {
-    "message": "Try your swap again. We’ll be here to protect you against similar risks next time."
-  },
-  "stxFailure": {
-    "message": "Swap failed"
-  },
-  "stxFailureDescription": {
-    "message": "Sudden market changes can cause failures. If the problem persists, please reach out to $1.",
-    "description": "This message is shown to a user if their swap fails. The $1 will be replaced by support.metamask.com"
-  },
   "stxOptInDescriptionV2": {
     "message": "Turn on Smart Transactions for more reliable and secure transactions. $1"
-  },
-  "stxPendingPrivatelySubmittingSwap": {
-    "message": "Privately submitting your Swap..."
-  },
-  "stxPendingPubliclySubmittingSwap": {
-    "message": "Publicly submitting your Swap..."
-  },
-  "stxSuccess": {
-    "message": "Swap complete!"
-  },
-  "stxSuccessDescription": {
-    "message": "Your $1 is now available.",
-    "description": "$1 is a token symbol, e.g. ETH"
-  },
-  "stxSwapCompleteIn": {
-    "message": "Swap will complete in <",
-    "description": "'<' means 'less than', e.g. Swap will complete in < 2:59"
-  },
-  "stxTryingToCancel": {
-    "message": "Trying to cancel your transaction..."
-  },
-  "stxUnknown": {
-    "message": "Status unknown"
-  },
-  "stxUnknownDescription": {
-    "message": "A transaction has been successful but we’re unsure what it is. This may be due to submitting another transaction while this swap was processing."
-  },
-  "stxUserCancelled": {
-    "message": "Swap cancelled"
-  },
-  "stxUserCancelledDescription": {
-    "message": "Your transaction has been cancelled and you did not pay any unnecessary network fees."
   },
   "submit": {
     "message": "Submit"
@@ -12185,85 +12195,20 @@
   "swapConfirmWithHwWallet": {
     "message": "Confirm with your hardware wallet"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "In the Ethereum app on your Ledger, go to \"Settings\" and allow contract data. Then, try your swap again."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Contract data is not enabled on your Ledger"
-  },
-  "swapCustom": {
-    "message": "custom"
-  },
   "swapDecentralizedExchange": {
     "message": "Decentralized exchange"
   },
   "swapDirectContract": {
     "message": "Direct contract"
   },
-  "swapEditLimit": {
-    "message": "Edit limit"
-  },
-  "swapEnableDescription": {
-    "message": "This is required and gives MetaMask permission to swap your $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "This will $1 for swapping",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Swap failed"
-  },
-  "swapFetchingQuoteNofN": {
-    "message": "Fetching quote $1 of $2",
-    "description": "A count of possible quotes shown to the user while they are waiting for quotes to be fetched. $1 is the number of quotes already loaded, and $2 is the total number of resources that we check for quotes. Keep in mind that not all resources will have a quote for a particular swap."
-  },
-  "swapFetchingQuotes": {
-    "message": "Fetching quotes..."
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hmmm... something went wrong. Try again, or if errors persist, contact customer support."
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Error fetching quotes"
-  },
-  "swapGasFeesExplanation": {
-    "message": "MetaMask doesn't make money from network fees. These fees are estimates and can change based on how busy the network is and how complex a transaction is. Learn more $1.",
-    "description": "$1 is a link (text in link can be found at 'swapGasFeesSummaryLinkText')"
-  },
-  "swapGasFeesExplanationLinkText": {
-    "message": "here",
-    "description": "Text for link in swapGasFeesExplanation"
   },
   "swapGasFeesSponsored": {
     "message": "Paid by MetaMask"
   },
   "swapGasFeesSponsoredExplanation": {
     "message": "This network fee is paid by MetaMask, so you can transact without $1 in your account."
-  },
-  "swapIncludesMMFee": {
-    "message": "Includes a $1% MetaMask fee.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapLearnMore": {
-    "message": "Learn more about Swaps"
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "The fee of $1% is automatically factored into this quote. You pay it in exchange for a license to use MetaMask's liquidity provider information aggregation software.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 quotes.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Please request new quotes to get the latest rates."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Quotes timeout"
-  },
-  "swapQuotesNotAvailableDescription": {
-    "message": "This trade route isn't available right now. Try changing the amount, network, or token and we'll find the best option."
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "No quotes available"
@@ -12280,10 +12225,6 @@
   "swapSlippageCappedDescription": {
     "message": "Slippage tolerance was capped at 100%."
   },
-  "swapSlippageHighDescription": {
-    "message": "The slippage entered ($1%) is considered very high and may result in a bad rate",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageHighTitle": {
     "message": "High slippage"
   },
@@ -12294,30 +12235,8 @@
   "swapSlippageLowTitle": {
     "message": "Low slippage"
   },
-  "swapSlippageNegativeDescription": {
-    "message": "Slippage must be greater or equal to zero"
-  },
-  "swapSlippageNegativeTitle": {
-    "message": "Increase slippage to continue"
-  },
-  "swapSlippageOverLimitDescription": {
-    "message": "Slippage tolerance must be 15% or less. Anything higher will result in a bad rate."
-  },
-  "swapSlippageOverLimitTitle": {
-    "message": "Very high slippage"
-  },
-  "swapSlippagePercent": {
-    "message": "$1%",
-    "description": "$1 is the amount of % for slippage"
-  },
   "swapSlippageTooltip": {
     "message": "If the price changes between the time your order is placed and confirmed it’s called “slippage”. Your swap will automatically cancel if slippage exceeds your “slippage tolerance” setting."
-  },
-  "swapSlippageZeroDescription": {
-    "message": "There are fewer zero-slippage quote providers which will result in a less competitive quote."
-  },
-  "swapSlippageZeroTitle": {
-    "message": "Sourcing zero-slippage providers"
   },
   "swapSuggestedGasSettingToolTipMessage": {
     "message": "Swaps are complex and time sensitive transactions. We recommend this network fee for a good balance between cost and confidence of a successful Swap."
@@ -12398,9 +12317,6 @@
   "terms": {
     "message": "Terms of Use"
   },
-  "termsOfService": {
-    "message": "Terms of service"
-  },
   "termsOfUseAgree": {
     "message": "Agree"
   },
@@ -12461,6 +12377,12 @@
   },
   "tokenContractAddressCopied": {
     "message": "Token address copied"
+  },
+  "tokenContractAddressCopiedToastDescription": {
+    "message": "This address is a token contract address. If you send tokens to this address, you will lose them."
+  },
+  "tokenContractAddressCopiedToastTitle": {
+    "message": "Token contract address copied to clipboard"
   },
   "tokenContractWarning": {
     "message": "Token contract warning"
@@ -12549,9 +12471,6 @@
   },
   "transactionDataFunction": {
     "message": "Function"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Estimated network fee"
   },
   "transactionError": {
     "message": "Transaction error. Exception thrown in contract code."
@@ -12912,10 +12831,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "View on block explorer"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "View $1 at $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "View $1 on Etherscan",

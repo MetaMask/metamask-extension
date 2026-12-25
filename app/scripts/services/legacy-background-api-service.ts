@@ -35,13 +35,12 @@ import {
 import {
   CaipAccountId,
   CaipChainId,
-  Hex,
-  Json,
-  NonEmptyArray,
   parseCaipAccountId,
   parseCaipChainId,
   toCaipAccountId,
 } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json, NonEmptyArray } from '@metamask/type-utils';
 import { Mutex } from 'async-mutex';
 import {
   BtcAccountType,
@@ -2347,12 +2346,16 @@ export class LegacyBackgroundApiService {
    * @param transactionId - The ID of the transaction to update.
    * @param containerTypes - The container types to apply to the transaction.
    * @param incrementToggleCount - Whether to increment the toggle interaction metric.
+   * @returns The applied enforced simulations slippage and the number of approval resets, if any.
    */
   async applyTransactionContainersExisting(
     transactionId: string,
     containerTypes: TransactionContainerType[],
     incrementToggleCount = false,
-  ): Promise<{ enforcedSimulationsSlippage?: number }> {
+  ): Promise<{
+    enforcedSimulationsSlippage?: number;
+    revokeApprovalCount?: number;
+  }> {
     const { transactions } = await this.#messenger.call(
       'TransactionController:getState',
     );
@@ -2370,14 +2373,17 @@ export class LegacyBackgroundApiService {
       );
     }
 
-    const { enforcedSimulationsSlippage, updateTransaction } =
-      await applyTransactionContainers({
-        isApproved: false,
-        messenger:
-          this.#messenger as unknown as TransactionControllerInitMessenger,
-        transactionMeta,
-        types: containerTypes,
-      });
+    const {
+      enforcedSimulationsSlippage,
+      revokeApprovalCount,
+      updateTransaction,
+    } = await applyTransactionContainers({
+      isApproved: false,
+      messenger:
+        this.#messenger as unknown as TransactionControllerInitMessenger,
+      transactionMeta,
+      types: containerTypes,
+    });
 
     const newTransactionMeta = cloneDeep(transactionMeta);
 
@@ -2399,7 +2405,7 @@ export class LegacyBackgroundApiService {
       },
     );
 
-    return { enforcedSimulationsSlippage };
+    return { enforcedSimulationsSlippage, revokeApprovalCount };
   }
 
   /**
@@ -3219,8 +3225,7 @@ export class LegacyBackgroundApiService {
         'KeyringController:withController',
         async (controller) => {
           const hasKeyring = controller.keyrings.some(
-            (entry) =>
-              (entry as unknown as { type: string }).type === keyringType,
+            ({ keyring }) => keyring.type === keyringType,
           );
           if (!hasKeyring) {
             await controller.addNewKeyring(keyringType);

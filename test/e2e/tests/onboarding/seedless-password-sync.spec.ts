@@ -1,4 +1,4 @@
-import { Mockttp } from 'mockttp';
+import { MockedEndpoint, Mockttp } from 'mockttp';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import {
   createSeedlessPasswordKeySyncPendingState,
@@ -153,12 +153,26 @@ describe('Seedless Onboarding (Social Login) password sync and recovery', functi
             userEmail: MOCK_GOOGLE_ACCOUNT,
             initialAuthPubKey: authPubKey,
           });
+          return [
+            await server
+              .forPost(
+                'https://notification.api.cx.metamask.io/api/v4/notifications',
+              )
+              .always()
+              .thenCallback(() => ({ statusCode: 200, json: [] })),
+          ];
         },
         ignoredConsoleErrors: [
           '[PerpsStreamManager] Failed to fetch', // issue #46623
         ],
       },
-      async ({ driver }: { driver: Driver }) => {
+      async ({
+        driver,
+        mockedEndpoint,
+      }: {
+        driver: Driver;
+        mockedEndpoint: MockedEndpoint[];
+      }) => {
         await driver.navigate();
 
         const loginPage = new LoginPage(driver);
@@ -167,6 +181,10 @@ describe('Seedless Onboarding (Social Login) password sync and recovery', functi
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await driver.waitUntil(
+          async () => (await mockedEndpoint[0].getSeenRequests()).length > 0,
+          { interval: 100, timeout: driver.timeout },
+        );
         // The first unlock should complete the pending password-change
         // lifecycle. A second unlock verifies the wallet now uses the new
         // password normally.
