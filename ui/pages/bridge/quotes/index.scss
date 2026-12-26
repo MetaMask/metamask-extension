@@ -1,7 +1,0 @@
-@use "design-system";
-
-.bridge-quote-option {
-  &:hover:not(&--selected) {
-    background: var(--color-background-default-hover);
-  }
-}
