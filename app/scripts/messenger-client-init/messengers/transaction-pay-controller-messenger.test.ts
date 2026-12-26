@@ -105,6 +105,7 @@ describe('getTransactionPayControllerInitMessenger', () => {
           'AccountsController:getSelectedAccount',
           'AccountsController:getState',
           'NetworkController:getNetworkClientById',
+          'TransactionController:estimateGasBuffered',
           'TransactionController:getState',
           'TransactionController:updateTransactionMetadata',
         ]),

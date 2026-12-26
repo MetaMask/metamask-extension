@@ -33,10 +33,14 @@ jest.mock('../../../../store/hooks', () => ({ useDispatch: jest.fn() }));
 const FROM = '0x0dcd5d886577d5081b0c52e242ef29e70be3e7bc' as Hex;
 const CHAIN_ID = '0x8f' as Hex;
 const TELLER_ADDRESS = '0x1111111111111111111111111111111111111111' as Hex;
+const PREMIUM_TELLER_ADDRESS =
+  '0x5555555555555555555555555555555555555555' as Hex;
 const TRANSFER_TARGET = '0x2222222222222222222222222222222222222222' as Hex;
 const MUSD_ADDRESS = '0x3333333333333333333333333333333333333333' as Hex;
 const OVERRIDE_ADDRESS = '0x4444444444444444444444444444444444444444' as Hex;
 const WITHDRAW_DATA = '0x1234567890abcdef1234567890abcdef12345678' as Hex;
+const PREMIUM_WITHDRAW_DATA =
+  '0xabcdef1234567890abcdef1234567890abcdef12' as Hex;
 const PLACEHOLDER_DATA = '0xemptyexecute';
 const FUNDED_TRANSFER_DATA =
   '0xa9059cbb0000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000c350' as Hex;
@@ -62,15 +66,21 @@ const PLACEHOLDER_NESTED = [
 
 function buildFundedNested(
   transferData: Hex,
-): TransactionMeta['nestedTransactions'] {
+): NonNullable<TransactionMeta['nestedTransactions']> {
   return [
-    { to: TELLER_ADDRESS, data: WITHDRAW_DATA },
+    {
+      to: TELLER_ADDRESS,
+      data: WITHDRAW_DATA,
+      value: '0x0' as Hex,
+      type: TransactionType.moneyAccountWithdraw,
+    },
     {
       to: MUSD_ADDRESS,
       data: transferData,
+      value: '0x0' as Hex,
       type: TransactionType.tokenMethodTransfer,
     },
-  ] as TransactionMeta['nestedTransactions'];
+  ];
 }
 
 const FUNDED_NESTED = buildFundedNested(FUNDED_TRANSFER_DATA);
@@ -78,6 +88,27 @@ const OVERRIDE_FUNDED_NESTED = buildFundedNested(OVERRIDE_TRANSFER_DATA);
 const MONEY_ACCOUNT_FUNDED_NESTED = buildFundedNested(
   MONEY_ACCOUNT_TRANSFER_DATA,
 );
+const SPLIT_FUNDED_NESTED: NonNullable<TransactionMeta['nestedTransactions']> =
+  [
+    {
+      to: TELLER_ADDRESS,
+      data: WITHDRAW_DATA,
+      value: '0x0' as Hex,
+      type: TransactionType.moneyAccountWithdraw,
+    },
+    {
+      to: PREMIUM_TELLER_ADDRESS,
+      data: PREMIUM_WITHDRAW_DATA,
+      value: '0x0' as Hex,
+      type: TransactionType.moneyAccountWithdraw,
+    },
+    {
+      to: MUSD_ADDRESS,
+      data: FUNDED_TRANSFER_DATA,
+      value: '0x0' as Hex,
+      type: TransactionType.tokenMethodTransfer,
+    },
+  ];
 
 type PayData = Record<
   string,
@@ -98,8 +129,7 @@ function buildPayData(data: PayData[string]): PayData {
 }
 
 const FUNDED_UPDATE = {
-  withdrawData: WITHDRAW_DATA,
-  transferData: FUNDED_TRANSFER_DATA,
+  calls: FUNDED_NESTED,
 };
 
 function buildTransaction(
@@ -255,8 +285,7 @@ describe('useMoneyAccountWithdrawConfirm', () => {
     );
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
-      withdrawData: WITHDRAW_DATA,
-      transferData: OVERRIDE_TRANSFER_DATA,
+      calls: OVERRIDE_FUNDED_NESTED,
     });
     const { prepareWithdrawTransaction } = runHook();
 
@@ -346,8 +375,7 @@ describe('useMoneyAccountWithdrawConfirm', () => {
     );
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
-      withdrawData: WITHDRAW_DATA,
-      transferData: MONEY_ACCOUNT_TRANSFER_DATA,
+      calls: MONEY_ACCOUNT_FUNDED_NESTED,
     });
     const { prepareWithdrawTransaction } = runHook();
 
@@ -396,8 +424,7 @@ describe('useMoneyAccountWithdrawConfirm', () => {
     );
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
-      withdrawData: WITHDRAW_DATA,
-      transferData: MONEY_ACCOUNT_TRANSFER_DATA,
+      calls: MONEY_ACCOUNT_FUNDED_NESTED,
     });
     const { prepareWithdrawTransaction } = runHook();
 
@@ -468,6 +495,34 @@ describe('useMoneyAccountWithdrawConfirm', () => {
     expect(result?.txParams.data).not.toBe(PLACEHOLDER_DATA);
   });
 
+  it('applies a 3-call split withdrawal returned by the encoder onto a 2-call placeholder', async () => {
+    mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
+    mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
+      calls: SPLIT_FUNDED_NESTED,
+    });
+    const { prepareWithdrawTransaction } = runHook();
+
+    const result = await prepareWithdrawTransaction(
+      buildTransaction(PLACEHOLDER_NESTED),
+    );
+
+    const expected = generateEIP7702BatchTransaction(FROM, SPLIT_FUNDED_NESTED);
+    expect(result?.nestedTransactions).toStrictEqual(SPLIT_FUNDED_NESTED);
+    expect(result?.txParams.data).toBe(expected.data);
+  });
+
+  it('reuses a 3-call split withdrawal when the last transfer matches the typed amount and target', async () => {
+    mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
+    const { prepareWithdrawTransaction } = runHook();
+
+    const result = await prepareWithdrawTransaction(
+      buildTransaction(SPLIT_FUNDED_NESTED),
+    );
+
+    expect(result?.nestedTransactions).toStrictEqual(SPLIT_FUNDED_NESTED);
+    expect(mockUpdateMoneyAccountWithdrawAmount).not.toHaveBeenCalled();
+  });
+
   it('passes the account override as the withdraw recipient', async () => {
     mockUseDispatch.mockReturnValue(
       buildDispatch(
@@ -520,6 +575,53 @@ describe('useMoneyAccountWithdrawConfirm', () => {
     expect(mockUpdateMoneyAccountWithdrawAmount).not.toHaveBeenCalled();
   });
 
+  it('encodes again when a debounced typing update supersedes the first encode', async () => {
+    mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
+    mockUpdateMoneyAccountWithdrawAmount
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(FUNDED_UPDATE);
+    const { prepareWithdrawTransaction } = runHook();
+
+    const result = await prepareWithdrawTransaction(
+      buildTransaction(PLACEHOLDER_NESTED),
+    );
+
+    expect(result?.nestedTransactions?.[1].data).toBe(FUNDED_TRANSFER_DATA);
+  });
+
+  it('does not retry or approve when the user changed the amount during encode', async () => {
+    mockGetLastMoneyAccountWithdrawAmount
+      .mockReturnValueOnce('0.05')
+      .mockReturnValue('0.10');
+    mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue(false);
+    const { prepareWithdrawTransaction } = runHook();
+
+    const result = await prepareWithdrawTransaction(
+      buildTransaction(PLACEHOLDER_NESTED),
+    );
+
+    expect(result).toBeNull();
+    expect(mockUpdateMoneyAccountWithdrawAmount).toHaveBeenCalledTimes(1);
+    expect(mockSubmitRequestToBackground).not.toHaveBeenCalled();
+  });
+
+  it('approves with the gas limit the encoder returned', async () => {
+    mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
+    mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
+      ...FUNDED_UPDATE,
+      gas: '0x7a120',
+    });
+    const transaction = buildTransaction(PLACEHOLDER_NESTED);
+    transaction.txParams.gas = '0x5208';
+    transaction.gasLimitNoBuffer = '0x5000';
+    const { prepareWithdrawTransaction } = runHook();
+
+    const result = await prepareWithdrawTransaction(transaction);
+
+    expect(result?.txParams.gas).toBe('0x7a120');
+    expect(result?.gasLimitNoBuffer).toBeUndefined();
+  });
+
   it('returns null when the encoder does not commit', async () => {
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue(false);
@@ -534,8 +636,7 @@ describe('useMoneyAccountWithdrawConfirm', () => {
   it('returns null for a zero-amount transfer even when the calldata is encoded', async () => {
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
-      withdrawData: WITHDRAW_DATA,
-      transferData: ZERO_TRANSFER_DATA,
+      calls: buildFundedNested(ZERO_TRANSFER_DATA),
     });
     const { prepareWithdrawTransaction } = runHook();
 
@@ -553,8 +654,10 @@ describe('useMoneyAccountWithdrawConfirm', () => {
   it('returns null when the encoder returns unencoded nested calldata', async () => {
     mockGetLastMoneyAccountWithdrawAmount.mockReturnValue('0.05');
     mockUpdateMoneyAccountWithdrawAmount.mockResolvedValue({
-      withdrawData: '0x',
-      transferData: '0x',
+      calls: [
+        { to: TELLER_ADDRESS, data: '0x' },
+        { to: MUSD_ADDRESS, data: '0x' },
+      ],
     });
     const { prepareWithdrawTransaction } = runHook();
 

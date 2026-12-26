@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import {
   getLastMoneyAccountWithdrawAmount,
+  getRejectedMoneyAccountWithdrawAmount,
   subscribeLastMoneyAccountWithdrawAmount,
 } from '../../../../store/controller-actions/transaction-pay-controller';
 
@@ -17,5 +18,20 @@ export function useLastMoneyAccountWithdrawAmount(
 ): string | undefined {
   return useSyncExternalStore(subscribeLastMoneyAccountWithdrawAmount, () =>
     getLastMoneyAccountWithdrawAmount(transactionId),
+  );
+}
+
+/**
+ * Last withdraw amount the background refused because the vaults cannot cover
+ * it.
+ *
+ * @param transactionId - Id of the Money Account withdrawal transaction.
+ * @returns The refused amount, if the latest attempt was refused.
+ */
+export function useRejectedMoneyAccountWithdrawAmount(
+  transactionId: string,
+): string | undefined {
+  return useSyncExternalStore(subscribeLastMoneyAccountWithdrawAmount, () =>
+    getRejectedMoneyAccountWithdrawAmount(transactionId),
   );
 }

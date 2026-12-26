@@ -1,8 +1,10 @@
 import { BigNumber } from 'bignumber.js';
 import { MUSD_DECIMALS } from '@metamask/money-account-utils';
 import {
+  generateEIP7702BatchTransaction,
   TransactionStatus,
   updateEIP7702BatchData,
+  type NestedTransactionMetadata,
   type TransactionMeta,
 } from '@metamask/transaction-controller';
 import type { GetAmountDataResponse } from '@metamask/transaction-pay-controller';
@@ -11,10 +13,7 @@ import type { MoneyPayMessenger } from './pay-context';
 
 const MUSD_UNIT = 10 ** MUSD_DECIMALS;
 
-const latestIntentByTransactionId = new Map<
-  string,
-  { intent: number; amountRaw?: bigint }
->();
+const latestIntentByTransactionId = new Map<string, { amountRaw?: bigint }>();
 
 /**
  * Parses a human-readable mUSD amount into base units. Returns `undefined`
@@ -76,11 +75,11 @@ export function beginAmountCommit(
   transactionId: string,
   amountRaw?: bigint,
 ): () => boolean {
-  const intent =
-    (latestIntentByTransactionId.get(transactionId)?.intent ?? 0) + 1;
-  latestIntentByTransactionId.set(transactionId, { intent, amountRaw });
-  return () =>
-    latestIntentByTransactionId.get(transactionId)?.intent === intent;
+  // Compared by reference. Entries are deleted after each commit, so a
+  // per-transaction counter would restart and make an old intent current again.
+  const intent = { amountRaw };
+  latestIntentByTransactionId.set(transactionId, intent);
+  return () => latestIntentByTransactionId.get(transactionId) === intent;
 }
 
 /**
@@ -111,16 +110,6 @@ export function clearAmountCommitIfCurrent(
   if (isCurrent()) {
     latestIntentByTransactionId.delete(transactionId);
   }
-}
-
-/**
- * Drops a transaction's intent entry when it leaves the unapproved set (or
- * is otherwise gone). Safe to call for unknown ids.
- *
- * @param transactionId - Id whose intent entry should be removed.
- */
-export function clearAmountCommit(transactionId: string): void {
-  latestIntentByTransactionId.delete(transactionId);
 }
 
 /**
@@ -213,21 +202,129 @@ export function commitTransactionPayUpdates(
       // neither GasFeePoller nor the resimulation loop writes `txParams.gas`.
       // The batch shape is fixed, so the existing estimate stays valid across
       // amount changes.
-      transaction.gasUsed = undefined;
-      transaction.securityAlertResponse = undefined;
-      transaction.simulationData = undefined;
-      transaction.simulationFails = undefined;
+      clearAmountDerivedMetadata(transaction);
+    },
+  });
+}
 
-      if (transaction.revert) {
-        delete transaction.revert.gas;
-        delete transaction.revert.simulation;
+/**
+ * Replaces nested withdrawal calls, regenerates parent EIP-7702 execute()
+ * calldata, and re-estimates gas. The estimate runs on every commit: the batch
+ * grows when it splits across base and premium vaults, and a failed estimate
+ * is retried on the next amount. Funds already sit in the vault, so this does
+ * not hit the pre-funding revert that deposits have.
+ *
+ * A failed estimate keeps the previous gas limit. Monad has no fallback
+ * override, so the controller's fallback is a large share of the block limit.
+ *
+ * @param messenger - Messenger used to read, estimate, and write the transaction.
+ * @param transactionId - Id of the transaction to update.
+ * @param calls - Full ordered nested call list (withdraw call(s) + transfer last).
+ * @param isCurrent - Intent predicate; skips committing if superseded.
+ * @returns Whether the transaction metadata was committed.
+ */
+export async function commitWithdrawBatchCalls(
+  messenger: MoneyPayMessenger,
+  transactionId: string,
+  calls: NestedTransactionMetadata[],
+  isCurrent: () => boolean,
+): Promise<boolean> {
+  const transaction = getTransactionMeta(messenger, transactionId);
+  if (!transaction) {
+    return false;
+  }
 
-        if (!transaction.revert.receipt) {
-          transaction.revert = undefined;
-        }
+  const from = transaction.txParams?.from as Hex | undefined;
+  const batch = from ? generateEIP7702BatchTransaction(from, calls) : undefined;
+
+  let estimatedGas: Hex | undefined;
+  let estimationSimulationFails: TransactionMeta['simulationFails'];
+  if (batch && transaction.networkClientId) {
+    const estimationParams = {
+      ...transaction.txParams,
+      to: batch.to ?? from,
+      data: batch.data,
+    };
+    delete estimationParams.gas;
+
+    try {
+      const { gas, simulationFails } = await messenger.call(
+        'TransactionController:estimateGasBuffered',
+        estimationParams,
+        undefined,
+        transaction.networkClientId,
+      );
+      if (simulationFails) {
+        estimationSimulationFails = simulationFails;
+      } else {
+        estimatedGas = gas as Hex;
+      }
+    } catch {
+      // Keep the previous limit. The next commit estimates again.
+    }
+  }
+
+  // The estimate yields, so the user may have typed a new amount or approved
+  // the transaction since. An old amount must not replace the approved one.
+  // Keep this check and the write free of `await`.
+  // shortcut: relies on external signing, which skips the nonce fetch before
+  // `approved`. Cancel pending commits on confirm if the account signs locally.
+  if (
+    !isCurrent() ||
+    getTransactionMeta(messenger, transactionId)?.status !==
+      TransactionStatus.unapproved
+  ) {
+    return false;
+  }
+
+  messenger.call('TransactionController:updateTransactionMetadata', {
+    transactionId,
+    skipResimulate: true,
+    callback: (liveTransaction) => {
+      liveTransaction.nestedTransactions = calls.map((call) => ({ ...call }));
+      const liveFrom = liveTransaction.txParams?.from as Hex | undefined;
+      if (liveFrom) {
+        const liveBatch = generateEIP7702BatchTransaction(liveFrom, calls);
+        liveTransaction.txParams.to = liveBatch.to ?? liveFrom;
+        liveTransaction.txParams.data = liveBatch.data;
+      }
+
+      if (estimatedGas) {
+        liveTransaction.txParams.gas = estimatedGas;
+        // Consumers prefer this over `txParams.gas`, so a stale value wins.
+        liveTransaction.gasLimitNoBuffer = undefined;
+      }
+
+      clearAmountDerivedMetadata(liveTransaction);
+      if (estimationSimulationFails) {
+        liveTransaction.simulationFails = estimationSimulationFails;
       }
     },
   });
+
+  return true;
+}
+
+/**
+ * Clears simulation, security and receipt-less revert data that describes the
+ * previous amount.
+ *
+ * @param transaction - Transaction to mutate.
+ */
+function clearAmountDerivedMetadata(transaction: TransactionMeta): void {
+  transaction.gasUsed = undefined;
+  transaction.securityAlertResponse = undefined;
+  transaction.simulationData = undefined;
+  transaction.simulationFails = undefined;
+
+  if (transaction.revert) {
+    delete transaction.revert.gas;
+    delete transaction.revert.simulation;
+
+    if (!transaction.revert.receipt) {
+      transaction.revert = undefined;
+    }
+  }
 }
 
 /**

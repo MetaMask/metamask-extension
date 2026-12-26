@@ -11,6 +11,8 @@ import {
   updateMoneyAccountDepositAmount,
   updateMoneyAccountWithdrawAmount,
   getLastMoneyAccountWithdrawAmount,
+  getRejectedMoneyAccountWithdrawAmount,
+  subscribeLastMoneyAccountWithdrawAmount,
 } from './transaction-pay-controller';
 
 jest.mock('../background-connection');
@@ -235,6 +237,118 @@ describe('transaction-pay-controller actions', () => {
       await updateMoneyAccountWithdrawAmount(transactionId, '1.25');
 
       expect(getLastMoneyAccountWithdrawAmount(transactionId)).toBe('1.25');
+    });
+
+    it('records an amount the vaults cannot cover until the next attempt', async () => {
+      const transactionId = 'tx-withdraw-refused';
+      mockSubmitRequestToBackground.mockRejectedValueOnce(
+        new Error('Insufficient Money Account vault balance for withdrawal'),
+      );
+
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '5'),
+      ).rejects.toThrow('Insufficient Money Account vault balance');
+      expect(getRejectedMoneyAccountWithdrawAmount(transactionId)).toBe('5');
+
+      await updateMoneyAccountWithdrawAmount(transactionId, '4');
+
+      expect(
+        getRejectedMoneyAccountWithdrawAmount(transactionId),
+      ).toBeUndefined();
+    });
+
+    it('notifies subscribers once a refused amount is recorded', async () => {
+      const transactionId = 'tx-withdraw-notify';
+      const seen: (string | undefined)[] = [];
+      const unsubscribe = subscribeLastMoneyAccountWithdrawAmount(() =>
+        seen.push(getRejectedMoneyAccountWithdrawAmount(transactionId)),
+      );
+      mockSubmitRequestToBackground.mockRejectedValueOnce(
+        new Error('Insufficient Money Account vault balance for withdrawal'),
+      );
+
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '5'),
+      ).rejects.toThrow('Insufficient');
+      unsubscribe();
+
+      expect(seen.at(-1)).toBe('5');
+    });
+
+    it('clears a stale refusal when a newer request for the same amount succeeds', async () => {
+      const transactionId = 'tx-withdraw-stale-refusal';
+      let rejectFirst: (error: Error) => void = () => undefined;
+      let resolveSecond: (value: unknown) => void = () => undefined;
+      mockSubmitRequestToBackground
+        .mockImplementationOnce(
+          async () =>
+            await new Promise((_resolve, reject) => {
+              rejectFirst = reject;
+            }),
+        )
+        .mockImplementationOnce(
+          async () =>
+            await new Promise((resolve) => {
+              resolveSecond = resolve;
+            }),
+        );
+
+      const first = updateMoneyAccountWithdrawAmount(transactionId, '5').catch(
+        () => 'refused',
+      );
+      const second = updateMoneyAccountWithdrawAmount(transactionId, '5');
+
+      rejectFirst(
+        new Error('Insufficient Money Account vault balance for withdrawal'),
+      );
+      expect(await first).toBe('refused');
+      expect(getRejectedMoneyAccountWithdrawAmount(transactionId)).toBe('5');
+
+      resolveSecond({ calls: [] });
+      await second;
+
+      expect(
+        getRejectedMoneyAccountWithdrawAmount(transactionId),
+      ).toBeUndefined();
+    });
+
+    it('keeps a refusal for a newer amount when an older amount succeeds', async () => {
+      const transactionId = 'tx-withdraw-keep-newer-refusal';
+      let resolveFirst: (value: unknown) => void = () => undefined;
+      mockSubmitRequestToBackground
+        .mockImplementationOnce(
+          async () =>
+            await new Promise((resolve) => {
+              resolveFirst = resolve;
+            }),
+        )
+        .mockRejectedValueOnce(
+          new Error('Insufficient Money Account vault balance for withdrawal'),
+        );
+
+      const first = updateMoneyAccountWithdrawAmount(transactionId, '5');
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '6'),
+      ).rejects.toThrow('Insufficient');
+
+      resolveFirst({ calls: [] });
+      await first;
+
+      expect(getRejectedMoneyAccountWithdrawAmount(transactionId)).toBe('6');
+    });
+
+    it('does not record an amount when the request fails for another reason', async () => {
+      const transactionId = 'tx-withdraw-rpc-error';
+      mockSubmitRequestToBackground.mockRejectedValueOnce(
+        new Error('RPC error'),
+      );
+
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '5'),
+      ).rejects.toThrow('RPC error');
+      expect(
+        getRejectedMoneyAccountWithdrawAmount(transactionId),
+      ).toBeUndefined();
     });
   });
 });

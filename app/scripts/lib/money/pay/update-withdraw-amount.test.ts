@@ -1,5 +1,5 @@
 import { Interface } from '@ethersproject/abi';
-import { buildMoneyAccountWithdrawBatch } from '@metamask/money-account-utils';
+import { buildMoneyAccountMultiVaultWithdrawBatch } from '@metamask/money-account-utils';
 import {
   TransactionStatus,
   TransactionType,
@@ -13,15 +13,19 @@ import {
 import {
   createMoneyPayMessengerMock,
   MONEY_ACCOUNT_ADDRESS_MOCK,
+  NETWORK_CLIENT_ID_MOCK,
+  PREMIUM_VAULT_CONFIG_MOCK,
   VAULT_CONFIG_MOCK,
 } from './test-mocks';
 
 jest.mock('@metamask/money-account-utils', () => ({
   ...jest.requireActual('@metamask/money-account-utils'),
-  buildMoneyAccountWithdrawBatch: jest.fn(),
+  buildMoneyAccountMultiVaultWithdrawBatch: jest.fn(),
 }));
 
-const buildWithdrawBatchMock = jest.mocked(buildMoneyAccountWithdrawBatch);
+const buildMultiVaultWithdrawBatchMock = jest.mocked(
+  buildMoneyAccountMultiVaultWithdrawBatch,
+);
 
 const TRANSACTION_ID = 'withdraw-amount-tx';
 const ACCOUNT_OVERRIDE = '0xabcdef1234567890abcdef1234567890abcdef12' as Hex;
@@ -63,10 +67,16 @@ function encodeTransfer(to: Hex, amount: bigint): Hex {
 function createWithdrawTransaction({
   transferData,
   type = TransactionType.moneyAccountWithdraw,
-}: { transferData?: Hex; type?: TransactionType } = {}): TransactionMeta {
+  extraWithdrawTellers = [],
+}: {
+  transferData?: Hex;
+  type?: TransactionType;
+  extraWithdrawTellers?: Hex[];
+} = {}): TransactionMeta {
   return {
     id: TRANSACTION_ID,
     chainId: VAULT_CONFIG_MOCK.chainId,
+    networkClientId: NETWORK_CLIENT_ID_MOCK,
     status: TransactionStatus.unapproved,
     txParams: {
       from: MONEY_ACCOUNT_ADDRESS_MOCK,
@@ -78,6 +88,11 @@ function createWithdrawTransaction({
         value: '0x0',
         type,
       },
+      ...extraWithdrawTellers.map((teller) => ({
+        to: teller,
+        value: '0x0',
+        type,
+      })),
       {
         to: VAULT_CONFIG_MOCK.underlyingToken,
         value: '0x0',
@@ -91,10 +106,12 @@ function createWithdrawTransaction({
 function setup({
   transactions = [createWithdrawTransaction()],
   selectedAddress = SELECTED_ACCOUNT,
+  remoteFeatureFlags,
   handlers = {},
 }: {
   transactions?: TransactionMeta[];
   selectedAddress?: string;
+  remoteFeatureFlags?: Record<string, unknown>;
   handlers?: Record<string, (...args: unknown[]) => unknown>;
 } = {}) {
   const updateTransactionMetadata = jest.fn((options: unknown) => {
@@ -107,9 +124,15 @@ function setup({
     callback(transaction);
     return transaction;
   });
+  const estimateGas = jest.fn().mockResolvedValue({
+    gas: '0x7a120',
+    simulationFails: undefined,
+  });
   const mock = createMoneyPayMessengerMock({
+    remoteFeatureFlags,
     handlers: {
       'TransactionController:getState': () => ({ transactions }),
+      'TransactionController:estimateGasBuffered': estimateGas,
       'TransactionController:updateTransactionMetadata':
         updateTransactionMetadata,
       'AccountsController:getSelectedAccount': () => ({
@@ -118,34 +141,80 @@ function setup({
       ...handlers,
     },
   });
-  return { ...mock, updateTransactionMetadata };
+  return { ...mock, estimateGas, updateTransactionMetadata };
 }
+
+function buildMultiVaultResult({
+  withdrawData = WITHDRAW_DATA,
+  transferData = TRANSFER_DATA,
+  teller = VAULT_CONFIG_MOCK.tellerAddress,
+  extraWithdraws = [],
+}: {
+  withdrawData?: Hex;
+  transferData?: Hex;
+  teller?: Hex;
+  extraWithdraws?: { to: Hex; data: Hex }[];
+} = {}) {
+  return {
+    withdrawTxs: [
+      {
+        params: {
+          to: teller,
+          data: withdrawData,
+          value: '0x0' as Hex,
+        },
+        type: TransactionType.moneyAccountWithdraw,
+      },
+      ...extraWithdraws.map(({ to, data }) => ({
+        params: {
+          to,
+          data,
+          value: '0x0' as Hex,
+        },
+        type: TransactionType.moneyAccountWithdraw,
+      })),
+    ],
+    transferTx: {
+      params: {
+        to: VAULT_CONFIG_MOCK.underlyingToken,
+        data: transferData,
+        value: '0x0' as Hex,
+      },
+      type: TransactionType.tokenMethodTransfer,
+    },
+  };
+}
+
+const EXPECTED_DEFAULT_CALLS = [
+  {
+    to: VAULT_CONFIG_MOCK.tellerAddress,
+    data: WITHDRAW_DATA,
+    value: '0x0',
+    type: TransactionType.moneyAccountWithdraw,
+  },
+  {
+    to: VAULT_CONFIG_MOCK.underlyingToken,
+    data: TRANSFER_DATA,
+    value: '0x0',
+    type: TransactionType.tokenMethodTransfer,
+  },
+];
 
 describe('updateMoneyAccountWithdrawAmount', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    buildWithdrawBatchMock.mockImplementation(async () => ({
-      withdrawTx: {
-        params: {
-          to: VAULT_CONFIG_MOCK.tellerAddress,
-          data: WITHDRAW_DATA,
-          value: '0x0',
-        },
-        type: TransactionType.moneyAccountWithdraw,
-      },
-      transferTx: {
-        params: {
-          to: VAULT_CONFIG_MOCK.underlyingToken,
-          data: TRANSFER_DATA,
-          value: '0x0',
-        },
-        type: TransactionType.tokenMethodTransfer,
-      },
-    }));
+    buildMultiVaultWithdrawBatchMock.mockImplementation(async () =>
+      buildMultiVaultResult(),
+    );
   });
 
-  it('encodes withdraw + transfer calldata for the account override recipient', async () => {
-    const { messenger, updateTransactionMetadata } = setup();
+  it('encodes withdraw + transfer calls for the account override recipient', async () => {
+    const { messenger, updateTransactionMetadata } = setup({
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+        moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+      },
+    });
 
     const result = await updateMoneyAccountWithdrawAmount(
       messenger,
@@ -155,25 +224,180 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     );
 
     expect(result).toStrictEqual({
-      withdrawData: WITHDRAW_DATA,
-      transferData: TRANSFER_DATA,
+      calls: EXPECTED_DEFAULT_CALLS,
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({
         amount: 1_000_000n,
         moneyAccountAddress: MONEY_ACCOUNT_ADDRESS_MOCK,
         recipient: ACCOUNT_OVERRIDE,
-        tellerAddress: VAULT_CONFIG_MOCK.tellerAddress,
-        accountantAddress: VAULT_CONFIG_MOCK.accountantAddress,
+        baseVaultConfig: VAULT_CONFIG_MOCK,
+        premiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
       }),
     );
 
     const nextTransaction = createWithdrawTransaction();
     getUpdateCallback(updateTransactionMetadata)(nextTransaction);
-    expect(nextTransaction.nestedTransactions?.[0].data).toBe(WITHDRAW_DATA);
-    expect(nextTransaction.nestedTransactions?.[1].data).toBe(TRANSFER_DATA);
+    expect(nextTransaction.nestedTransactions).toStrictEqual(
+      EXPECTED_DEFAULT_CALLS,
+    );
     expect(nextTransaction.requiredAssets).toBeUndefined();
+  });
+
+  it('replaces nested calls with a single premium withdraw call when Core selects premium', async () => {
+    buildMultiVaultWithdrawBatchMock.mockResolvedValueOnce(
+      buildMultiVaultResult({
+        teller: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+        withdrawData: WITHDRAW_DATA_2,
+      }),
+    );
+    const tx = createWithdrawTransaction();
+    const { messenger, estimateGas } = setup({
+      transactions: [tx],
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+        moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+      },
+    });
+
+    const result = await updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+
+    expect(result).toStrictEqual({
+      calls: [
+        {
+          to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+          data: WITHDRAW_DATA_2,
+          value: '0x0',
+          type: TransactionType.moneyAccountWithdraw,
+        },
+        {
+          to: VAULT_CONFIG_MOCK.underlyingToken,
+          data: TRANSFER_DATA,
+          value: '0x0',
+          type: TransactionType.tokenMethodTransfer,
+        },
+      ],
+      transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
+    });
+    expect(tx.nestedTransactions?.[0].to).toBe(
+      PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+    );
+    expect(estimateGas).toHaveBeenCalledTimes(1);
+  });
+
+  it('commits a 3-call split withdrawal across base and premium vaults and re-estimates gas', async () => {
+    buildMultiVaultWithdrawBatchMock.mockResolvedValueOnce(
+      buildMultiVaultResult({
+        extraWithdraws: [
+          {
+            to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+            data: WITHDRAW_DATA_2,
+          },
+        ],
+      }),
+    );
+    const tx = createWithdrawTransaction();
+    const { messenger, estimateGas } = setup({
+      transactions: [tx],
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+        moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+      },
+    });
+
+    const result = await updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '10',
+      ACCOUNT_OVERRIDE,
+    );
+
+    expect(result).toStrictEqual({
+      calls: [
+        {
+          to: VAULT_CONFIG_MOCK.tellerAddress,
+          data: WITHDRAW_DATA,
+          value: '0x0',
+          type: TransactionType.moneyAccountWithdraw,
+        },
+        {
+          to: PREMIUM_VAULT_CONFIG_MOCK.tellerAddress,
+          data: WITHDRAW_DATA_2,
+          value: '0x0',
+          type: TransactionType.moneyAccountWithdraw,
+        },
+        {
+          to: VAULT_CONFIG_MOCK.underlyingToken,
+          data: TRANSFER_DATA,
+          value: '0x0',
+          type: TransactionType.tokenMethodTransfer,
+        },
+      ],
+      transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
+    });
+    expect(tx.nestedTransactions).toHaveLength(3);
+    expect(estimateGas).toHaveBeenCalledTimes(1);
+    expect(tx.txParams.gas).toBe('0x7a120');
+    expect(tx.gasLimitNoBuffer).toBeUndefined();
+  });
+
+  it('returns the kept gasLimitNoBuffer when gas estimation fails', async () => {
+    const tx = createWithdrawTransaction();
+    tx.txParams.gas = '0x5208';
+    tx.gasLimitNoBuffer = '0x5000';
+    const { messenger } = setup({
+      transactions: [tx],
+      handlers: {
+        'TransactionController:estimateGasBuffered': jest
+          .fn()
+          .mockRejectedValue(new Error('RPC error')),
+      },
+    });
+
+    const result = await updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+
+    expect(result).toStrictEqual({
+      calls: EXPECTED_DEFAULT_CALLS,
+      transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x5208',
+      gasLimitNoBuffer: '0x5000',
+    });
+  });
+
+  it('passes undefined premiumVaultConfig when absent', async () => {
+    const { messenger } = setup({
+      remoteFeatureFlags: {
+        moneyAccountVaultConfig: VAULT_CONFIG_MOCK,
+      },
+    });
+
+    await updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        baseVaultConfig: VAULT_CONFIG_MOCK,
+        premiumVaultConfig: undefined,
+      }),
+    );
   });
 
   it('encodes for a locked hardware recipient without calling any keyring', async () => {
@@ -198,11 +422,11 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     );
 
     expect(result).toStrictEqual({
-      withdrawData: WITHDRAW_DATA,
-      transferData: TRANSFER_DATA,
+      calls: EXPECTED_DEFAULT_CALLS,
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({
         moneyAccountAddress: MONEY_ACCOUNT_ADDRESS_MOCK,
         recipient: HARDWARE_RECIPIENT,
@@ -226,11 +450,11 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     );
 
     expect(result).toStrictEqual({
-      withdrawData: WITHDRAW_DATA,
-      transferData: TRANSFER_DATA,
+      calls: EXPECTED_DEFAULT_CALLS,
       transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ recipient: SELECTED_ACCOUNT }),
     );
   });
@@ -246,7 +470,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
       BRIDGED_RECEIVE_TOKEN,
     );
 
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ recipient: MONEY_ACCOUNT_ADDRESS_MOCK }),
     );
   });
@@ -262,7 +486,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
       MUSD_RECEIVE_TOKEN,
     );
 
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ recipient: HARDWARE_RECIPIENT }),
     );
   });
@@ -278,7 +502,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
       BRIDGED_RECEIVE_TOKEN,
     );
 
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ recipient: MONEY_ACCOUNT_ADDRESS_MOCK }),
     );
   });
@@ -292,9 +516,21 @@ describe('updateMoneyAccountWithdrawAmount', () => {
       '1.0000005',
     );
 
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ amount: 1_000_001n }),
     );
+  });
+
+  it('throws rather than committing a call with no calldata', async () => {
+    buildMultiVaultWithdrawBatchMock.mockResolvedValueOnce(
+      buildMultiVaultResult({ withdrawData: '' as Hex }),
+    );
+    const { messenger, updateTransactionMetadata } = setup();
+
+    await expect(
+      updateMoneyAccountWithdrawAmount(messenger, TRANSACTION_ID, '1'),
+    ).rejects.toThrow('Withdraw batch call is missing calldata');
+    expect(updateTransactionMetadata).not.toHaveBeenCalled();
   });
 
   it('returns false for a zero amount without encoding', async () => {
@@ -307,7 +543,7 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     );
 
     expect(result).toBe(false);
-    expect(buildWithdrawBatchMock).not.toHaveBeenCalled();
+    expect(buildMultiVaultWithdrawBatchMock).not.toHaveBeenCalled();
     expect(updateTransactionMetadata).not.toHaveBeenCalled();
   });
 
@@ -323,31 +559,19 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     const { messenger, updateTransactionMetadata } = setup();
     let resolveFirst: (value: unknown) => void = () => undefined;
 
-    buildWithdrawBatchMock
+    buildMultiVaultWithdrawBatchMock
       .mockImplementationOnce(
         async () =>
           await new Promise((resolve) => {
             resolveFirst = resolve as typeof resolveFirst;
           }),
       )
-      .mockResolvedValueOnce({
-        withdrawTx: {
-          params: {
-            to: VAULT_CONFIG_MOCK.tellerAddress,
-            data: WITHDRAW_DATA_2,
-            value: '0x0',
-          },
-          type: TransactionType.moneyAccountWithdraw,
-        },
-        transferTx: {
-          params: {
-            to: VAULT_CONFIG_MOCK.underlyingToken,
-            data: TRANSFER_DATA_2,
-            value: '0x0',
-          },
-          type: TransactionType.tokenMethodTransfer,
-        },
-      });
+      .mockResolvedValueOnce(
+        buildMultiVaultResult({
+          withdrawData: WITHDRAW_DATA_2,
+          transferData: TRANSFER_DATA_2,
+        }),
+      );
 
     const first = updateMoneyAccountWithdrawAmount(
       messenger,
@@ -363,54 +587,68 @@ describe('updateMoneyAccountWithdrawAmount', () => {
     );
 
     await expect(second).resolves.toStrictEqual({
-      withdrawData: WITHDRAW_DATA_2,
-      transferData: TRANSFER_DATA_2,
-      transactionData: expect.stringMatching(/^0x/u),
-    });
-    resolveFirst({
-      withdrawTx: {
-        params: {
+      calls: [
+        {
           to: VAULT_CONFIG_MOCK.tellerAddress,
-          data: WITHDRAW_DATA,
+          data: WITHDRAW_DATA_2,
           value: '0x0',
+          type: TransactionType.moneyAccountWithdraw,
         },
-        type: TransactionType.moneyAccountWithdraw,
-      },
-      transferTx: {
-        params: {
+        {
           to: VAULT_CONFIG_MOCK.underlyingToken,
-          data: TRANSFER_DATA,
+          data: TRANSFER_DATA_2,
           value: '0x0',
+          type: TransactionType.tokenMethodTransfer,
         },
-        type: TransactionType.tokenMethodTransfer,
-      },
+      ],
+      transactionData: expect.stringMatching(/^0x/u),
+      gas: '0x7a120',
     });
+    resolveFirst(buildMultiVaultResult());
     await expect(first).resolves.toBe(false);
     expect(updateTransactionMetadata).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a failure when the newer intent re-encodes the same amount', async () => {
+    const { messenger } = setup();
+    let rejectFirst: (error: Error) => void = () => undefined;
+    buildMultiVaultWithdrawBatchMock
+      .mockImplementationOnce(
+        async () =>
+          await new Promise((_resolve, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValueOnce(buildMultiVaultResult());
+
+    const first = updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+    const second = updateMoneyAccountWithdrawAmount(
+      messenger,
+      TRANSACTION_ID,
+      '1',
+      ACCOUNT_OVERRIDE,
+    );
+    rejectFirst(new Error('Insufficient Money Account vault balance'));
+
+    await expect(first).rejects.toThrow('Insufficient');
+    await second;
   });
 });
 
 describe('syncMoneyAccountWithdrawTransfer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    buildWithdrawBatchMock.mockResolvedValue({
-      withdrawTx: {
-        params: {
-          to: VAULT_CONFIG_MOCK.tellerAddress,
-          data: WITHDRAW_DATA_2,
-          value: '0x0',
-        },
-        type: TransactionType.moneyAccountWithdraw,
-      },
-      transferTx: {
-        params: {
-          to: VAULT_CONFIG_MOCK.underlyingToken,
-          data: TRANSFER_DATA_2,
-          value: '0x0',
-        },
-        type: TransactionType.tokenMethodTransfer,
-      },
-    });
+    buildMultiVaultWithdrawBatchMock.mockResolvedValue(
+      buildMultiVaultResult({
+        withdrawData: WITHDRAW_DATA_2,
+        transferData: TRANSFER_DATA_2,
+      }),
+    );
   });
 
   it('re-encodes the same amount to the money account when the token becomes quoted', async () => {
@@ -430,13 +668,39 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
     );
 
     expect(result).toBe(true);
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({
         amount: 2_500_000n,
         recipient: MONEY_ACCOUNT_ADDRESS_MOCK,
       }),
     );
     expect(updateTransactionMetadata).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the transfer from the last call of a 3-call split withdrawal', async () => {
+    const { messenger } = setup({
+      transactions: [
+        createWithdrawTransaction({
+          extraWithdrawTellers: [PREMIUM_VAULT_CONFIG_MOCK.tellerAddress],
+          transferData: encodeTransfer(HARDWARE_RECIPIENT, 5_000_000n),
+        }),
+      ],
+    });
+
+    const result = await syncMoneyAccountWithdrawTransfer(
+      messenger,
+      TRANSACTION_ID,
+      HARDWARE_RECIPIENT,
+      BRIDGED_RECEIVE_TOKEN,
+    );
+
+    expect(result).toBe(true);
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 5_000_000n,
+        recipient: MONEY_ACCOUNT_ADDRESS_MOCK,
+      }),
+    );
   });
 
   it('re-encodes to the recipient when the token becomes direct', async () => {
@@ -456,7 +720,7 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
     );
 
     expect(result).toBe(true);
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ recipient: HARDWARE_RECIPIENT }),
     );
   });
@@ -478,7 +742,7 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
     );
 
     expect(result).toBe(true);
-    expect(buildWithdrawBatchMock).toHaveBeenCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenCalledWith(
       expect.objectContaining({
         amount: 1_000_000n,
         recipient: ACCOUNT_OVERRIDE,
@@ -495,7 +759,7 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
       ],
     });
     let resolveTyped: (value: unknown) => void = () => undefined;
-    buildWithdrawBatchMock.mockImplementationOnce(
+    buildMultiVaultWithdrawBatchMock.mockImplementationOnce(
       async () =>
         await new Promise((resolve) => {
           resolveTyped = resolve as typeof resolveTyped;
@@ -517,9 +781,9 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
     );
 
     await expect(synced).resolves.toBe(true);
-    resolveTyped(await buildWithdrawBatchMock.mock.results[1].value);
+    resolveTyped(await buildMultiVaultWithdrawBatchMock.mock.results[1].value);
     await expect(typed).resolves.toBe(false);
-    expect(buildWithdrawBatchMock).toHaveBeenLastCalledWith(
+    expect(buildMultiVaultWithdrawBatchMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
         amount: 2_000_000n,
         recipient: MONEY_ACCOUNT_ADDRESS_MOCK,
@@ -545,7 +809,7 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
     );
 
     expect(result).toBe(false);
-    expect(buildWithdrawBatchMock).not.toHaveBeenCalled();
+    expect(buildMultiVaultWithdrawBatchMock).not.toHaveBeenCalled();
     expect(updateTransactionMetadata).not.toHaveBeenCalled();
   });
 
@@ -560,7 +824,7 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
     );
 
     expect(result).toBe(false);
-    expect(buildWithdrawBatchMock).not.toHaveBeenCalled();
+    expect(buildMultiVaultWithdrawBatchMock).not.toHaveBeenCalled();
   });
 
   it('ignores transactions that are not Money Account withdrawals', async () => {
@@ -581,6 +845,6 @@ describe('syncMoneyAccountWithdrawTransfer', () => {
     );
 
     expect(result).toBe(false);
-    expect(buildWithdrawBatchMock).not.toHaveBeenCalled();
+    expect(buildMultiVaultWithdrawBatchMock).not.toHaveBeenCalled();
   });
 });

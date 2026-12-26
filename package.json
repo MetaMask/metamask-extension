@@ -460,7 +460,7 @@
     "@metamask/money-account-controller": "^3.0.1",
     "@metamask/money-account-lifecycle-controller": "^2.0.0",
     "@metamask/money-account-upgrade-controller": "^8.0.0",
-    "@metamask/money-account-utils": "^2.3.0",
+    "@metamask/money-account-utils": "2.4.0",
     "@metamask/multichain-account-service": "^14.1.0",
     "@metamask/multichain-api-client": "^0.10.1",
     "@metamask/multichain-api-middleware": "^5.2.0",

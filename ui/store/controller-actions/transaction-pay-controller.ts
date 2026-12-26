@@ -131,6 +131,7 @@ export async function createMoneyAccountWithdrawTransaction(
 }
 
 const lastWithdrawAmountByTransactionId = new Map<string, string>();
+const rejectedWithdrawAmountByTransactionId = new Map<string, string>();
 const lastWithdrawAmountListeners = new Set<() => void>();
 
 /**
@@ -173,6 +174,7 @@ export function setLastMoneyAccountWithdrawAmount(
 export function clearLastMoneyAccountWithdrawAmount(
   transactionId: string,
 ): void {
+  rejectedWithdrawAmountByTransactionId.delete(transactionId);
   if (!lastWithdrawAmountByTransactionId.delete(transactionId)) {
     return;
   }
@@ -196,6 +198,16 @@ export function subscribeLastMoneyAccountWithdrawAmount(
 }
 
 /**
+ * @param transactionId - Id of the Money Account withdrawal transaction.
+ * @returns The last amount the vaults could not cover, if any.
+ */
+export function getRejectedMoneyAccountWithdrawAmount(
+  transactionId: string,
+): string | undefined {
+  return rejectedWithdrawAmountByTransactionId.get(transactionId);
+}
+
+/**
  * Encodes and commits a Money Account withdrawal amount in the background.
  * Confirm approves the returned transaction so Send does not use the empty
  * placeholder. Superseded or zero-amount intents resolve `false`.
@@ -203,20 +215,48 @@ export function subscribeLastMoneyAccountWithdrawAmount(
  * @param transactionId - Id of the Money Account withdrawal transaction.
  * @param amountHuman - Exact human-readable amount.
  * @param recipientOverride - Optional EVM address to receive the redeemed mUSD.
- * @returns The encoded nested calldata, or `false` if this intent did not
- * commit.
+ * @returns The encoded calls, transaction data, and gas limit, or `false` if
+ * this intent did not commit.
  */
 export async function updateMoneyAccountWithdrawAmount(
   transactionId: string,
   amountHuman: string,
   recipientOverride?: Hex,
 ): Promise<MoneyAccountWithdrawAmountUpdate | false> {
+  rejectedWithdrawAmountByTransactionId.delete(transactionId);
   setLastMoneyAccountWithdrawAmount(transactionId, amountHuman);
-  return await submitRequestToBackground('updateMoneyAccountWithdrawAmount', [
-    transactionId,
-    amountHuman,
-    recipientOverride,
-  ]);
+  try {
+    const update = await submitRequestToBackground<
+      MoneyAccountWithdrawAmountUpdate | false
+    >('updateMoneyAccountWithdrawAmount', [
+      transactionId,
+      amountHuman,
+      recipientOverride,
+    ]);
+    // An older request for the same amount can fail while this one runs.
+    if (
+      update &&
+      rejectedWithdrawAmountByTransactionId.get(transactionId) === amountHuman
+    ) {
+      rejectedWithdrawAmountByTransactionId.delete(transactionId);
+      lastWithdrawAmountListeners.forEach((listener) => listener());
+    }
+    return update;
+  } catch (error) {
+    // The builder reads vault holdings on chain, so it can refuse an amount
+    // that the displayed balance allows.
+    // shortcut: matches the message text of `@metamask/money-account-utils`,
+    // use an error code once it exports one.
+    if (
+      (error as Error)?.message?.includes(
+        'Insufficient Money Account vault balance',
+      )
+    ) {
+      rejectedWithdrawAmountByTransactionId.set(transactionId, amountHuman);
+      lastWithdrawAmountListeners.forEach((listener) => listener());
+    }
+    throw error;
+  }
 }
 
 /**

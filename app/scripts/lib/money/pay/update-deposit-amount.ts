@@ -1,5 +1,6 @@
 import { buildMoneyAccountDepositBatch } from '@metamask/money-account-utils';
 import { BigNumber } from 'bignumber.js';
+import { TransactionStatus } from '@metamask/transaction-controller';
 import type {
   GetAmountDataRequest,
   GetAmountDataResponse,
@@ -91,7 +92,13 @@ export async function updateMoneyAccountDepositAmount(
       transaction,
     });
 
-    if (!isCurrent()) {
+    // Encoding yields, so the transaction may have been approved since. See
+    // the same check in `commitWithdrawBatchCalls`.
+    if (
+      !isCurrent() ||
+      getTransactionMeta(messenger, transactionId)?.status !==
+        TransactionStatus.unapproved
+    ) {
       return false;
     }
 
