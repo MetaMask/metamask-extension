@@ -226,11 +226,18 @@ export async function updateMoneyAccountWithdrawAmount(
   rejectedWithdrawAmountByTransactionId.delete(transactionId);
   setLastMoneyAccountWithdrawAmount(transactionId, amountHuman);
   try {
-    return await submitRequestToBackground('updateMoneyAccountWithdrawAmount', [
+    const update = await submitRequestToBackground<
+      MoneyAccountWithdrawAmountUpdate | false
+    >('updateMoneyAccountWithdrawAmount', [
       transactionId,
       amountHuman,
       recipientOverride,
     ]);
+    // An older request for the same amount can fail while this one runs.
+    if (update && rejectedWithdrawAmountByTransactionId.delete(transactionId)) {
+      lastWithdrawAmountListeners.forEach((listener) => listener());
+    }
+    return update;
   } catch (error) {
     // The builder reads vault holdings on chain, so it can refuse an amount
     // that the displayed balance allows.

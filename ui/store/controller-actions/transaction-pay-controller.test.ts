@@ -275,6 +275,43 @@ describe('transaction-pay-controller actions', () => {
       expect(seen.at(-1)).toBe('5');
     });
 
+    it('clears a stale refusal when a newer request for the same amount succeeds', async () => {
+      const transactionId = 'tx-withdraw-stale-refusal';
+      let rejectFirst: (error: Error) => void = () => undefined;
+      let resolveSecond: (value: unknown) => void = () => undefined;
+      mockSubmitRequestToBackground
+        .mockImplementationOnce(
+          async () =>
+            await new Promise((_resolve, reject) => {
+              rejectFirst = reject;
+            }),
+        )
+        .mockImplementationOnce(
+          async () =>
+            await new Promise((resolve) => {
+              resolveSecond = resolve;
+            }),
+        );
+
+      const first = updateMoneyAccountWithdrawAmount(transactionId, '5').catch(
+        () => 'refused',
+      );
+      const second = updateMoneyAccountWithdrawAmount(transactionId, '5');
+
+      rejectFirst(
+        new Error('Insufficient Money Account vault balance for withdrawal'),
+      );
+      expect(await first).toBe('refused');
+      expect(getRejectedMoneyAccountWithdrawAmount(transactionId)).toBe('5');
+
+      resolveSecond({ calls: [] });
+      await second;
+
+      expect(
+        getRejectedMoneyAccountWithdrawAmount(transactionId),
+      ).toBeUndefined();
+    });
+
     it('does not record an amount when the request fails for another reason', async () => {
       const transactionId = 'tx-withdraw-rpc-error';
       mockSubmitRequestToBackground.mockRejectedValueOnce(
