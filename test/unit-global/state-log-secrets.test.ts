@@ -24,6 +24,7 @@ jest.mock('react-dom/client', () => ({
 }));
 
 jest.mock('../../ui/pages', () => ({
+  __esModule: true,
   default: () => null,
   router: {},
 }));
