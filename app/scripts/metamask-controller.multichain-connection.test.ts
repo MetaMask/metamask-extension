@@ -3,7 +3,7 @@
  */
 // An open CAIP multichain connection holds one `notification` listener on
 // `multichainSubscriptionManager`. Tearing the connection down releases that
-// listener and leaves every other open connection's listener delivering.
+// listener and leaves an open connection's listener delivering.
 import { Duplex } from 'stream';
 import { MOCK_ANY_NAMESPACE, Messenger } from '@metamask/messenger';
 import { SubjectType } from '@metamask/permission-controller';
