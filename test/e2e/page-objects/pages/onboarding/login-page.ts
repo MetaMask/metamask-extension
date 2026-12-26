@@ -90,7 +90,6 @@ class LoginPage {
       await this.driver.waitForMultipleSelectors(
         [
           this.forgotPasswordButton,
-          this.parentSelector,
           this.passwordInput,
           this.unlockButton,
         ],

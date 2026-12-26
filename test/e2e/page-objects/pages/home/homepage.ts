@@ -398,7 +398,10 @@ class HomePage {
   }
 
   async checkPageIsLoaded(): Promise<void> {
-    await this.driver.waitForSelector(this.page);
+    // Replay of older builds: they render no parent-selector-home.
+    await this.driver.waitForSelector({
+      css: '[data-testid="parent-selector-home"], .wallet-overview__balance',
+    });
     console.log('Home page is loaded');
   }
 
