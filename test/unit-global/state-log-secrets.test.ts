@@ -24,6 +24,7 @@ jest.mock('react-dom/client', () => ({
 }));
 
 jest.mock('../../ui/pages', () => ({
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   __esModule: true,
   default: () => null,
   router: {},
