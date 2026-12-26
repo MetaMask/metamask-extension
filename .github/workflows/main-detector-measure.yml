@@ -118,6 +118,20 @@ jobs:
             --out "test-artifacts/benchmarks/ab-builds-${{ matrix.browser }}-s${{ matrix.shard }}.json" \
             "${args[@]}"
 
+      - name: Record what the job ran on
+        env:
+          BROWSER: ${{ matrix.browser }}
+          OUT: test-artifacts/benchmarks/provenance-${{ matrix.preset }}-${{ matrix.browser }}-s${{ matrix.shard }}.json
+        run: |
+          set -uo pipefail
+          if [[ "$BROWSER" == firefox ]]; then bv=$(firefox --version 2>/dev/null); dv=$(geckodriver --version 2>/dev/null | head -1); else bv=$(google-chrome --version 2>/dev/null); dv=$(chromedriver --version 2>/dev/null || true); fi
+          jq -n --arg cpu "$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs)" \
+            --arg cores "$(nproc)" --arg mem "$(grep -m1 MemTotal /proc/meminfo | awk '{print $2}')" \
+            --arg image "${ImageOS:-}-${ImageVersion:-}" --arg runner "${RUNNER_NAME:-}" \
+            --arg browser "$bv" --arg driver "$dv" --arg started "$(date -u +%FT%TZ)" \
+            '{cpuModel: $cpu, cores: ($cores|tonumber), memKb: ($mem|tonumber), image: $image, runnerName: $runner, browserVersion: $browser, driverVersion: $driver, started: $started}' > "$OUT"
+          cat "$OUT"
+
       - name: Choose which build goes first
         env:
           SHARD: ${{ matrix.shard }}
