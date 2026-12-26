@@ -6113,10 +6113,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Accountとは何ですか？"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Moneyはメインのシークレットリカバリーフレーズに紐付けられています。これは、ウォレット内で最初に設定されたフレーズ（MetaMaskのセットアップ時に作成したものか、または最初にインポートしたもの）を指します。別のシークレットリカバリーフレーズに紐付けられたアカウントから資金を追加しても、これは変わりません。メインのシークレットリカバリーフレーズをバックアップし、安全な場所に保管してください。このフレーズを紛失すると、MetaMask Moneyの資金にアクセスできなくなります。",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "MetaMask Moneyはどのシークレットリカバリーフレーズに紐付けられていますか？",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
