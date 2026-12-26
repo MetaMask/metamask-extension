@@ -1,5 +1,6 @@
 import type { Driver } from '../../webdriver/driver';
 import { getKnownAnswerDelayMs } from '../mocks/known-answer';
+import { getCurrentAbBuild } from './ab-pilot';
 import type { TimerResult } from './types';
 
 /**
@@ -447,7 +448,8 @@ export async function startInPageStep(
     startWithin: options.startWithin ?? null,
     typedOnly: options.typedOnly ?? false,
     boundMs: IN_PAGE_BOUND_MS,
-    holdMs: getInPageKnownAnswerMs(stepId),
+    // A is the base build; a hold in both builds would cancel in the pair.
+    holdMs: getCurrentAbBuild() === 'A' ? 0 : getInPageKnownAnswerMs(stepId),
     resetLongTasks: options.resetLongTasksAtStart ?? false,
   };
   if (config.holdMs > 0) {

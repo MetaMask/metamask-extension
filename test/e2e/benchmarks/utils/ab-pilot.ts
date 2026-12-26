@@ -110,6 +110,11 @@ export function beginAbSession(index: number): AbBuild | undefined {
   return build;
 }
 
+/** Build of the session in progress, or undefined outside pair mode. */
+export function getCurrentAbBuild(): AbBuild | undefined {
+  return isAbPilotEnabled() ? sessions[sessions.length - 1]?.build : undefined;
+}
+
 export function endAbSession(
   index: number,
   details: Pick<AbSessionRecord, 'success' | 'pageLoads'>,
