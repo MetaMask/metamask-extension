@@ -234,7 +234,11 @@ export async function updateMoneyAccountWithdrawAmount(
       recipientOverride,
     ]);
     // An older request for the same amount can fail while this one runs.
-    if (update && rejectedWithdrawAmountByTransactionId.delete(transactionId)) {
+    if (
+      update &&
+      rejectedWithdrawAmountByTransactionId.get(transactionId) === amountHuman
+    ) {
+      rejectedWithdrawAmountByTransactionId.delete(transactionId);
       lastWithdrawAmountListeners.forEach((listener) => listener());
     }
     return update;

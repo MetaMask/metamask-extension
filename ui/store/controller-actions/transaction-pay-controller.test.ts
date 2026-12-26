@@ -312,6 +312,31 @@ describe('transaction-pay-controller actions', () => {
       ).toBeUndefined();
     });
 
+    it('keeps a refusal for a newer amount when an older amount succeeds', async () => {
+      const transactionId = 'tx-withdraw-keep-newer-refusal';
+      let resolveFirst: (value: unknown) => void = () => undefined;
+      mockSubmitRequestToBackground
+        .mockImplementationOnce(
+          async () =>
+            await new Promise((resolve) => {
+              resolveFirst = resolve;
+            }),
+        )
+        .mockRejectedValueOnce(
+          new Error('Insufficient Money Account vault balance for withdrawal'),
+        );
+
+      const first = updateMoneyAccountWithdrawAmount(transactionId, '5');
+      await expect(
+        updateMoneyAccountWithdrawAmount(transactionId, '6'),
+      ).rejects.toThrow('Insufficient');
+
+      resolveFirst({ calls: [] });
+      await first;
+
+      expect(getRejectedMoneyAccountWithdrawAmount(transactionId)).toBe('6');
+    });
+
     it('does not record an amount when the request fails for another reason', async () => {
       const transactionId = 'tx-withdraw-rpc-error';
       mockSubmitRequestToBackground.mockRejectedValueOnce(
