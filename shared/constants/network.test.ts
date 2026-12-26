@@ -20,6 +20,12 @@ describe('NetworkConstants', () => {
     );
   });
 
+  it('maps Agentcoin to its network logo', () => {
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0xc845880']).toBe(
+      './images/agentcoin.png',
+    );
+  });
+
   it('returns network name for chain ids', () => {
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.ARBITRUM]).toBe('Arbitrum');
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.AVALANCHE]).toBe('Avalanche');
