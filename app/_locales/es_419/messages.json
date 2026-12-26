@@ -5326,7 +5326,7 @@
     "description": "Relative age of a market insights report in hours. $1 is the number of hours"
   },
   "marketInsightsTimeAgoMinutes": {
-    "message": "Hace $1 mes",
+    "message": "Hace $1 min",
     "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
@@ -6112,10 +6112,6 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "¿Qué es una MetaMask Money Account?"
-  },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money está vinculado a tu frase secreta de recuperación principal. Es la primera frase de tu billetera: la que creaste cuando configuraste MetaMask o la primera que importaste. Agregar fondos desde una cuenta con una frase secreta de recuperación distinta no cambia esto. Haz una copia de seguridad de tu frase secreta de recuperación principal y guárdala en un lugar seguro. Si la pierdes, perderás el acceso a tus fondos de MetaMask Money.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
   },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "¿A qué frase secreta de recuperación está vinculado MetaMask Money?",

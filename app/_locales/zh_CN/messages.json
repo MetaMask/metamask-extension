@@ -6109,10 +6109,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "什么是 MetaMask Money Account？"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money 与您的主私钥助记词绑定。这是钱包中的第一组私钥助记词，也就是您初次设置 MetaMask 时创建的那组，或您最先导入的那组。即使从与其他私钥助记词关联的账户存入资金，这一绑定关系也不会改变。请备份主私钥助记词并妥善保管。如果丢失这组私钥助记词，您将无法再动用 MetaMask Money 中的资金。",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "MetaMask Money 与哪组私钥助记词绑定？",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
