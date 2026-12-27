@@ -260,7 +260,8 @@ export async function commitWithdrawBatchCalls(
         estimatedGas = gas as Hex;
       }
     } catch {
-      // Keep the previous limit. The next commit estimates again.
+      // Keep the previous limit. Direct withdrawals relay without a gas field,
+      // and quoted withdrawals estimate again in Pay.
     }
   }
 

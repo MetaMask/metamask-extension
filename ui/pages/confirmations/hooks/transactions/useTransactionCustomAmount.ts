@@ -16,6 +16,8 @@ import {
 import { PaymentOverride } from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/byte-utils';
 import {
+  getLastMoneyAccountWithdrawAmount,
+  getRejectedMoneyAccountWithdrawAmount,
   setTransactionPayAtomic,
   setIsMaxAmount,
   setLastMoneyAccountWithdrawAmount,
@@ -243,6 +245,38 @@ export function useTransactionCustomAmount({
   // between the skeleton coming down and the amount arriving.
   const [hasAppliedDepositPrefill, setHasAppliedDepositPrefill] =
     useState(false);
+
+  const prevBalanceUsdOverrideRef = useRef<number | undefined>(
+    balanceUsdOverride,
+  );
+
+  useEffect(() => {
+    const prevBalance = prevBalanceUsdOverrideRef.current;
+    prevBalanceUsdOverrideRef.current = balanceUsdOverride;
+
+    if (
+      !isMoneyAccountWithdraw ||
+      !transactionId ||
+      disableUpdateRef.current ||
+      prevBalance === undefined ||
+      balanceUsdOverride === undefined ||
+      balanceUsdOverride <= prevBalance
+    ) {
+      return;
+    }
+
+    const rejectedAmount = getRejectedMoneyAccountWithdrawAmount(transactionId);
+    if (
+      !rejectedAmount ||
+      rejectedAmount !== getLastMoneyAccountWithdrawAmount(transactionId)
+    ) {
+      return;
+    }
+
+    if (balanceUsdOverride >= Number(rejectedAmount)) {
+      updateTokenAmountRef.current(rejectedAmount);
+    }
+  }, [balanceUsdOverride, isMoneyAccountWithdraw, transactionId]);
 
   // Create and update debounced function. Recreate only when the confirmation
   // changes so a pending amount is not written onto a different transaction.
