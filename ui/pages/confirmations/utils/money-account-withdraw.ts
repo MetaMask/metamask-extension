@@ -8,7 +8,10 @@ import type { Hex } from '@metamask/byte-utils';
 import { BigNumber } from 'bignumber.js';
 import { cloneDeep } from 'lodash';
 
-import type { MoneyAccountWithdrawAmountUpdate } from '../../../../shared/lib/money/withdraw-amount-commit';
+import {
+  getWithdrawTransferCall,
+  type MoneyAccountWithdrawAmountUpdate,
+} from '../../../../shared/lib/money/withdraw-amount-commit';
 import { parseStandardTokenTransactionData } from '../../../../shared/lib/transaction.utils';
 
 /**
@@ -117,19 +120,35 @@ export function getTransferAmountRawFromData(
  * "encoded" (they have a selector). The Monadscan withdraw that transferred
  * nothing was approved because we treated that zero transfer as ready.
  *
+ * @param calls - Ordered nested calls: vault withdraw(s), then the transfer.
+ * @returns Whether the calls encode a withdrawal of a non-zero amount.
+ */
+function areFundedWithdrawCalls(
+  calls: { to?: string; data?: string }[] | undefined,
+): boolean {
+  if (!Array.isArray(calls) || calls.length < 2) {
+    return false;
+  }
+  if (!calls.every((call) => typeof call?.to === 'string')) {
+    return false;
+  }
+  if (!calls.slice(0, -1).every((call) => isEncodedCalldata(call.data))) {
+    return false;
+  }
+  const amountRaw = getTransferAmountRawFromData(
+    getWithdrawTransferCall(calls)?.data,
+  );
+  return Boolean(amountRaw && amountRaw !== '0');
+}
+
+/**
  * @param transaction - Transaction whose nested calls to inspect.
  * @returns Whether nested withdraw + transfer encode a non-zero amount.
  */
 export function hasFundedWithdrawCalldata(
   transaction: TransactionMeta | undefined,
 ): boolean {
-  if (!isEncodedCalldata(transaction?.nestedTransactions?.[0]?.data)) {
-    return false;
-  }
-  const amountRaw = getTransferAmountRawFromData(
-    transaction?.nestedTransactions?.[1]?.data,
-  );
-  return Boolean(amountRaw && amountRaw !== '0');
+  return areFundedWithdrawCalls(transaction?.nestedTransactions);
 }
 
 /**
@@ -182,15 +201,15 @@ export function doesWithdrawCalldataMatchAmount(
     return false;
   }
   const encodedRaw = getTransferAmountRawFromData(
-    transaction?.nestedTransactions?.[1]?.data,
+    getWithdrawTransferCall(transaction?.nestedTransactions)?.data,
   );
   return encodedRaw === expectedRaw;
 }
 
 /**
  * Narrows an encoder result to a funded withdraw update. The UI bridge can
- * strip unknown shapes, so anything without encoded withdraw calldata and a
- * non-zero transfer amount is rejected.
+ * strip unknown shapes, so anything without at least two calls, encoded
+ * withdraw call(s) before the last, and a non-zero transfer last is rejected.
  *
  * @param value - Raw value returned by the background amount encoder.
  * @returns The funded update, or `undefined` when it is not funded.
@@ -198,26 +217,19 @@ export function doesWithdrawCalldataMatchAmount(
 export function asFundedWithdrawUpdate(
   value: unknown,
 ): MoneyAccountWithdrawAmountUpdate | undefined {
-  if (!value || typeof value !== 'object') {
+  if (!value || typeof value !== 'object' || !('calls' in value)) {
     return undefined;
   }
-  if (!('withdrawData' in value) || !('transferData' in value)) {
-    return undefined;
-  }
-  const { withdrawData, transferData } =
+  const { calls, transactionData, gas, gasLimitNoBuffer } =
     value as MoneyAccountWithdrawAmountUpdate;
-  if (!isEncodedCalldata(withdrawData)) {
+  if (!areFundedWithdrawCalls(calls)) {
     return undefined;
   }
-  const amountRaw = getTransferAmountRawFromData(transferData);
-  if (!amountRaw || amountRaw === '0') {
-    return undefined;
-  }
-  const transactionData =
-    'transactionData' in value
-      ? (value as MoneyAccountWithdrawAmountUpdate).transactionData
-      : undefined;
-  return { withdrawData, transferData, transactionData };
+  return {
+    calls,
+    transactionData,
+    ...(gas ? { gas, gasLimitNoBuffer } : {}),
+  };
 }
 
 /**
@@ -267,11 +279,11 @@ export function withFundedBatchCalldata(
 }
 
 /**
- * Patches encoder-returned nested calldata onto a transaction and rebuilds
- * the parent execute calldata from it.
+ * Replaces the transaction's nested calls with the encoder-returned call list
+ * and rebuilds the parent execute calldata from it.
  *
  * @param transaction - Transaction to patch.
- * @param update - Encoded nested withdraw + transfer calldata.
+ * @param update - Encoded nested withdraw + transfer calls.
  * @returns The patched transaction, or `null` when it cannot be patched into
  * a funded batch.
  */
@@ -283,18 +295,12 @@ export function applyWithdrawCalldata(
     return null;
   }
   const next = asWithdrawTransactionToApprove(transaction);
-  const nested = [...(next.nestedTransactions ?? [])];
-  if (!nested[0] || !nested[1]) {
-    return null;
+  next.nestedTransactions = update.calls.map((call) => ({ ...call }));
+  // `transaction` can predate the encode, so persisting it as is would restore
+  // the old gas limit.
+  if (update.gas) {
+    next.txParams.gas = update.gas;
+    next.gasLimitNoBuffer = update.gasLimitNoBuffer;
   }
-  nested[0] = {
-    ...nested[0],
-    data: update.withdrawData,
-  };
-  nested[1] = {
-    ...nested[1],
-    data: update.transferData,
-  };
-  next.nestedTransactions = nested;
   return withFundedBatchCalldata(next);
 }

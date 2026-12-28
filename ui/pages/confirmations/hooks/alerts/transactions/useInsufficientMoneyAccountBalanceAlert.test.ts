@@ -11,7 +11,10 @@ import { getMockConfirmStateForTransaction } from '../../../../../../test/data/c
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../../test/data/confirmations/contract-interaction';
 import { renderHookWithConfirmContextProvider } from '../../../../../../test/lib/confirmations/render-helpers';
 import { useTransactionPayPrimaryRequiredToken } from '../../pay/useTransactionPayData';
-import { useLastMoneyAccountWithdrawAmount } from '../../transactions/useLastMoneyAccountWithdrawAmount';
+import {
+  useLastMoneyAccountWithdrawAmount,
+  useRejectedMoneyAccountWithdrawAmount,
+} from '../../transactions/useLastMoneyAccountWithdrawAmount';
 import { AlertsName } from '../constants';
 import { RowAlertKey } from '../../../../../components/app/confirm/info/row/constants';
 import { Severity } from '../../../../../helpers/constants/design-system';
@@ -29,6 +32,9 @@ const usePrimaryRequiredTokenMock = jest.mocked(
 );
 const useLastWithdrawAmountMock = jest.mocked(
   useLastMoneyAccountWithdrawAmount,
+);
+const useRejectedWithdrawAmountMock = jest.mocked(
+  useRejectedMoneyAccountWithdrawAmount,
 );
 
 const EXPECTED_ALERT = {
@@ -114,6 +120,30 @@ describe('useInsufficientMoneyAccountBalanceAlert', () => {
 
   it('returns no alert when pending amount is less than available balance', () => {
     const { result } = runHook({ pendingAmount: '50' });
+
+    expect(result.current).toStrictEqual([]);
+  });
+
+  it('returns alert when the vaults refused an amount the balance allows', () => {
+    useRejectedWithdrawAmountMock.mockReturnValue('50');
+
+    const { result } = runHook({ pendingAmount: '50' });
+
+    expect(result.current).toEqual([EXPECTED_ALERT]);
+  });
+
+  it('matches a refused amount written with other decimals', () => {
+    useRejectedWithdrawAmountMock.mockReturnValue('50');
+
+    const { result } = runHook({ pendingAmount: '50.00' });
+
+    expect(result.current).toEqual([EXPECTED_ALERT]);
+  });
+
+  it('returns no alert after the amount changes from a refused one', () => {
+    useRejectedWithdrawAmountMock.mockReturnValue('50');
+
+    const { result } = runHook({ pendingAmount: '40' });
 
     expect(result.current).toStrictEqual([]);
   });

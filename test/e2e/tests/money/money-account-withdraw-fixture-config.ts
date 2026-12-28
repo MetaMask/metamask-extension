@@ -1,5 +1,7 @@
 import type { Mockttp } from 'mockttp';
+import { pad, toHex } from 'viem';
 import {
+  ERC20_BALANCE_OF_SELECTOR,
   MONEY_ACCOUNT_ADDRESS,
   MONAD_CHAIN_ID_DECIMAL,
   MUSD_MONAD_ADDRESS,
@@ -13,6 +15,9 @@ import { moneyPositions } from '../../mock-response-data/api-responses';
  */
 export const WITHDRAWABLE_MUSD_BASE_UNITS = '500000000';
 export const WITHDRAWABLE_USD = 500;
+
+/** `boringVault` of the base vault in the Money vault config flag. */
+const BORING_VAULT_ADDRESS = '0x1c8a336051d2024e318a229d01f9f6cf96efd316';
 
 /**
  * Serves the Money API positions response the withdrawable balance is read
@@ -79,6 +84,44 @@ async function mockMoneyAccountPositions(server: Mockttp): Promise<void> {
 }
 
 /**
+ * Serves the vault share balance the withdraw batch builder reads on Monad to
+ * pick a vault. It has no default, so without it every amount is refused as
+ * insufficient. The accountant rate is mocked 1:1, so shares equal mUSD.
+ *
+ * @param server - Mockttp server.
+ */
+async function mockMoneyAccountVaultShares(server: Mockttp): Promise<void> {
+  await server
+    .forPost(/monad-mainnet\.infura\.io/u)
+    .matching(async (request) => {
+      const body = (await request.body.getJson()) as {
+        method?: string;
+        params?: { to?: string; data?: string }[];
+      };
+      const call = body?.params?.[0];
+      return (
+        body?.method === 'eth_call' &&
+        call?.to?.toLowerCase() === BORING_VAULT_ADDRESS &&
+        Boolean(call.data?.startsWith(ERC20_BALANCE_OF_SELECTOR))
+      );
+    })
+    .always()
+    .thenCallback(async (request) => {
+      const body = (await request.body.getJson()) as { id?: number };
+      return {
+        statusCode: 200,
+        json: {
+          id: body.id ?? 1,
+          jsonrpc: '2.0',
+          result: pad(toHex(BigInt(WITHDRAWABLE_MUSD_BASE_UNITS)), {
+            size: 32,
+          }),
+        },
+      };
+    });
+}
+
+/**
  * `withFixtures` options for the Money Account withdraw specs.
  *
  * Builds on the deposit fixture (Anvil Mainnet, Money flags, Relay / Monad /
@@ -93,9 +136,8 @@ export function getMoneyAccountWithdrawConfig({ title }: { title?: string }) {
   const base = getMoneyAccountDepositConfig({
     title,
     remoteFlagOverrides: {
-      // RPC reads the vault on Monad and returns 0 here, which would hide the
-      // mocked positions balance. API-only keeps the amount buttons on the
-      // $500 vault balance from the positions mock.
+      // API-only keeps the amount buttons on the $500 vault balance from the
+      // positions mock.
       moneyAccountBalanceSource: 'api-only',
       // eslint-disable-next-line @typescript-eslint/naming-convention
       confirmations_pay_post_quote: {
@@ -116,6 +158,8 @@ export function getMoneyAccountWithdrawConfig({ title }: { title?: string }) {
     ...base,
     testSpecificMock: async (server: Mockttp) => {
       await mockMoneyAccountPositions(server);
+      // Before the shared Monad mock, so this rule wins for the vault read.
+      await mockMoneyAccountVaultShares(server);
       await base.testSpecificMock(server);
     },
   };

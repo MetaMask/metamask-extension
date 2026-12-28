@@ -12,12 +12,14 @@ import type {
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
 import type {
   TransactionControllerAddTransactionBatchAction,
+  TransactionControllerEstimateGasBufferedAction,
   TransactionControllerGetStateAction,
   TransactionControllerUnapprovedTransactionAddedEvent,
   TransactionControllerUpdateTransactionMetadataAction,
 } from '@metamask/transaction-controller';
 import { isStrictHexString, type Hex } from '@metamask/byte-utils';
 import {
+  getMoneyAccountPremiumVaultConfig,
   getMoneyAccountVaultConfig,
   type MoneyAccountVaultConfig,
 } from '../../../../../shared/lib/money/vault-config';
@@ -32,6 +34,7 @@ export type MoneyPayActions =
   | NetworkControllerGetNetworkClientByIdAction
   | MoneyAccountControllerGetMoneyAccountAction
   | TransactionControllerAddTransactionBatchAction
+  | TransactionControllerEstimateGasBufferedAction
   | TransactionControllerGetStateAction
   | TransactionControllerUpdateTransactionMetadataAction;
 
@@ -63,6 +66,7 @@ export type PaymentOverrideMessenger = Messenger<
 export type MoneyPayContext = {
   moneyAccountAddress: Hex;
   vaultConfig: MoneyAccountVaultConfig;
+  premiumVaultConfig: MoneyAccountVaultConfig | undefined;
   networkClientId: string;
   provider: Web3Provider;
 };
@@ -100,6 +104,23 @@ export function getVaultConfig(
     'RemoteFeatureFlagController:getState',
   );
   return getMoneyAccountVaultConfig(remoteFeatureFlags);
+}
+
+/**
+ * Reads and parses the Money Account premium vault config from remote feature
+ * flags.
+ *
+ * @param messenger - The messenger to read the flags through.
+ * @returns The parsed premium vault config, or `undefined` when unserved or
+ * malformed.
+ */
+export function getPremiumVaultConfig(
+  messenger: MoneyPayMessenger,
+): MoneyAccountVaultConfig | undefined {
+  const { remoteFeatureFlags } = messenger.call(
+    'RemoteFeatureFlagController:getState',
+  );
+  return getMoneyAccountPremiumVaultConfig(remoteFeatureFlags);
 }
 
 /**
@@ -149,6 +170,7 @@ export function getMoneyPayContext(
   return {
     moneyAccountAddress,
     vaultConfig,
+    premiumVaultConfig: getPremiumVaultConfig(messenger),
     networkClientId,
     provider: new Web3Provider(provider as unknown as ExternalProvider),
   };

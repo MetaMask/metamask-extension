@@ -1,9 +1,10 @@
 import type { Hex } from '@metamask/byte-utils';
-import { getMoneyPayContext } from './pay-context';
+import { getMoneyPayContext, getPremiumVaultConfig } from './pay-context';
 import {
   createMoneyPayMessengerMock,
   MONEY_ACCOUNT_ADDRESS_MOCK,
   NETWORK_CLIENT_ID_MOCK,
+  PREMIUM_VAULT_CONFIG_MOCK,
   VAULT_CONFIG_MOCK,
 } from './test-mocks';
 
@@ -16,6 +17,7 @@ describe('getMoneyPayContext', () => {
     expect(context).toStrictEqual({
       moneyAccountAddress: MONEY_ACCOUNT_ADDRESS_MOCK,
       vaultConfig: VAULT_CONFIG_MOCK,
+      premiumVaultConfig: undefined,
       networkClientId: NETWORK_CLIENT_ID_MOCK,
       provider: expect.anything(),
     });
@@ -77,5 +79,25 @@ describe('getMoneyPayContext', () => {
       'NetworkController:findNetworkClientIdByChainId',
       overrideChainId,
     );
+  });
+});
+
+describe('getPremiumVaultConfig', () => {
+  it('returns the parsed premium config', () => {
+    const { messenger } = createMoneyPayMessengerMock({
+      remoteFeatureFlags: {
+        moneyAccountPremiumVaultConfig: PREMIUM_VAULT_CONFIG_MOCK,
+      },
+    });
+
+    expect(getPremiumVaultConfig(messenger)).toStrictEqual(
+      PREMIUM_VAULT_CONFIG_MOCK,
+    );
+  });
+
+  it('returns undefined when the premium config is absent', () => {
+    const { messenger } = createMoneyPayMessengerMock();
+
+    expect(getPremiumVaultConfig(messenger)).toBeUndefined();
   });
 });

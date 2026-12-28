@@ -907,17 +907,25 @@ describe('TransactionPayControllerInit', () => {
       ).state = {
         transactionData: { 'tx-1': { accountOverride } },
       };
-      updateWithdrawAmountMock.mockResolvedValue({
-        withdrawData: '0xaaa1',
-        transferData: '0xbbb2',
-      });
+      const withdrawUpdate = {
+        calls: [
+          {
+            to: '0x1111111111111111111111111111111111111111' as const,
+            data: '0xaaa1' as const,
+            value: '0x0' as const,
+          },
+          {
+            to: '0x2222222222222222222222222222222222222222' as const,
+            data: '0xbbb2' as const,
+            value: '0x0' as const,
+          },
+        ],
+      };
+      updateWithdrawAmountMock.mockResolvedValue(withdrawUpdate);
 
       const result = await api.updateMoneyAccountWithdrawAmount('tx-1', '10');
 
-      expect(result).toStrictEqual({
-        withdrawData: '0xaaa1',
-        transferData: '0xbbb2',
-      });
+      expect(result).toStrictEqual(withdrawUpdate);
       expect(updateWithdrawAmountMock).toHaveBeenCalledWith(
         expect.anything(),
         'tx-1',
@@ -979,8 +987,18 @@ describe('TransactionPayControllerInit', () => {
         transactionData: { 'tx-1': { accountOverride: payOverride } },
       };
       updateWithdrawAmountMock.mockResolvedValue({
-        withdrawData: '0xaaa1',
-        transferData: '0xbbb2',
+        calls: [
+          {
+            to: '0x1111111111111111111111111111111111111111' as const,
+            data: '0xaaa1' as const,
+            value: '0x0' as const,
+          },
+          {
+            to: '0x2222222222222222222222222222222222222222' as const,
+            data: '0xbbb2' as const,
+            value: '0x0' as const,
+          },
+        ],
       });
 
       await api.updateMoneyAccountWithdrawAmount(

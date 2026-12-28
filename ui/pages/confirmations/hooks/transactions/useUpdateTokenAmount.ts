@@ -109,8 +109,8 @@ export function useUpdateTokenAmount() {
       }
 
       // Placeholder withdraw + transfer batch has no calldata to parse. The
-      // background commit re-encodes both calls (vault rate + recipient).
-      // Confirm patches the returned hexes onto the approval clone.
+      // background commit re-encodes the vault withdraw(s) and the transfer.
+      // Confirm applies the returned calls onto the approval clone.
       if (moneyAccountFlow === MoneyAccountFlow.Withdraw) {
         updateMoneyAccountWithdrawAmount(
           transactionId,

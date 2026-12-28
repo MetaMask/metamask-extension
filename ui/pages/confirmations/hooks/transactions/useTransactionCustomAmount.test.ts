@@ -2588,4 +2588,145 @@ describe('useTransactionCustomAmount', () => {
       expect(updateTokenAmountMock).not.toHaveBeenCalled();
     });
   });
+
+  describe('money-account withdraw balance recovery', () => {
+    function setupWithdrawRecovery(rejectedAmount: string) {
+      const updateTokenAmountMock = jest.fn();
+      jest
+        .mocked(
+          TransactionPayControllerActions.getRejectedMoneyAccountWithdrawAmount,
+        )
+        .mockReturnValue(rejectedAmount);
+
+      const transactionMeta = {
+        ...MOCK_TRANSACTION_META,
+        type: TransactionType.moneyAccountWithdraw,
+      } as TransactionMeta;
+      jest
+        .mocked(useUpdateTokenAmountModule.useUpdateTokenAmount)
+        .mockReturnValue({
+          updateTokenAmount: updateTokenAmountMock,
+          isUpdating: false,
+        });
+      jest
+        .mocked(useTransactionPayTokenModule.useTransactionPayToken)
+        .mockReturnValue({
+          payToken: undefined,
+          setPayToken: jest.fn(),
+          isNative: false,
+        });
+      jest
+        .mocked(usePayWithNoFeeTokenModule.usePayWithNoFeeToken)
+        .mockReturnValue({
+          isNoFeeToken: () => false,
+          renderNoFeeTag: () => null,
+        });
+      jest
+        .mocked(usePayTokenAccountBalanceModule.usePayTokenAccountBalance)
+        .mockReturnValue({
+          balanceUsd: '0',
+          balanceRaw: '0',
+          isLiveBalance: false,
+          isBalanceUsdKnown: false,
+        });
+      jest
+        .mocked(useTransactionPayDataModule.useTransactionPayRequiredTokens)
+        .mockReturnValue([]);
+      jest
+        .mocked(
+          useTransactionPayDataModule.useTransactionPayPrimaryRequiredToken,
+        )
+        .mockReturnValue(undefined);
+      jest
+        .mocked(useTransactionPayDataModule.useTransactionPayTotals)
+        .mockReturnValue(
+          {} as ReturnType<
+            typeof useTransactionPayDataModule.useTransactionPayTotals
+          >,
+        );
+      jest
+        .mocked(useTransactionPayDataModule.useTransactionPayIsMaxAmount)
+        .mockReturnValue(false);
+      jest
+        .mocked(useTransactionPayDataModule.useIsTransactionPayLoading)
+        .mockReturnValue(false);
+      jest.mocked(useTokenFiatRatesModule.useTokenFiatRate).mockReturnValue(1);
+      useDepositPrefillMock.mockReturnValue(DISABLED_DEPOSIT_PREFILL);
+      jest.mocked(useAccountTokensLoading).mockReturnValue(false);
+      jest.mocked(useMoneyAccountWithdrawableFiat).mockReturnValue({
+        isLoading: false,
+        withdrawableFiatRaw: undefined,
+        withdrawableFiatFormatted: undefined,
+      });
+
+      return { transactionMeta, updateTokenAmountMock };
+    }
+
+    it('re-encodes a refused withdraw amount once balanceUsdOverride covers it', () => {
+      const { transactionMeta, updateTokenAmountMock } =
+        setupWithdrawRecovery('600');
+
+      let currentBalance = 500;
+      const { result, rerender } = renderHookWithConfirmContextProvider(
+        () =>
+          useTransactionCustomAmount({
+            balanceUsdOverride: currentBalance,
+            currency: 'usd',
+            disableUpdate: false,
+          }),
+        getMockConfirmStateForTransaction(transactionMeta),
+      );
+
+      act(() => {
+        result.current.updatePendingAmount('600');
+      });
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      updateTokenAmountMock.mockClear();
+
+      // Still below the refused 600: do not retry yet.
+      currentBalance = 550;
+      rerender();
+      expect(updateTokenAmountMock).not.toHaveBeenCalled();
+
+      // Now covers 600: re-encode the refused amount.
+      currentBalance = 700;
+      rerender();
+      expect(updateTokenAmountMock).toHaveBeenCalledTimes(1);
+      expect(updateTokenAmountMock).toHaveBeenCalledWith('600');
+    });
+
+    it('does not re-encode an old refused amount when a newer amount is typed', () => {
+      const { transactionMeta, updateTokenAmountMock } =
+        setupWithdrawRecovery('600');
+
+      let currentBalance = 500;
+      const { result, rerender } = renderHookWithConfirmContextProvider(
+        () =>
+          useTransactionCustomAmount({
+            balanceUsdOverride: currentBalance,
+            currency: 'usd',
+            disableUpdate: false,
+          }),
+        getMockConfirmStateForTransaction(transactionMeta),
+      );
+
+      act(() => {
+        result.current.updatePendingAmount('600');
+      });
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      updateTokenAmountMock.mockClear();
+
+      // User types a newer amount (debounced, not yet flushed) while balance rises.
+      act(() => {
+        result.current.updatePendingAmount('650');
+      });
+      currentBalance = 700;
+      rerender();
+      expect(updateTokenAmountMock).not.toHaveBeenCalled();
+    });
+  });
 });

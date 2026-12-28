@@ -69,9 +69,10 @@ function readTransactionFromStore(
  * `execute()`. Rebuild `to` + `data` from those nested calls and persist
  * before approve so publish signs the real batch.
  *
- * The background encoder returns the two nested data hexes. The UI bridge
- * often strips a full TransactionMeta, so confirm patches those hexes onto
- * the confirmation clone instead of requiring the IPC object to be funded.
+ * The background encoder returns the full ordered nested calls (one or more
+ * vault withdraws followed by the mUSD transfer). The UI bridge often strips a
+ * full TransactionMeta, so confirm applies those calls onto the confirmation
+ * clone instead of requiring the IPC object to be funded.
  *
  * Funded nested calldata is reused only when it already encodes the latest
  * typed amount and pays the current transfer target. Otherwise Send could
@@ -155,11 +156,23 @@ export function useMoneyAccountWithdrawConfirm() {
         return null;
       }
 
-      const rawUpdate = await updateMoneyAccountWithdrawAmount(
-        transactionMeta.id,
-        amountHuman as string,
-        recipient,
-      );
+      const encode = () =>
+        updateMoneyAccountWithdrawAmount(
+          transactionMeta.id,
+          amountHuman as string,
+          recipient,
+        );
+      const isAmountStillCurrent = () =>
+        getLastMoneyAccountWithdrawAmount(transactionMeta.id) === amountHuman;
+      // The debounced typing update can supersede the first encode. Retry only
+      // when the user has not typed a different amount since.
+      let rawUpdate = await encode();
+      if (!rawUpdate && isAmountStillCurrent()) {
+        rawUpdate = await encode();
+      }
+      if (!isAmountStillCurrent()) {
+        return null;
+      }
       const update = asFundedWithdrawUpdate(rawUpdate);
       if (update) {
         const applied =
@@ -191,14 +204,10 @@ export function useMoneyAccountWithdrawConfirm() {
           encodeCommitted: rawUpdate !== false,
           encodeFunded: Boolean(update),
           hasStoreTransaction: Boolean(fromStore),
-          hasStoreNestedCalls: Boolean(
-            fromStore?.nestedTransactions?.[0] &&
-            fromStore?.nestedTransactions[1],
-          ),
-          hasConfirmationNestedCalls: Boolean(
-            transactionMeta.nestedTransactions?.[0] &&
-            transactionMeta.nestedTransactions[1],
-          ),
+          hasStoreNestedCalls:
+            (fromStore?.nestedTransactions?.length ?? 0) >= 2,
+          hasConfirmationNestedCalls:
+            (transactionMeta.nestedTransactions?.length ?? 0) >= 2,
         },
       );
       return null;

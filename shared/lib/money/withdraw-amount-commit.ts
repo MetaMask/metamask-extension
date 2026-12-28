@@ -1,16 +1,33 @@
-import type { TransactionMeta } from '@metamask/transaction-controller';
+import type {
+  NestedTransactionMetadata,
+  TransactionMeta,
+} from '@metamask/transaction-controller';
 import type { Hex } from '@metamask/byte-utils';
 
 /**
- * Encoded nested withdraw + transfer calldata returned by a Money Account
+ * Encoded nested withdraw + transfer calls returned by a Money Account
  * amount commit. Shared across the background encoder and the UI confirm
  * bridge so the contract cannot drift.
  */
 export type MoneyAccountWithdrawAmountUpdate = {
+  calls: NestedTransactionMetadata[];
   transactionData?: Hex;
-  transferData: Hex;
-  withdrawData: Hex;
+  gas?: Hex;
+  gasLimitNoBuffer?: string;
 };
+
+/**
+ * The mUSD transfer is always the last call of a withdrawal batch, after one or
+ * two vault withdraws.
+ *
+ * @param calls - Ordered nested calls of a withdrawal batch.
+ * @returns The transfer call, or `undefined` when there are no calls.
+ */
+export function getWithdrawTransferCall<Call>(
+  calls: Call[] | undefined,
+): Call | undefined {
+  return calls?.[calls.length - 1];
+}
 
 /**
  * Picks who the nested mUSD transfer of a withdrawal pays. Same-chain mUSD is
@@ -42,7 +59,9 @@ export function getMoneyAccountWithdrawTransferTarget({
     return recipient;
   }
 
-  const musdAddress = transaction.nestedTransactions?.[1]?.to;
+  const musdAddress = getWithdrawTransferCall(
+    transaction.nestedTransactions,
+  )?.to;
   const isDirect =
     paymentToken.chainId.toLowerCase() === transaction.chainId?.toLowerCase() &&
     paymentToken.address.toLowerCase() === musdAddress?.toLowerCase();

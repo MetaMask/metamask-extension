@@ -16,6 +16,7 @@ import {
 import { PaymentOverride } from '@metamask/transaction-pay-controller';
 import type { Hex } from '@metamask/byte-utils';
 import {
+  getRejectedMoneyAccountWithdrawAmount,
   setTransactionPayAtomic,
   setIsMaxAmount,
   setLastMoneyAccountWithdrawAmount,
@@ -516,6 +517,38 @@ export function useTransactionCustomAmount({
     payTokenAsset?.chainId,
     transactionId,
   ]);
+
+  const prevBalanceUsdOverrideRef = useRef<number | undefined>(
+    balanceUsdOverride,
+  );
+
+  useEffect(() => {
+    const prevBalance = prevBalanceUsdOverrideRef.current;
+    prevBalanceUsdOverrideRef.current = balanceUsdOverride;
+
+    if (
+      !isMoneyAccountWithdraw ||
+      !transactionId ||
+      disableUpdateRef.current ||
+      prevBalance === undefined ||
+      balanceUsdOverride === undefined ||
+      balanceUsdOverride <= prevBalance
+    ) {
+      return;
+    }
+
+    const rejectedAmount = getRejectedMoneyAccountWithdrawAmount(transactionId);
+    // Compare against the live `amountHuman` rather than the module store so a
+    // newer keystroke batched with a balance increase cannot re-encode the old
+    // refused amount.
+    if (!rejectedAmount || rejectedAmount !== amountHuman) {
+      return;
+    }
+
+    if (balanceUsdOverride >= Number(rejectedAmount)) {
+      updateTokenAmountRef.current(rejectedAmount);
+    }
+  }, [amountHuman, balanceUsdOverride, isMoneyAccountWithdraw, transactionId]);
 
   if (!isInputChanged && amountHumanDebounced !== '0') {
     setInputChanged(true);
