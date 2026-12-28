@@ -103,6 +103,19 @@ export const useHomeDeepLinkEffects = () => {
     [dispatch],
   );
 
+  const openOrangeQrCodeModal = useCallback(
+    (deeplinkUrl: string) => {
+      dispatch(
+        setHomeDeepLinkQrCode({
+          deeplinkUrl,
+          descriptionKey: 'deepLinkQrOrangeDescription',
+          titleKey: 'deepLinkQrOrangeTitle',
+        }),
+      );
+    },
+    [dispatch],
+  );
+
   const openPredictQrCodeModal = useCallback(
     (deeplinkUrl: string) => {
       dispatch(
@@ -164,6 +177,11 @@ export const useHomeDeepLinkEffects = () => {
         isValidParam: (param?: string) => param?.toLowerCase() === 'true',
         action: openNetworkSelectorModal,
       },
+      [HomeQueryParams.OrangeDeeplinkUrl]: {
+        isValidParam: (param?: string) =>
+          isDeepLinkUrlForPath(param, '/orange'),
+        action: openOrangeQrCodeModal,
+      },
       [HomeQueryParams.PredictDeeplinkUrl]: {
         isValidParam: (param?: string) =>
           isDeepLinkUrlForPath(param, '/predict'),
@@ -184,6 +202,7 @@ export const useHomeDeepLinkEffects = () => {
       handleBatchSellDeepLink,
       openLimitOrderQrCodeModal,
       openNetworkSelectorModal,
+      openOrangeQrCodeModal,
       openPredictQrCodeModal,
       openRecurringSwapsQrCodeModal,
       openTrendingQrCodeModal,

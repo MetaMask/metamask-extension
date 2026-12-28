@@ -8,6 +8,7 @@ export enum HomeQueryParams {
   BatchSellDeeplinkUrl = 'batchSellDeeplinkUrl',
   LimitOrderDeeplinkUrl = 'limitOrderDeeplinkUrl',
   OpenNetworkSelector = 'openNetworkSelector',
+  OrangeDeeplinkUrl = 'orangeDeeplinkUrl',
   PredictDeeplinkUrl = 'predictDeeplinkUrl',
   RecurringSwapsDeeplinkUrl = 'recurringSwapsDeeplinkUrl',
   TrendingDeeplinkUrl = 'trendingDeeplinkUrl',
@@ -17,6 +18,7 @@ export function createHomeQrCodeDestination(
   queryParam:
     | HomeQueryParams.BatchSellDeeplinkUrl
     | HomeQueryParams.LimitOrderDeeplinkUrl
+    | HomeQueryParams.OrangeDeeplinkUrl
     | HomeQueryParams.PredictDeeplinkUrl
     | HomeQueryParams.RecurringSwapsDeeplinkUrl
     | HomeQueryParams.TrendingDeeplinkUrl,

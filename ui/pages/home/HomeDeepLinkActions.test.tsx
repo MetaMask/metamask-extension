@@ -487,4 +487,48 @@ describe('HomeDeepLinkActions', () => {
     ).appState.homeDeepLinkQrCode;
     expect(qrCode).toBeNull();
   });
+
+  jestIt.each(['link.metamask.io', 'link.metamask.com'])(
+    'dispatches setHomeDeepLinkQrCode for a valid orange deeplink URL from %s',
+    async (host) => {
+      const deeplinkUrl = `https://${host}/orange`;
+      const { Wrapper, store } = createWrapper({
+        pathname: DEFAULT_ROUTE,
+        search: `?${new URLSearchParams({
+          [HomeQueryParams.OrangeDeeplinkUrl]: deeplinkUrl,
+        }).toString()}`,
+        isNetworkMenuOpen: false,
+      });
+
+      render(<HomeDeepLinkActions />, { wrapper: Wrapper });
+
+      await waitFor(() => {
+        const qrCode = (
+          store.getState() as { appState: { homeDeepLinkQrCode: unknown } }
+        ).appState.homeDeepLinkQrCode;
+        expect(qrCode).toEqual({
+          deeplinkUrl,
+          descriptionKey: 'deepLinkQrOrangeDescription',
+          titleKey: 'deepLinkQrOrangeTitle',
+        });
+      });
+    },
+  );
+
+  it('ignores orange QR deeplink params that do not point to /orange', () => {
+    const { Wrapper, store } = createWrapper({
+      pathname: DEFAULT_ROUTE,
+      search: `?${new URLSearchParams({
+        [HomeQueryParams.OrangeDeeplinkUrl]: 'https://link.metamask.io/rewards',
+      }).toString()}`,
+      isNetworkMenuOpen: false,
+    });
+
+    render(<HomeDeepLinkActions />, { wrapper: Wrapper });
+
+    const qrCode = (
+      store.getState() as { appState: { homeDeepLinkQrCode: unknown } }
+    ).appState.homeDeepLinkQrCode;
+    expect(qrCode).toBeNull();
+  });
 });
