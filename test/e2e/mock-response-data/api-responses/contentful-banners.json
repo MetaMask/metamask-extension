@@ -2,12 +2,47 @@
   "includes": {
     "Asset": [
       {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
         "sys": {
-          "id": ""
+          "space": {
+            "sys": {
+              "type": "",
+              "linkType": "",
+              "id": ""
+            }
+          },
+          "id": "",
+          "type": "",
+          "createdAt": "",
+          "updatedAt": "",
+          "environment": {
+            "sys": {
+              "id": "",
+              "type": "",
+              "linkType": ""
+            }
+          },
+          "publishedVersion": 0,
+          "revision": 0,
+          "locale": ""
         },
         "fields": {
+          "title": "",
+          "description": "",
           "file": {
-            "url": ""
+            "url": "",
+            "details": {
+              "size": 0,
+              "image": {
+                "width": 0,
+                "height": 0
+              }
+            },
+            "fileName": "",
+            "contentType": ""
           }
         }
       }
@@ -15,19 +50,55 @@
   },
   "items": [
     {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
       "sys": {
-        "id": ""
+        "space": {
+          "sys": {
+            "type": "",
+            "linkType": "",
+            "id": ""
+          }
+        },
+        "id": "",
+        "type": "",
+        "createdAt": "",
+        "updatedAt": "",
+        "environment": {
+          "sys": {
+            "id": "",
+            "type": "",
+            "linkType": ""
+          }
+        },
+        "publishedVersion": 0,
+        "revision": 0,
+        "contentType": {
+          "sys": {
+            "type": "",
+            "linkType": "",
+            "id": ""
+          }
+        },
+        "locale": ""
       },
       "fields": {
         "headline": "",
         "teaser": "",
         "image": {
           "sys": {
+            "type": "",
+            "linkType": "",
             "id": ""
           }
         },
         "linkUrl": "",
-        "undismissable": false
+        "undismissable": false,
+        "showInMobile": false,
+        "showInExtension": false,
+        "priorityPlacement": false
       }
     }
   ],
