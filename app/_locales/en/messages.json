@@ -3436,6 +3436,12 @@
   "deepLinkQrLimitOrderTitle": {
     "message": "Open Limit Orders on mobile"
   },
+  "deepLinkQrOrangeDescription": {
+    "message": "MetaMask Orange is available on MetaMask mobile. Scan this code with your mobile device to use it."
+  },
+  "deepLinkQrOrangeTitle": {
+    "message": "Open MetaMask Orange on mobile"
+  },
   "deepLinkQrPredictDescription": {
     "message": "To access MetaMask Prediction Markets, scan the QR code with your mobile device."
   },
@@ -3541,6 +3547,9 @@
   },
   "deepLink_theOnboardingPage": {
     "message": "the onboarding page"
+  },
+  "deepLink_theOrangePage": {
+    "message": "the MetaMask Orange page"
   },
   "deepLink_thePerpsMarketDetailPage": {
     "message": "the perps market page"

@@ -53,6 +53,7 @@ const routesProtectedByInterstitial = [
   '/card-onboarding',
   '/swap',
   '/money',
+  '/orange',
   '/earn-musd',
   '/perps',
   '/perps-markets',

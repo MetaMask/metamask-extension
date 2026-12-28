@@ -22,6 +22,7 @@ const routesProtectedByInterstitial = [
   '/swap',
   '/money',
   '/money-account-deposit',
+  '/orange',
   '/earn-musd',
   '/perps',
   '/perps-markets',
