@@ -2590,18 +2590,13 @@ describe('useTransactionCustomAmount', () => {
   });
 
   describe('money-account withdraw balance recovery', () => {
-    it('re-encodes a refused withdraw amount once balanceUsdOverride covers it', () => {
+    function setupWithdrawRecovery(rejectedAmount: string) {
       const updateTokenAmountMock = jest.fn();
       jest
         .mocked(
           TransactionPayControllerActions.getRejectedMoneyAccountWithdrawAmount,
         )
-        .mockReturnValue('600');
-      jest
-        .mocked(
-          TransactionPayControllerActions.getLastMoneyAccountWithdrawAmount,
-        )
-        .mockReturnValue('600');
+        .mockReturnValue(rejectedAmount);
 
       const transactionMeta = {
         ...MOCK_TRANSACTION_META,
@@ -2664,8 +2659,15 @@ describe('useTransactionCustomAmount', () => {
         withdrawableFiatFormatted: undefined,
       });
 
+      return { transactionMeta, updateTokenAmountMock };
+    }
+
+    it('re-encodes a refused withdraw amount once balanceUsdOverride covers it', () => {
+      const { transactionMeta, updateTokenAmountMock } =
+        setupWithdrawRecovery('600');
+
       let currentBalance = 500;
-      const { rerender } = renderHookWithConfirmContextProvider(
+      const { result, rerender } = renderHookWithConfirmContextProvider(
         () =>
           useTransactionCustomAmount({
             balanceUsdOverride: currentBalance,
@@ -2675,7 +2677,13 @@ describe('useTransactionCustomAmount', () => {
         getMockConfirmStateForTransaction(transactionMeta),
       );
 
-      expect(updateTokenAmountMock).not.toHaveBeenCalled();
+      act(() => {
+        result.current.updatePendingAmount('600');
+      });
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      updateTokenAmountMock.mockClear();
 
       // Still below the refused 600: do not retry yet.
       currentBalance = 550;
@@ -2687,6 +2695,38 @@ describe('useTransactionCustomAmount', () => {
       rerender();
       expect(updateTokenAmountMock).toHaveBeenCalledTimes(1);
       expect(updateTokenAmountMock).toHaveBeenCalledWith('600');
+    });
+
+    it('does not re-encode an old refused amount when a newer amount is typed', () => {
+      const { transactionMeta, updateTokenAmountMock } =
+        setupWithdrawRecovery('600');
+
+      let currentBalance = 500;
+      const { result, rerender } = renderHookWithConfirmContextProvider(
+        () =>
+          useTransactionCustomAmount({
+            balanceUsdOverride: currentBalance,
+            currency: 'usd',
+            disableUpdate: false,
+          }),
+        getMockConfirmStateForTransaction(transactionMeta),
+      );
+
+      act(() => {
+        result.current.updatePendingAmount('600');
+      });
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      updateTokenAmountMock.mockClear();
+
+      // User types a newer amount (debounced, not yet flushed) while balance rises.
+      act(() => {
+        result.current.updatePendingAmount('650');
+      });
+      currentBalance = 700;
+      rerender();
+      expect(updateTokenAmountMock).not.toHaveBeenCalled();
     });
   });
 });
