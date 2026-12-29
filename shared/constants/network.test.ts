@@ -3,6 +3,7 @@ import { join } from 'path';
 import {
   CHAIN_IDS,
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,
+  CHAIN_ID_TOKEN_IMAGE_MAP,
   FEATURED_RPCS,
   NETWORK_TO_NAME_MAP,
 } from './network';
@@ -17,6 +18,16 @@ describe('NetworkConstants', () => {
   it('maps Kinetiq Elysium to its network logo', () => {
     expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x1863d']).toBe(
       './images/elysium-network.png',
+    );
+  });
+
+  it('maps Aere Network to its network and native token logos', () => {
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0xaf0']).toBe(
+      './images/aere.png',
+    );
+    expect(CHAIN_ID_TOKEN_IMAGE_MAP['0xaf0']).toBe('./images/aere-token.png');
+    expect(existsSync(join('app', CHAIN_ID_TOKEN_IMAGE_MAP['0xaf0']))).toBe(
+      true,
     );
   });
 
