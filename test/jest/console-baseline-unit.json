@@ -525,6 +525,9 @@
       "MetaMask: Background connection not initialized": 21,
       "React: Act warnings (component updates not wrapped)": 3
     },
+    "ui/pages/confirmations/components/confirm/info/shared/advanced-details/advanced-details.nonce-request.test.tsx": {
+      "Reselect: Identity function warnings": 1
+    },
     "ui/pages/confirmations/components/confirm/info/shared/advanced-details/advanced-details.test.tsx": {
       "React: Act warnings (component updates not wrapped)": 2,
       "Reselect: Identity function warnings": 1
