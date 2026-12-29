@@ -2,6 +2,8 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import {
   CHAIN_IDS,
+  CHAIN_ID_TOKEN_IMAGE_MAP,
+  CHAIN_ID_TO_CURRENCY_SYMBOL_MAP,
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,
   FEATURED_RPCS,
   NETWORK_TO_NAME_MAP,
@@ -20,6 +22,18 @@ describe('NetworkConstants', () => {
     );
   });
 
+  it('maps CHEESE Blockchain to its network and native token logos', () => {
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[CHAIN_IDS.CHEESE_BLOCKCHAIN]).toBe(
+      './images/cheese-blockchain.png',
+    );
+    expect(CHAIN_ID_TOKEN_IMAGE_MAP[CHAIN_IDS.CHEESE_BLOCKCHAIN]).toBe(
+      './images/cheese-blockchain.png',
+    );
+    expect(CHAIN_ID_TO_CURRENCY_SYMBOL_MAP[CHAIN_IDS.CHEESE_BLOCKCHAIN]).toBe(
+      'NCH',
+    );
+  });
+
   it('returns network name for chain ids', () => {
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.ARBITRUM]).toBe('Arbitrum');
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.AVALANCHE]).toBe('Avalanche');
@@ -30,6 +44,9 @@ describe('NetworkConstants', () => {
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.POLYGON]).toBe('Polygon');
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.TEMPO_MAINNET]).toBe('Tempo');
     expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.ARC]).toBe('Arc');
+    expect(NETWORK_TO_NAME_MAP[CHAIN_IDS.CHEESE_BLOCKCHAIN]).toBe(
+      'CHEESE Blockchain',
+    );
   });
   describe('popularNetwork', () => {
     it('should have correct chainIds for all popular network', () => {
