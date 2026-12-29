@@ -13,6 +13,7 @@ import {
 } from '../../test/data/confirmations/token-approve';
 import { buildSetApproveForAllTransactionData } from '../../test/data/confirmations/set-approval-for-all';
 import {
+  determineTransactionAssetType,
   determineTransactionType,
   getMarketFeeFromEstimates,
   getTransactionDataRecipient,
@@ -643,6 +644,57 @@ describe('Transaction.utils', function () {
     });
   });
 
+  describe('determineTransactionAssetType', () => {
+    it('looks up the calldata token for a Permit2 approve', async () => {
+      const getTokenStandardAndDetails = jest
+        .fn()
+        .mockResolvedValue({ standard: 'ERC20' });
+
+      const result = await determineTransactionAssetType(
+        {
+          type: TransactionType.tokenMethodApprove,
+          txParams: {
+            to: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
+            data: buildPermit2ApproveTransactionData(
+              ADDRESS_MOCK,
+              ADDRESS_2_MOCK,
+              AMOUNT_MOCK,
+              EXPIRATION_MOCK,
+            ),
+          },
+        },
+        undefined,
+        getTokenStandardAndDetails,
+      );
+
+      expect(getTokenStandardAndDetails).toHaveBeenCalledWith(ADDRESS_MOCK);
+      expect(result).toStrictEqual({
+        assetType: 'TOKEN',
+        tokenStandard: 'ERC20',
+      });
+    });
+
+    it('looks up txParams.to for an ERC-20 approve', async () => {
+      const getTokenStandardAndDetails = jest
+        .fn()
+        .mockResolvedValue({ standard: 'ERC20' });
+
+      await determineTransactionAssetType(
+        {
+          type: TransactionType.tokenMethodApprove,
+          txParams: {
+            to: ADDRESS_MOCK,
+            data: buildApproveTransactionData(ADDRESS_2_MOCK, AMOUNT_MOCK),
+          },
+        },
+        undefined,
+        getTokenStandardAndDetails,
+      );
+
+      expect(getTokenStandardAndDetails).toHaveBeenCalledWith(ADDRESS_MOCK);
+    });
+  });
+
   describe('hasTransactionData', () => {
     it.each([
       ['has prefix', '0x1234'],
@@ -694,13 +746,13 @@ describe('Transaction.utils', function () {
       });
     });
 
-    it('returns parsed data with spender if legacy increaseApproval', () => {
+    it('returns parsed data with spender and amount if legacy increaseApproval', () => {
       expect(
         parseApprovalTransactionData(
           buildIncreaseApprovalTransactionData(ADDRESS_MOCK, AMOUNT_MOCK),
         ),
       ).toStrictEqual({
-        amountOrTokenId: undefined,
+        amountOrTokenId: new BigNumber(AMOUNT_MOCK),
         isApproveAll: false,
         isRevokeAll: false,
         name: 'increaseApproval',

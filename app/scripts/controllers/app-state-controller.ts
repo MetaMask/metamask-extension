@@ -11,12 +11,9 @@ import {
   ApprovalControllerAcceptRequestAction,
   ApprovalControllerAddRequestAction,
 } from '@metamask/approval-controller';
-import {
-  DeferredPromise,
-  Hex,
-  Json,
-  createDeferredPromise,
-} from '@metamask/utils';
+import { DeferredPromise, createDeferredPromise } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json } from '@metamask/type-utils';
 import type { QrScanRequest, SerializedUR } from '@metamask/eth-qr-keyring';
 import type { Messenger } from '@metamask/messenger';
 import { Browser } from 'webextension-polyfill';
@@ -43,8 +40,8 @@ import { SecurityAlertResponse } from '../lib/ppom/types';
 import {
   AccountOverviewTabKey,
   CarouselSlide,
-  StorageWriteErrorType,
 } from '../../../shared/constants/app-state';
+import { StorageWriteErrorType } from '../../../shared/constants/errors';
 import type {
   ThrottledOrigins,
   ThrottledOrigin,
@@ -59,6 +56,7 @@ import {
   DefaultSubscriptionPaymentOptions,
   ShieldSubscriptionMetricsPropsFromUI,
 } from '../../../shared/types';
+import { recordUiInteraction } from '../../../shared/lib/telemetry/last-activity';
 import { PendingRedirectRoute } from '../../../shared/lib/pending-redirect-state';
 import { ShieldSubscriptionError } from '../../../shared/lib/shield';
 import type { DeferredDeepLink } from '../../../shared/lib/deep-links/types';
@@ -150,6 +148,8 @@ export type AppStateControllerState = {
   perpsTabBadgeSeen: boolean;
   musdConversionEducationSeen: boolean;
   musdConversionDismissedCtaKeys: string[];
+  moneyEarnBannerDismissedTokenKeys: string[];
+  moneyFtueSeen: boolean;
   showShieldEntryModalOnce: boolean | null;
   /**
    * The pending redirect route to be applied after the default page is loaded.
@@ -328,6 +328,8 @@ const getDefaultAppStateControllerState = (): AppStateControllerState => ({
   perpsTabBadgeSeen: false,
   musdConversionEducationSeen: false,
   musdConversionDismissedCtaKeys: [],
+  moneyEarnBannerDismissedTokenKeys: [],
+  moneyFtueSeen: false,
   showShieldEntryModalOnce: null,
   pendingRedirectRoute: null,
   lastVisitedRoute: null,
@@ -631,6 +633,18 @@ const controllerMetadata: StateMetadata<AppStateControllerState> = {
     usedInUi: true,
     includeInStateLogs: true,
   },
+  moneyEarnBannerDismissedTokenKeys: {
+    persist: true,
+    includeInDebugSnapshot: true,
+    usedInUi: true,
+    includeInStateLogs: true,
+  },
+  moneyFtueSeen: {
+    persist: true,
+    includeInDebugSnapshot: true,
+    usedInUi: true,
+    includeInStateLogs: true,
+  },
   showShieldEntryModalOnce: {
     includeInStateLogs: true,
     persist: true,
@@ -725,6 +739,7 @@ const controllerMetadata: StateMetadata<AppStateControllerState> = {
 
 const MESSENGER_EXPOSED_METHODS = [
   'addAddressSecurityAlertResponse',
+  'addMoneyEarnBannerDismissedTokenKey',
   'addMusdConversionDismissedCtaKey',
   'addPollingToken',
   'addSignatureSecurityAlertResponse',
@@ -741,6 +756,7 @@ const MESSENGER_EXPOSED_METHODS = [
   'getSignatureSecurityAlertResponse',
   'getThrottledOriginState',
   'getUnlockPromise',
+  'recordUiInteraction',
   'removeDeferredDeepLink',
   'removePollingToken',
   'removeSlide',
@@ -764,6 +780,7 @@ const MESSENGER_EXPOSED_METHODS = [
   'setLastUpdatedFromVersion',
   'setLastViewedUserSurvey',
   'setLastVisitedRoute',
+  'setMoneyFtueSeen',
   'setMusdConversionEducationSeen',
   'setNewPrivacyPolicyToastClickedOrClosed',
   'setNewPrivacyPolicyToastShownDate',
@@ -1150,6 +1167,13 @@ export class AppStateController extends BaseController<
   }
 
   /**
+   * Records a click or keypress inside a MetaMask UI for state-write telemetry.
+   */
+  recordUiInteraction(): void {
+    recordUiInteraction();
+  }
+
+  /**
    * Set the version of the pending extension update, or null when no update is available or after update is applied.
    *
    * @param version - Version string of the available update, or null to clear.
@@ -1375,6 +1399,18 @@ export class AppStateController extends BaseController<
   }
 
   /**
+   * Sets whether the Money account first-time-user-experience (FTUE) splash
+   * has been seen.
+   *
+   * @param value - Whether the Money FTUE splash has been seen
+   */
+  setMoneyFtueSeen(value: boolean): void {
+    this.update((state) => {
+      state.moneyFtueSeen = value;
+    });
+  }
+
+  /**
    * Sets whether the mUSD conversion education screen has been seen.
    *
    * @param value - Whether the education screen has been seen
@@ -1395,6 +1431,21 @@ export class AppStateController extends BaseController<
     this.update((state) => {
       if (!state.musdConversionDismissedCtaKeys.includes(key)) {
         state.musdConversionDismissedCtaKeys.push(key);
+      }
+    });
+  }
+
+  /**
+   * Adds a token whose Money earn banner on token details was dismissed, so
+   * the banner stays hidden for it.
+   *
+   * @param key - Key in `chainId:address` format, both lowercased (e.g.
+   * "0x1:0xa0b86991...").
+   */
+  addMoneyEarnBannerDismissedTokenKey(key: string): void {
+    this.update((state) => {
+      if (!state.moneyEarnBannerDismissedTokenKeys.includes(key)) {
+        state.moneyEarnBannerDismissedTokenKeys.push(key);
       }
     });
   }

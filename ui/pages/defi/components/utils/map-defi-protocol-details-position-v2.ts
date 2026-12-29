@@ -1,8 +1,5 @@
-import {
-  type Hex,
-  parseCaipAssetType,
-  parseCaipChainId,
-} from '@metamask/utils';
+import { parseCaipAssetType, parseCaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   getNativeTokenAddress,
   type DeFiUnderlyingPosition,

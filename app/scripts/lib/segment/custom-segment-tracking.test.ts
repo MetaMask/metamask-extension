@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,
@@ -54,6 +54,7 @@ describe('trackEarlySegmentEvent', () => {
           name: 'MetaMask Extension',
           version: process.env.METAMASK_VERSION,
         },
+        userAgent: window.navigator.userAgent,
       },
     });
     expect(mockSegment.flush).toHaveBeenCalledTimes(1);
@@ -87,6 +88,7 @@ describe('trackEarlySegmentEvent', () => {
           name: 'MetaMask Extension',
           version: process.env.METAMASK_VERSION,
         },
+        userAgent: window.navigator.userAgent,
         page: {
           path: '/test',
         },

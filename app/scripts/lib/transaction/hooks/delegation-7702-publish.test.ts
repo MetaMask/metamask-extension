@@ -5,16 +5,24 @@ import {
 } from '@metamask/messenger';
 import { DelegationControllerSignDelegationAction } from '@metamask/delegation-controller';
 import {
+  KeyringControllerGetStateAction,
   KeyringControllerSignEip7702AuthorizationAction,
   KeyringControllerSignTypedMessageAction,
 } from '@metamask/keyring-controller';
 import {
+  TransactionContainerType,
   TransactionControllerGetNonceLockAction,
   TransactionControllerIsAtomicBatchSupportedAction,
   TransactionControllerUpdateTransactionAction,
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
+import {
+  type FeatureFlags,
+  RemoteFeatureFlagControllerGetStateAction,
+} from '@metamask/remote-feature-flag-controller';
+import { HardwareKeyringType } from '../../../../../shared/constants/hardware-wallets';
+import { InternalKeyringType } from '../../../../../shared/constants/keyring';
 import { getDeleGatorEnvironment } from '../../../../../shared/lib/delegation';
 import { GAS_FEE_TOKEN_MOCK } from '../../../../../test/data/confirmations/gas';
 import { TransactionControllerInitMessenger } from '../../../wallet-init/messengers/transaction-controller-messenger';
@@ -23,9 +31,11 @@ import {
   submitRelayTransaction,
   waitForRelayResult,
 } from '../transaction-relay';
+import { getSentinelSigners } from '../sentinel-api';
 import { Delegation7702PublishHook } from './delegation-7702-publish';
 
 jest.mock('../transaction-relay');
+jest.mock('../sentinel-api');
 jest.mock('../delegation', () => {
   return {
     ...jest.requireActual('../delegation'),
@@ -49,6 +59,9 @@ const UPGRADE_CONTRACT_ADDRESS_MOCK =
 const DELEGATION_MANAGER_ADDRESS_MOCK =
   '0x12345678901234567890123456789012345678a0';
 
+const SENTINEL_SIGNER_1_MOCK = '0xB01caEa8c6C47bbf4F4b4c5080Ca642043359C2E';
+const SENTINEL_SIGNER_2_MOCK = '0xB42F812A44c22cc6b861478900401ee759EbEAD6';
+
 const TRANSACTION_META_MOCK = {
   chainId: '0x1',
   txParams: {
@@ -63,12 +76,18 @@ const TRANSACTION_META_MOCK = {
 describe('Delegation 7702 Publish Hook', () => {
   const submitRelayTransactionMock = jest.mocked(submitRelayTransaction);
   const waitForRelayResultMock = jest.mocked(waitForRelayResult);
+  const getSentinelSignersMock = jest.mocked(getSentinelSigners);
 
   let messenger: TransactionControllerInitMessenger;
   let hookClass: Delegation7702PublishHook;
+  const remoteFeatureFlags: FeatureFlags = {};
 
   const signTypedMessageMock: jest.MockedFn<
     KeyringControllerSignTypedMessageAction['handler']
+  > = jest.fn();
+
+  const getKeyringStateMock: jest.MockedFn<
+    KeyringControllerGetStateAction['handler']
   > = jest.fn();
 
   const signEip7702AuthorizationMock: jest.MockedFn<
@@ -100,8 +119,10 @@ describe('Delegation 7702 Publish Hook', () => {
     const baseMessenger = new Messenger<
       MockAnyNamespace,
       | DelegationControllerSignDelegationAction
+      | KeyringControllerGetStateAction
       | KeyringControllerSignEip7702AuthorizationAction
       | KeyringControllerSignTypedMessageAction
+      | RemoteFeatureFlagControllerGetStateAction
       | TransactionControllerGetNonceLockAction
       | TransactionControllerIsAtomicBatchSupportedAction
       | TransactionControllerUpdateTransactionAction,
@@ -113,8 +134,10 @@ describe('Delegation 7702 Publish Hook', () => {
     messenger = new Messenger<
       'TransactionController',
       | DelegationControllerSignDelegationAction
+      | KeyringControllerGetStateAction
       | KeyringControllerSignEip7702AuthorizationAction
       | KeyringControllerSignTypedMessageAction
+      | RemoteFeatureFlagControllerGetStateAction
       | TransactionControllerGetNonceLockAction
       | TransactionControllerIsAtomicBatchSupportedAction
       | TransactionControllerUpdateTransactionAction,
@@ -127,14 +150,21 @@ describe('Delegation 7702 Publish Hook', () => {
     baseMessenger.delegate({
       messenger,
       actions: [
+        'KeyringController:getState',
         'KeyringController:signEip7702Authorization',
         'KeyringController:signTypedMessage',
         'DelegationController:signDelegation',
+        'RemoteFeatureFlagController:getState',
         'TransactionController:getNonceLock',
         'TransactionController:isAtomicBatchSupported',
         'TransactionController:updateTransaction',
       ] as never,
     });
+
+    baseMessenger.registerActionHandler(
+      'KeyringController:getState',
+      getKeyringStateMock,
+    );
 
     baseMessenger.registerActionHandler(
       'KeyringController:signEip7702Authorization',
@@ -152,6 +182,11 @@ describe('Delegation 7702 Publish Hook', () => {
     );
 
     baseMessenger.registerActionHandler(
+      'RemoteFeatureFlagController:getState',
+      () => ({ cacheTimestamp: 0, remoteFeatureFlags }),
+    );
+
+    baseMessenger.registerActionHandler(
       'TransactionController:updateTransaction',
       updateTransactionMock,
     );
@@ -166,11 +201,23 @@ describe('Delegation 7702 Publish Hook', () => {
       isAtomicBatchSupportedMock,
     );
 
+    getKeyringStateMock.mockReturnValue({
+      isUnlocked: true,
+      keyrings: [
+        {
+          type: InternalKeyringType.hdKeyTree,
+          accounts: [TRANSACTION_META_MOCK.txParams.from.toLowerCase()],
+          metadata: { id: '1', name: '' },
+        },
+      ],
+    });
+
     hookClass = new Delegation7702PublishHook({
       messenger,
     });
 
     isAtomicBatchSupportedMock.mockResolvedValue([]);
+    getSentinelSignersMock.mockResolvedValue([SENTINEL_SIGNER_1_MOCK]);
     signTypedMessageMock.mockResolvedValue(DELEGATION_SIGNATURE_MOCK);
     signDelegationControllerMock.mockResolvedValue(DELEGATION_SIGNATURE_MOCK);
 
@@ -324,6 +371,97 @@ describe('Delegation 7702 Publish Hook', () => {
         to: expectedDelegationManager,
       }),
     );
+  });
+
+  it('sends the signer hardware type on sentinel relay metadata', async () => {
+    getKeyringStateMock.mockReturnValue({
+      isUnlocked: true,
+      keyrings: [
+        {
+          type: HardwareKeyringType.ledger,
+          accounts: [TRANSACTION_META_MOCK.txParams.from.toLowerCase()],
+          metadata: { id: '1', name: '' },
+        },
+      ],
+    });
+    isAtomicBatchSupportedMock.mockResolvedValueOnce([
+      {
+        chainId: TRANSACTION_META_MOCK.chainId,
+        delegationAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+        isSupported: true,
+        upgradeContractAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+      },
+    ]);
+
+    await hookClass.getHook()(
+      {
+        ...TRANSACTION_META_MOCK,
+        gasFeeTokens: [GAS_FEE_TOKEN_MOCK],
+        selectedGasFeeToken: GAS_FEE_TOKEN_MOCK.tokenAddress,
+      },
+      SIGNED_TX_MOCK,
+    );
+
+    expect(getKeyringStateMock).toHaveBeenCalled();
+    expect(submitRelayTransactionMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          accountHardwareType: 'Ledger',
+        }),
+      }),
+    );
+  });
+
+  it('omits account hardware type for non-hardware keyrings', async () => {
+    isAtomicBatchSupportedMock.mockResolvedValueOnce([
+      {
+        chainId: TRANSACTION_META_MOCK.chainId,
+        delegationAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+        isSupported: true,
+        upgradeContractAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+      },
+    ]);
+
+    await hookClass.getHook()(
+      {
+        ...TRANSACTION_META_MOCK,
+        gasFeeTokens: [GAS_FEE_TOKEN_MOCK],
+        selectedGasFeeToken: GAS_FEE_TOKEN_MOCK.tokenAddress,
+      },
+      SIGNED_TX_MOCK,
+    );
+
+    const { metadata } = submitRelayTransactionMock.mock.calls[0][0];
+    expect(metadata).not.toHaveProperty('accountHardwareType');
+  });
+
+  it('still relays when the hardware type lookup fails', async () => {
+    getKeyringStateMock.mockImplementation(() => {
+      throw new Error('keyring down');
+    });
+    isAtomicBatchSupportedMock.mockResolvedValueOnce([
+      {
+        chainId: TRANSACTION_META_MOCK.chainId,
+        delegationAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+        isSupported: true,
+        upgradeContractAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+      },
+    ]);
+
+    const result = await hookClass.getHook()(
+      {
+        ...TRANSACTION_META_MOCK,
+        gasFeeTokens: [GAS_FEE_TOKEN_MOCK],
+        selectedGasFeeToken: GAS_FEE_TOKEN_MOCK.tokenAddress,
+      },
+      SIGNED_TX_MOCK,
+    );
+
+    expect(result).toStrictEqual({
+      transactionHash: TRANSCATION_HASH_MOCK,
+    });
+    const { metadata } = submitRelayTransactionMock.mock.calls[0][0];
+    expect(metadata).not.toHaveProperty('accountHardwareType');
   });
 
   it('returns transaction hash from transaction relay result', async () => {
@@ -529,7 +667,7 @@ describe('Delegation 7702 Publish Hook', () => {
     expect(submitRelayTransactionMock).toHaveBeenCalledTimes(1);
     expect(signDelegationControllerMock).toHaveBeenCalledTimes(1);
     const signArgs = signDelegationControllerMock.mock.calls[0][0];
-    expect(signArgs.delegation.caveats).toHaveLength(2);
+    expect(signArgs.delegation.caveats).toHaveLength(4);
   });
 
   it('relays the parent execute as a single execution for sponsored batches with nested calls', async () => {
@@ -612,7 +750,7 @@ describe('Delegation 7702 Publish Hook', () => {
     // Ensure caveats contain a single exactExecution for gasless flow
     const signArgs = signDelegationControllerMock.mock.calls[0][0];
     expect(Array.isArray(signArgs.delegation.caveats)).toBe(true);
-    expect(signArgs.delegation.caveats).toHaveLength(2);
+    expect(signArgs.delegation.caveats).toHaveLength(4);
     // No transfer execution should be included for gasless flow
   });
 
@@ -637,6 +775,95 @@ describe('Delegation 7702 Publish Hook', () => {
 
     expect(signDelegationControllerMock).toHaveBeenCalledTimes(1);
     const signArgs = signDelegationControllerMock.mock.calls[0][0];
-    expect(signArgs.delegation.caveats).toHaveLength(2);
+    expect(signArgs.delegation.caveats).toHaveLength(4);
+  });
+
+  describe('redeemer caveat', () => {
+    beforeEach(() => {
+      isAtomicBatchSupportedMock.mockResolvedValueOnce([
+        {
+          chainId: TRANSACTION_META_MOCK.chainId,
+          delegationAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+          isSupported: true,
+          upgradeContractAddress: UPGRADE_CONTRACT_ADDRESS_MOCK,
+        },
+      ]);
+    });
+
+    it('restricts redemption to the Sentinel signers', async () => {
+      getSentinelSignersMock.mockResolvedValueOnce([
+        SENTINEL_SIGNER_1_MOCK,
+        SENTINEL_SIGNER_2_MOCK,
+      ]);
+
+      await hookClass.getHook()(
+        {
+          ...TRANSACTION_META_MOCK,
+          isGasFeeSponsored: true,
+        },
+        SIGNED_TX_MOCK,
+      );
+
+      const { caveatEnforcers } = getDeleGatorEnvironment(
+        parseInt(TRANSACTION_META_MOCK.chainId, 16),
+      );
+
+      expect(getSentinelSignersMock).toHaveBeenCalledWith(
+        TRANSACTION_META_MOCK.chainId,
+      );
+
+      const signArgs = signDelegationControllerMock.mock.calls[0][0];
+
+      expect(signArgs.delegation.caveats).toHaveLength(4);
+      expect(signArgs.delegation.caveats).toContainEqual({
+        enforcer: caveatEnforcers.RedeemerEnforcer,
+        terms:
+          `0x${SENTINEL_SIGNER_1_MOCK.slice(2)}${SENTINEL_SIGNER_2_MOCK.slice(2)}`.toLowerCase(),
+        args: '0x',
+      });
+    });
+
+    it('includes the redeemer caveat for enforced simulations', async () => {
+      await hookClass.getHook()(
+        {
+          ...TRANSACTION_META_MOCK,
+          containerTypes: [TransactionContainerType.EnforcedSimulations],
+          isGasFeeSponsored: true,
+        },
+        SIGNED_TX_MOCK,
+      );
+
+      const { caveatEnforcers } = getDeleGatorEnvironment(
+        parseInt(TRANSACTION_META_MOCK.chainId, 16),
+      );
+
+      const signArgs = signDelegationControllerMock.mock.calls[0][0];
+      const enforcers = signArgs.delegation.caveats.map(
+        (caveat: { enforcer: string }) => caveat.enforcer,
+      );
+
+      expect(enforcers).toContain(caveatEnforcers.RedeemerEnforcer);
+      expect(submitRelayTransactionMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('throws if no Sentinel signers are available', async () => {
+      getSentinelSignersMock.mockResolvedValueOnce([]);
+
+      await expect(
+        hookClass.getHook()(
+          {
+            ...TRANSACTION_META_MOCK,
+            isGasFeeSponsored: true,
+          },
+          SIGNED_TX_MOCK,
+        ),
+      ).rejects.toThrow(
+        `No relay signers found for chain ${TRANSACTION_META_MOCK.chainId}`,
+      );
+
+      expect(signDelegationControllerMock).not.toHaveBeenCalled();
+      expect(updateTransactionMock).not.toHaveBeenCalled();
+      expect(submitRelayTransactionMock).not.toHaveBeenCalled();
+    });
   });
 });

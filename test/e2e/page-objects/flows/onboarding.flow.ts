@@ -6,6 +6,8 @@ import OnboardingPasswordPage from '../pages/onboarding/onboarding-password-page
 import OnboardingSrpPage from '../pages/onboarding/onboarding-srp-page';
 import StartOnboardingPage from '../pages/onboarding/start-onboarding-page';
 import SecureWalletPage from '../pages/onboarding/secure-wallet-page';
+import RevealRecoveryPhrasePage from '../pages/onboarding/reveal-recovery-phrase-page';
+import ConfirmRecoveryPhrasePage from '../pages/onboarding/confirm-recovery-phrase-page';
 import SetupPasskeyPage from '../pages/onboarding/setup-passkey-page';
 import OnboardingCompletePage from '../pages/onboarding/onboarding-complete-page';
 import OnboardingPrivacySettingsPage from '../pages/onboarding/onboarding-privacy-settings-page';
@@ -13,6 +15,7 @@ import { E2E_SRP, WALLET_PASSWORD } from '../../constants';
 import HeaderNavbar from '../pages/home/header-navbar';
 import HomePage from '../pages/home/homepage';
 import LoginPage from '../pages/onboarding/login-page';
+import BasicFunctionalityMigrationModal from '../pages/dialog/basic-functionality-migration-modal';
 import TermsOfUseUpdateModal from '../pages/dialog/terms-of-use-update-modal';
 import { AuthConnection } from '../../../../shared/constants/onboarding';
 
@@ -52,7 +55,7 @@ export const handleSidepanelPostOnboarding = async (
 
   // Navigate directly to home page in current window
   // With sidepanel enabled, this ensures we load home page in the test window
-  await driver.driver.get(`${driver.extensionUrl}/home.html`);
+  await driver.openNewURL(`${driver.extensionUrl}/home.html`);
 
   // Wait for the home page to fully load
   const headerNavbar = new HeaderNavbar(driver);
@@ -133,6 +136,32 @@ export const skipPasskeySetup = async (
 };
 
 /**
+ * Reveal the SRP and complete the confirm quiz.
+ * Expects the review recovery phrase screen to be open, or the password gate
+ * when `password` is passed (backup started from the home reminder).
+ *
+ * @param driver - The WebDriver instance.
+ * @param password - The wallet password, only needed when the backup starts
+ * from the home reminder.
+ */
+export const revealAndConfirmSrp = async (
+  driver: Driver,
+  password?: string,
+): Promise<void> => {
+  if (password) {
+    const revealRecoveryPhrasePage = new RevealRecoveryPhrasePage(driver);
+    await revealRecoveryPhrasePage.checkPageIsLoaded();
+    await revealRecoveryPhrasePage.enterPasswordAndContinue(password);
+  }
+
+  await new SecureWalletPage(driver).revealAndContinue();
+
+  const confirmRecoveryPhrasePage = new ConfirmRecoveryPhrasePage(driver);
+  await confirmRecoveryPhrasePage.checkPageIsLoaded();
+  await confirmRecoveryPhrasePage.answerQuizAndConfirm();
+};
+
+/**
  * Create new wallet with social login onboarding flow
  *
  * @param options - The options object.
@@ -140,7 +169,7 @@ export const skipPasskeySetup = async (
  * @param options.password - The password to create. Defaults to WALLET_PASSWORD.
  * @param options.optedIn - Whether the user has opted in to MetaMetrics. Defaults to false.
  * @param options.needNavigateToNewPage - Indicates whether to navigate to a new page before starting the onboarding flow. Defaults to true.
- * @param options.dataCollectionForMarketing - Whether to opt in to data collection for marketing. Defaults to false.
+ * @param options.dataCollectionForMarketing - Whether to opt in to data collection for marketing. On Chrome the social flow decides this via the password-page terms checkbox (the metrics page is skipped); the checkbox is set state-aware so the US auto-check is preserved. Defaults to false.
  * @param options.authConnection - The authentication connection to use. Defaults to AuthConnection.Google.
  */
 export const createNewWalletWithSocialLoginOnboardingFlow = async ({
@@ -185,7 +214,16 @@ export const createNewWalletWithSocialLoginOnboardingFlow = async ({
 
   await onboardingPasswordPage.checkPageIsLoaded();
 
-  await onboardingPasswordPage.createWalletPassword(password);
+  await onboardingPasswordPage.createWalletPassword(password, {
+    // On Chrome the social flow skips the metrics page, so the marketing
+    // consent is decided here via the password-page terms checkbox. The
+    // checkbox auto-checks for US social-login users, so target the state
+    // explicitly instead of toggling it (an unconditional click would undo
+    // the auto-check).
+    ...(dataCollectionForMarketing
+      ? { dataCollectionForMarketing: 'checked' as const }
+      : {}),
+  });
 };
 
 /**
@@ -242,12 +280,14 @@ export const importWalletWithSocialLoginOnboardingFlow = async ({
   await loginPage.checkPageIsLoaded();
   await loginPage.loginToHomepage(password);
 
-  // if (process.env.SELENIUM_BROWSER !== Browser.FIREFOX) {
-  //   await onboardingMetricsFlow(driver, {
-  //     optedIn: true,
-  //     dataCollectionForMarketing: true,
-  //   });
-  // }
+  const homePage = new HomePage(driver);
+  await homePage.checkPageIsLoaded();
+
+  const basicFunctionalityMigrationModal = new BasicFunctionalityMigrationModal(
+    driver,
+  );
+  await basicFunctionalityMigrationModal.checkPageIsLoaded();
+  await basicFunctionalityMigrationModal.acceptAndClose();
 };
 
 /**
@@ -358,7 +398,7 @@ export const createNewWalletOnboardingFlow = async ({
   if (skipSRPBackup) {
     await secureWalletPage.skipSRPBackup();
   } else {
-    await secureWalletPage.revealAndConfirmSRP();
+    await revealAndConfirmSrp(driver);
   }
 
   if (process.env.SELENIUM_BROWSER !== Browser.FIREFOX) {
@@ -600,9 +640,8 @@ export const completeOnboardingWithPasskey = async ({
   await setupPasskeyPage.waitForEnrollmentSteps();
   await setupPasskeyPage.waitForEnrollmentSuccess();
 
-  const secureWalletPage = new SecureWalletPage(driver);
-  await secureWalletPage.checkPageIsLoaded();
-  await secureWalletPage.revealAndConfirmSRP();
+  await new SecureWalletPage(driver).checkPageIsLoaded();
+  await revealAndConfirmSrp(driver);
 
   if (process.env.SELENIUM_BROWSER !== Browser.FIREFOX) {
     await onboardingMetricsFlow(driver);
@@ -775,7 +814,7 @@ export const completeCreateNewWalletOnboardingFlowWithCustomSettings = async ({
     await onboardingPrivacySettingsPage.toggleBasicFunctionalitySettings();
   }
   if (toggleAssetsPrivacy) {
-    await onboardingPrivacySettingsPage.toggleAssetsSettings();
+    await onboardingPrivacySettingsPage.togglePrivacySettings();
   }
 
   await onboardingPrivacySettingsPage.navigateBackToOnboardingCompletePage();

@@ -1,6 +1,7 @@
 import { strict as assert } from 'assert';
 import { Suite } from 'mocha';
 import { Mockttp } from 'mockttp';
+import { v6AccountsApiBalancesJson } from '../../helpers/accounts-api-v6-balances';
 import { getCleanAppState, withFixtures } from '../../helpers';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import { login } from '../../page-objects/flows/login.flow';
@@ -8,6 +9,11 @@ import TokensTab from '../../page-objects/pages/home/tokens-tab';
 import { Driver } from '../../webdriver/driver';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { DEFAULT_FIXTURE_ACCOUNT_ID, NETWORK_CLIENT_ID } from '../../constants';
+import {
+  accountsBalancesV5,
+  tokenOccurrenceFloors,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 /**
  * Live `GET token.api.cx.metamask.io/v1/suggestedOccurrenceFloors` payload.
@@ -170,10 +176,20 @@ function buildFixtures(title: string) {
           ),
         },
         assetsInfo: Object.fromEntries(
-          TRACKED_ASSETS.map(({ assetId, name, symbol, decimals }) => [
-            assetId,
-            { type: 'erc20' as const, aggregators: [], decimals, name, symbol },
-          ]),
+          TRACKED_ASSETS.map(
+            ({ assetId, name, symbol, decimals, occurrences }) => [
+              assetId,
+              {
+                type: 'erc20' as const,
+                aggregators: [],
+                decimals,
+                image: 'icon',
+                name,
+                occurrences,
+                symbol,
+              },
+            ],
+          ),
         ),
         customAssets: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: [CUSTOM_ASSET.assetId],
@@ -202,16 +218,16 @@ async function mockOccurrenceApis(
   { failOccurrenceFloors = false }: { failOccurrenceFloors?: boolean } = {},
 ) {
   return [
-    await mockServer
-      .forGet(`https://token.api.cx.metamask.io/v1/suggestedOccurrenceFloors`)
+    await tokenOccurrenceFloors
+      .rule(mockServer)
       .always()
       .thenCallback(() =>
         failOccurrenceFloors
           ? { statusCode: 500, json: { message: 'Internal server error' } }
           : { statusCode: 200, json: SUGGESTED_OCCURRENCE_FLOORS },
       ),
-    await mockServer
-      .forGet(`https://tokens.api.cx.metamask.io/v3/assets`)
+    await tokensV3Assets
+      .rule(mockServer)
       .withQuery({ includeOccurrences: 'true' })
       .always()
       .thenCallback((request) => {
@@ -236,45 +252,67 @@ async function mockOccurrenceApis(
           })),
         };
       }),
+    // Launchpad lookup for below-floor assets. None of the tracked assets are
+    // launchpad tokens, so none are exempted from the cleanup. An unmocked
+    // (empty-body) response fails the lookup and keeps every asset.
+    await mockServer
+      .forGet(`https://token.api.cx.metamask.io/v2/assets`)
+      .always()
+      .thenCallback(() => ({ statusCode: 200, json: [] })),
 
     // Mock balances as so it doesn't impact the original cleanup unlock logic.
-    await mockServer
-      .forGet(`https://accounts.api.cx.metamask.io/v5/multiaccount/balances`)
-      .always()
-      .thenCallback((request) => {
-        const accountIds = (
-          new URL(request.url).searchParams.get('accountIds') ?? ''
+    ...(await Promise.all(
+      (['v5', 'v6'] as const).map((version) =>
+        (version === 'v5'
+          ? accountsBalancesV5.rule(mockServer)
+          : mockServer.forGet(
+              'https://accounts.api.cx.metamask.io/v6/multiaccount/balances',
+            )
         )
-          .split(',')
-          .filter(Boolean);
+          .always()
+          .thenCallback((request) => {
+            const accountIds = (
+              new URL(request.url).searchParams.get('accountIds') ?? ''
+            )
+              .split(',')
+              .filter(Boolean);
 
-        const keptAssets = failOccurrenceFloors
-          ? TRACKED_ASSETS
-          : [LEGITIMATE_ASSET, CUSTOM_ASSET];
-        const balances = [];
-        for (const accountId of accountIds) {
-          const chainRef = accountId.split(':')[1];
-          balances.push({
-            accountId,
-            assetId: `eip155:${chainRef}/slip44:60`,
-            balance: '25',
-          });
-          for (const { assetId, amount } of keptAssets) {
-            if (assetId.startsWith(`eip155:${chainRef}/`)) {
-              balances.push({ accountId, assetId, balance: amount });
+            const keptAssets = failOccurrenceFloors
+              ? TRACKED_ASSETS
+              : [LEGITIMATE_ASSET, CUSTOM_ASSET];
+            const balances = [];
+            for (const accountId of accountIds) {
+              const chainRef = accountId.split(':')[1];
+              balances.push({
+                accountId,
+                assetId: `eip155:${chainRef}/slip44:60`,
+                balance: '25',
+              });
+              for (const { assetId, amount } of keptAssets) {
+                if (assetId.startsWith(`eip155:${chainRef}/`)) {
+                  balances.push({ accountId, assetId, balance: amount });
+                }
+              }
             }
-          }
-        }
 
-        return {
-          statusCode: 200,
-          json: {
-            count: balances.length,
-            balances,
-            unprocessedNetworks: [],
-          },
-        };
-      }),
+            if (version === 'v6') {
+              return {
+                statusCode: 200,
+                json: v6AccountsApiBalancesJson(request.url, balances),
+              };
+            }
+
+            return {
+              statusCode: 200,
+              json: {
+                count: balances.length,
+                balances,
+                unprocessedNetworks: [],
+              },
+            };
+          }),
+      ),
+    )),
   ];
 }
 

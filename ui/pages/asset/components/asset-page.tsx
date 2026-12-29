@@ -57,6 +57,7 @@ import { getPortfolioUrl } from '../../../helpers/utils/portfolio';
 import { useI18nContext } from '../../../hooks/useI18nContext';
 import { useInAppBack } from '../../../hooks/useInAppBack';
 import { useMultichainSelector } from '../../../hooks/useMultichainSelector';
+import { useTokenAssetQuery } from '../../../hooks/token-asset/useTokenAssetQuery';
 import { transitionBack } from '../../../components/ui/transition';
 import {
   getDataCollectionForMarketing,
@@ -65,23 +66,32 @@ import {
   getAnalyticsId,
   getConsentDecisionMade,
   getOptedIn,
+  getPrivacyMode,
   getShowFiatInTestnets,
+  getUseExternalServices,
 } from '../../../selectors';
+import { getIsAdvancedChartsEnabled } from '../../../selectors/multichain/feature-flags';
 import {
   getAsset,
   getAssetsBySelectedAccountGroup,
+  getAssetsPrice,
   getMultichainNativeAssetType,
 } from '../../../selectors/assets';
 import {
-  getImageForChainId,
   getMultichainIsTestnet,
   getMultichainNetworkConfigurationsByChainId,
   getMultichainShouldShowFiat,
   getMultichainIsTron,
 } from '../../../selectors/multichain';
+import { useImageForChainId } from '../../../hooks/useImageForChainId';
 import { getInternalAccountBySelectedAccountGroupAndCaip } from '../../../selectors/multichain-accounts/account-tree';
 import { selectIsMusdConversionFlowEnabled } from '../../../selectors/musd';
 import { useSafeChains } from '../../../components/multichain/networks-form/use-safe-chains';
+import { readAssetsPricePercentChange1d } from '../../../../shared/lib/token-price';
+import {
+  readLiveQuotes,
+  useMarketStats,
+} from '../../../hooks/assets/market-stats';
 import { useCurrentPrice } from '../hooks/useCurrentPrice';
 import { useSpendableBalance } from '../hooks/useSpendableBalance';
 import { useAssetPerpsMarket } from '../hooks/useAssetPerpsMarket';
@@ -93,6 +103,15 @@ import { isNativeAsset, type Asset } from '../types/asset';
 import { useRWAToken } from '../../bridge/hooks/useRWAToken';
 import { useMusdCtaVisibility } from '../../../hooks/musd';
 import { MusdAssetCta } from '../../../components/app/musd';
+import { MoneyEarnBanner } from '../../../components/app/money/money-earn-banner';
+import {
+  MoneyAssetOverviewBalanceApy,
+  MoneyAssetOverviewBalanceCta,
+  MoneyAssetOverviewBalanceCtaSkeleton,
+  MoneyAssetOverviewBalanceDescription,
+  MoneyAssetOverviewBalanceDescriptionSkeleton,
+} from '../../../components/app/money/money-asset-overview-balance-cta';
+import { useMoneyAssetOverviewBalanceCta } from '../../../hooks/money/use-money-asset-overview-ctas';
 import { isMusdToken } from '../../../components/app/musd/constants';
 import { processAssetParams } from '../util';
 import { AssetInactiveBadge } from '../../../components/app/assets/asset-inactive-badge/asset-inactive-badge';
@@ -101,6 +120,7 @@ import { AssetPageHeader } from './asset-page-header';
 import { AssetPerpsPositionSection } from './asset-perps-position-section';
 import { AssetStickyActions } from './asset-sticky-actions';
 import AssetChart from './chart/asset-chart';
+import AdvancedChartSection from './chart/advanced-chart-section';
 import { MarketClosedActionButton } from './market-closed-action-button';
 import TokenButtons from './token-buttons';
 import { AssetActivateCard } from './asset-activation-card';
@@ -147,6 +167,7 @@ const AssetPage = ({
   const t = useI18nContext();
   const { decodedAsset } = processAssetParams(useParams());
   const currency = useSelector(getCurrentCurrency);
+  const isAdvancedChartsEnabled = useSelector(getIsAdvancedChartsEnabled);
   const isEvm = isEvmChainId(asset.chainId);
   // TODO BIP44 Refactor: This selector does not work with BIP44 enabled, pass the information in the asset object
   const nativeAssetType = useSelector(getMultichainNativeAssetType);
@@ -244,7 +265,11 @@ const AssetPage = ({
     return '';
   }, [shouldShowContractAddress, isEvm, tokenAddress, address]);
 
-  const { currentPrice } = useCurrentPrice(asset);
+  const {
+    currentPrice,
+    marketData,
+    pricePercentChange1d: spotPercentChange1d,
+  } = useCurrentPrice(asset);
 
   const assetWithBalance = accountGroupIdAssets[chainId]?.find(
     (item) =>
@@ -258,7 +283,6 @@ const AssetPage = ({
   address = assetWithBalance?.assetId || address;
   const assetId = assetWithBalance?.assetId || '';
   const balance = assetWithBalance?.balance ?? '0';
-  const tokenFiatAmount = assetWithBalance?.fiat?.balance ?? 0;
   const tokenHexBalance = assetWithBalance?.rawBalance as string;
 
   const shouldShowSpendingCaps = isEvm;
@@ -287,6 +311,30 @@ const AssetPage = ({
   const caipAssetId = isEvm
     ? toAssetId(address, caipChainId)
     : (decodedAsset as CaipAssetType);
+  // A holding uses the market-stats price for fiat and the 1d change. An
+  // empty balance stays on the polled price. The chart header price is OHLCV.
+  const selectLiveQuote = useCallback(
+    (quotes: Parameters<typeof readLiveQuotes>[0]) =>
+      readLiveQuotes(quotes, [caipAssetId]),
+    [caipAssetId],
+  );
+  const [liveQuote] = useMarketStats(selectLiveQuote);
+  const liveUnitPrice = liveQuote?.price;
+  const assetsPrice = useSelector(getAssetsPrice);
+  // One 1d change for the header and Your Balance. A token the account does
+  // not hold is absent from assetsPrice, so the spot-price response fills the
+  // gap until the first market-stats quote arrives.
+  const percentChange1d =
+    liveQuote?.pricePercentChange1d ??
+    readAssetsPricePercentChange1d(assetsPrice, caipAssetId) ??
+    spotPercentChange1d;
+  const heldAmount = Number(balance);
+  const holdsAsset = Number.isFinite(heldAmount) && heldAmount > 0;
+  const polledFiat = assetWithBalance?.fiat?.balance ?? 0;
+  const tokenFiatAmount =
+    holdsAsset && liveUnitPrice !== undefined
+      ? heldAmount * liveUnitPrice
+      : polledFiat;
 
   const securityTrustToken = useMemo(
     () => ({
@@ -302,7 +350,7 @@ const AssetPage = ({
   );
 
   const networkName = networkConfigurationsByChainId[chainId]?.name;
-  const tokenChainImage = getImageForChainId(chainId);
+  const tokenChainImage = useImageForChainId(chainId);
 
   const selectBip44Asset = useMemo(
     () => (state: Parameters<typeof getAsset>[0]) =>
@@ -310,8 +358,17 @@ const AssetPage = ({
     [address, chainId],
   );
   const bip44Asset = useSelector(selectBip44Asset);
-  const rwaData =
+  const stateRwaData =
     assetWithBalance?.rwaData ?? bip44Asset?.rwaData ?? asset.rwaData;
+  const isExternalServicesEnabled = useSelector(getUseExternalServices);
+  const shouldFetchTokenAsset =
+    isExternalServicesEnabled && type !== AssetType.native;
+  const tokenAssetQuery = useTokenAssetQuery({
+    assetId: caipAssetId,
+    fetchOnMiss: shouldFetchTokenAsset,
+    enabled: shouldFetchTokenAsset,
+  });
+  const rwaData = stateRwaData ?? tokenAssetQuery.data?.rwaData;
   const updatedAsset: Asset = {
     ...asset,
     rwaData,
@@ -322,7 +379,11 @@ const AssetPage = ({
     },
   };
 
-  const resolvedAssetId = (bip44Asset?.assetId ?? assetId) as CaipAssetType;
+  // Prefer the route/computed CAIP id so Stellar activation and spendable-balance
+  // lookups still work when the asset is not yet in the account group (empty assetId).
+  const resolvedAssetId = (caipAssetId ||
+    bip44Asset?.assetId ||
+    assetId) as CaipAssetType;
 
   const isAssetInactive = useSelector((state) =>
     getIsAssetRequireActivate(state, {
@@ -343,6 +404,7 @@ const AssetPage = ({
       image,
       title: name ?? symbol,
       tokenFiatAmount: showFiat ? tokenFiatAmount : null,
+      pricePercentChange1d: percentChange1d,
       string: balance ? balance.toString() : '',
       decimals: asset.decimals,
       aggregators: aggregators ?? [],
@@ -363,6 +425,7 @@ const AssetPage = ({
       name,
       showFiat,
       tokenFiatAmount,
+      percentChange1d,
       balance,
       asset.decimals,
       aggregators,
@@ -371,6 +434,7 @@ const AssetPage = ({
       rwaData,
     ],
   );
+  const privacyMode = useSelector(getPrivacyMode);
   const { safeChains } = useSafeChains();
   const { isStockToken: checkIsStockToken, isTokenTradingOpen } = useRWAToken();
   const isStockToken = checkIsStockToken(updatedAsset);
@@ -395,8 +459,9 @@ const AssetPage = ({
   const tokenAsset = isUpdatedAssetNative ? null : updatedAsset;
   // Perps-eligible assets show Long / Short / Send / More instead of the
   // regular action buttons (mobile Token Details parity).
+  const perpSymbol = rwaData?.ticker || symbol;
   const { market: perpsMarket, isLoading: isPerpsMarketLoading } =
-    useAssetPerpsMarket(symbol);
+    useAssetPerpsMarket(perpSymbol, { isRwa: Boolean(rwaData) });
   const { isLoading: isPerpsPositionLoading } = usePerpsPositionForAsset(
     perpsMarket?.name ?? '',
   );
@@ -413,6 +478,11 @@ const AssetPage = ({
       isMusdFlowEnabled,
     [type, isEvm, asset, isMusdFlowEnabled],
   );
+  const isYourBalanceSectionShown = !isMusdAssetPage && !showSpendableBalance;
+  const moneyBalanceCta = useMoneyAssetOverviewBalanceCta(tokenWithFiatAmount, {
+    enabled: isYourBalanceSectionShown,
+  });
+  const moneyBalanceDisplay = moneyBalanceCta.display;
 
   const [isMarketClosedModalOpen, setIsMarketClosedModalOpen] = useState(false);
   const handleOpenMarketClosedModal = useCallback(() => {
@@ -431,6 +501,7 @@ const AssetPage = ({
         data-testid="parent-selector-asset-details"
       >
         <AssetPageHeader
+          name={name}
           symbol={symbol}
           image={image}
           networkImage={tokenChainImage}
@@ -447,12 +518,24 @@ const AssetPage = ({
           />
         )}
         <AssetPageSecurityTrustBanner />
-        <AssetChart
-          chainId={chainId}
-          address={address}
-          currentPrice={currentPrice}
-          currency={currency}
-        />
+        {isAdvancedChartsEnabled ? (
+          <AdvancedChartSection
+            chainId={chainId}
+            address={address}
+            caipAssetId={caipAssetId}
+            currentPrice={currentPrice}
+            percentChange1d={percentChange1d}
+            currency={currency}
+          />
+        ) : (
+          <AssetChart
+            chainId={chainId}
+            address={address}
+            caipAssetId={caipAssetId}
+            currentPrice={currentPrice}
+            currency={currency}
+          />
+        )}
         <MaybePerpsViewStreamBoundary
           enabled={Boolean(isPerpsMarketLoading || perpsMarket)}
         >
@@ -514,12 +597,16 @@ const AssetPage = ({
             />
           ) : null}
         </MaybePerpsViewStreamBoundary>
+        <MoneyEarnBanner
+          key={`${chainId}:${address}`}
+          token={tokenWithFiatAmount}
+        />
         <Box flexDirection={BoxFlexDirection.Column} paddingTop={3}>
           {showTronResources && (
             <Box>
               <TronDailyResources
                 account={selectedAccount}
-                chainId={chainId}
+                chainId={caipChainId}
                 t={t}
               />
               <Box
@@ -552,7 +639,7 @@ const AssetPage = ({
               fiatValue={showFiat ? tokenFiatAmount : null}
             />
           ) : null}
-          {!isMusdAssetPage && !showSpendableBalance ? (
+          {isYourBalanceSectionShown ? (
             <>
               <Text
                 variant={TextVariant.HeadingSm}
@@ -560,13 +647,44 @@ const AssetPage = ({
               >
                 {t('yourBalance')}
               </Text>
+              {moneyBalanceDisplay ? (
+                <MoneyAssetOverviewBalanceDescription
+                  tokenSymbol={symbol}
+                  apyPercent={moneyBalanceDisplay.apyPercent}
+                  projectedEarnings={
+                    moneyBalanceDisplay.projectedEarningsFormatted
+                  }
+                  privacyMode={privacyMode}
+                  onTooltipOpen={moneyBalanceCta.onProjectionTooltipOpen}
+                />
+              ) : null}
+              {moneyBalanceCta.isLoading ? (
+                <MoneyAssetOverviewBalanceDescriptionSkeleton />
+              ) : null}
               {[AssetType.token, AssetType.native].includes(type) && (
                 <TokenCell
                   key={`${symbol}-${address}`}
                   token={tokenWithFiatAmount as TokenWithFiatAmount}
                   safeChains={safeChains}
+                  explicitPercentChange={percentChange1d ?? null}
+                  priceChangeOverride={
+                    moneyBalanceDisplay ? (
+                      <MoneyAssetOverviewBalanceApy
+                        apy={moneyBalanceDisplay.apyPercentFormatted}
+                      />
+                    ) : undefined
+                  }
                 />
               )}
+              {moneyBalanceDisplay ? (
+                <MoneyAssetOverviewBalanceCta
+                  isDisabled={moneyBalanceCta.isStartEarningDisabled}
+                  onStartEarning={moneyBalanceCta.onStartEarning}
+                />
+              ) : null}
+              {moneyBalanceCta.isLoading ? (
+                <MoneyAssetOverviewBalanceCtaSkeleton />
+              ) : null}
             </>
           ) : null}
           {/* mUSD Conversion CTA - shows for eligible stablecoins */}
@@ -698,7 +816,11 @@ const AssetPage = ({
                 </Box>
               </Box>
             )}
-            <AssetMarketDetails asset={updatedAsset} address={address} />
+            <AssetMarketDetails
+              asset={updatedAsset}
+              address={address}
+              fallbackMarketData={marketData}
+            />
             <Box className="asset-page__divider" />
             <Box marginBottom={4}>
               <Text

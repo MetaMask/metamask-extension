@@ -1,10 +1,10 @@
 import { createSelector } from 'reselect';
 import {
-  Hex,
   parseCaipAssetType,
   type CaipAssetType,
   type CaipChainId,
 } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   formatChainIdToCaip,
   formatChainIdToHex,
@@ -43,6 +43,7 @@ import {
 } from '../../../shared/constants/batch-sell';
 import { BRIDGE_QUOTE_RESPONSE_MIGRATION_PHASE } from '../../../shared/constants/bridge';
 import { isStockRWAToken } from '../../pages/bridge/hooks/useRWAToken';
+import { EMPTY_OBJECT } from '../../selectors/shared';
 import { BatchSellAsset } from './types';
 
 /**
@@ -273,7 +274,7 @@ export const getAvailableBatchSellReceiveAssetsForNetwork = createSelector(
             }
           >;
         }
-      ).tokensChainsCache ?? {},
+      ).tokensChainsCache ?? EMPTY_OBJECT,
   ],
   (stablecoinAssetIds, assetsByAssetId, tokensChainsCache): BridgeToken[] =>
     stablecoinAssetIds

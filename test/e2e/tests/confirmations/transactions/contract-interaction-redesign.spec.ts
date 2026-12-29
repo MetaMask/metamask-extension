@@ -21,7 +21,7 @@ import {
   toggleAdvancedDetails,
 } from './shared';
 
-const { hexToNumber } = require('@metamask/utils');
+const { hexToNumber } = require('@metamask/byte-utils');
 const {
   KNOWN_PUBLIC_KEY_ADDRESSES,
 } = require('../../../../stub/keyring-bridge');
@@ -134,7 +134,6 @@ describe('Confirmation Redesign Contract Interaction Component', function () {
 
           await login(driver, {
             expectedBalance: '1.21M',
-            waitForNonEvmAccounts: false,
           });
           const testDapp = new TestDapp(driver);
           await testDapp.openTestDappPage({ contractAddress });

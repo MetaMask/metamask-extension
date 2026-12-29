@@ -1,5 +1,5 @@
 import { JsonRpcError } from '@metamask/rpc-errors';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { renderHook } from '@testing-library/react';
 import { captureException } from '../../../shared/lib/sentry';
 import { submitRequestToBackground } from '../../store/background-connection';
@@ -29,8 +29,8 @@ const ADDRESS = '0xD5FE9B0579443E7025CF3309BA420977710E7183' as Hex;
 const ADDRESS_KEY = ADDRESS.toLowerCase();
 
 const UPGRADE_CALL = [
-  'messengerCall',
-  ['MoneyAccountUpgradeController:upgradeAccount', [ADDRESS_KEY]],
+  'MoneyAccountUpgradeController:upgradeAccount',
+  [ADDRESS_KEY],
 ] as const;
 
 /**

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   BatchTransactionParams,
   GasFeeToken,
@@ -59,6 +59,8 @@ export function useGasFeeToken({ tokenAddress }: { tokenAddress?: Hex }) {
   const amountFormatted = formatAmount(
     locale,
     new BigNumber(amount).shift(-decimals),
+    undefined,
+    { compact: true },
   );
 
   const amountFiat = useFiatTokenValue(

@@ -83,13 +83,14 @@ describe('Token List', function () {
     );
   });
   it('shows percentage increase for an ERC20 token with prices available', async function () {
-    const ethConversionInUsd = 10000;
     const marketData = {
+      id: 'ethereum',
       price: 0.123,
       marketCap: 12,
       pricePercentChange1d: 0.05,
     };
     const marketDataNative = {
+      id: 'ethereum',
       price: 0.123,
       marketCap: 12,
       pricePercentChange1d: 0.02,
@@ -99,7 +100,6 @@ describe('Token List', function () {
       {
         ...fixtures,
         title: (this as Context).test?.fullTitle(),
-        ethConversionInUsd,
         testSpecificMock: async (mockServer: Mockttp) => [
           ...(await mockTokenMetadataApis(mockServer, [
             {

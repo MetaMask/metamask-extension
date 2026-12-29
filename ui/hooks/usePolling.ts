@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { useSyncEqualityCheck } from './useSyncEqualityCheck';
 
 type UsePollingOptions<PollingInput extends Json> = {

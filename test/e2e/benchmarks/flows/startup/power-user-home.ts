@@ -8,7 +8,6 @@ import { generateWalletState } from '../../../../../app/scripts/fixtures/generat
 import { withFixtures } from '../../../helpers';
 import { login } from '../../../page-objects/flows/login.flow';
 import AccountListPage from '../../../page-objects/pages/accounts/list-page';
-import HeaderNavbar from '../../../page-objects/pages/home/header-navbar';
 import { userStorageHostMock } from '../../mocks/performance-mocks';
 import { mockNotificationServices } from '../../../tests/notifications/mocks';
 import {
@@ -20,16 +19,13 @@ import {
   WITH_STATE_POWER_USER,
   POWER_USER_NUM_BROWSER_LOADS,
 } from '../../utils/constants';
-import {
-  runPageLoadBenchmark,
-  collectWebVitals,
-  collectGarbageBetweenIterations,
-} from '../../utils';
+import { runPageLoadBenchmark, collectWebVitals } from '../../utils';
 import type {
   Metrics,
   PageLoadBenchmarkOptions,
   MeasurePageResult,
 } from '../../utils/types';
+import { openAccountMenu } from '../../../page-objects/flows/account-menu.flow';
 
 async function measurePagePowerUser(
   pageName: string,
@@ -42,13 +38,18 @@ async function measurePagePowerUser(
   await withFixtures(
     {
       title,
-      isBenchmark: true,
       fixtures: (
         await generateWalletState(WITH_STATE_POWER_USER, true)
       ).build(),
       manifestFlags: {
         testing: {
           infuraProjectId: process.env.INFURA_PROJECT_ID,
+        },
+        // Live flags are fetched from the dev environment, which can put this
+        // run in the wide layout; its header has no `account-menu-icon`. Pin
+        // the control variant.
+        remoteFeatureFlags: {
+          coreCEUX1492AbtestWideScreenRedesign: { name: 'control' },
         },
       },
       useMockingPassThrough: true,
@@ -67,7 +68,7 @@ async function measurePagePowerUser(
         await driver.navigate(pageName);
 
         // Confirm the number of accounts in the account list
-        await new HeaderNavbar(driver).openAccountMenu();
+        await openAccountMenu(driver);
         const accountListPage = new AccountListPage(driver);
 
         // Wait for Account Sync to finish.
@@ -89,10 +90,6 @@ async function measurePagePowerUser(
           webVitalsRuns.push(await collectWebVitals(driver));
         } catch (error) {
           console.error(`Error collecting web vitals for ${pageName}:`, error);
-        }
-
-        if (i < pageLoads - 1) {
-          await collectGarbageBetweenIterations(driver);
         }
       }
     },

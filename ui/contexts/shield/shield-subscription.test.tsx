@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -7,6 +8,8 @@ import * as useSubscriptionMetrics from '../../hooks/shield/metrics/useSubscript
 import * as selectors from '../../selectors';
 import * as authSelectors from '../../selectors/identity/authentication';
 import * as subscriptionSelectors from '../../selectors/subscription';
+import { selectProSubscriptionEnabled } from '../../selectors/money/money-account-feature-flags';
+import usePolling from '../../hooks/usePolling';
 import * as metamaskBaseSelectors from '../../ducks/metamask/base-selectors';
 import * as environment from '../../../shared/lib/environment';
 import { useDispatch } from '../../store/hooks';
@@ -88,6 +91,49 @@ describe('ShieldSubscriptionProvider', () => {
       } as unknown as ReturnType<
         typeof useSubscriptionMetrics.useSubscriptionMetrics
       >);
+  });
+
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])(
+    'polls with Shield %s and Money acquisition %s',
+    (isShieldEnabled, isProEnabled) => {
+      jest
+        .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+        .mockReturnValue(isShieldEnabled);
+      const select = mockUseSelector.getMockImplementation();
+      mockUseSelector.mockImplementation((selector) =>
+        selector === selectProSubscriptionEnabled
+          ? isProEnabled
+          : select?.(selector),
+      );
+
+      render(<ShieldSubscriptionProvider>Child</ShieldSubscriptionProvider>);
+
+      expect(usePolling).toHaveBeenCalledWith(
+        expect.objectContaining({ enabled: true }),
+      );
+    },
+  );
+
+  it.each([
+    ['Basic Functionality is off', selectors.getUseExternalServices],
+    ['the wallet is locked', metamaskBaseSelectors.getIsUnlocked],
+    ['the user is signed out', authSelectors.selectIsSignedIn],
+  ])('does not poll when %s', (_condition, disabledSelector) => {
+    const select = mockUseSelector.getMockImplementation();
+    mockUseSelector.mockImplementation((selector) =>
+      selector === disabledSelector ? false : select?.(selector),
+    );
+
+    render(<ShieldSubscriptionProvider>Child</ShieldSubscriptionProvider>);
+
+    expect(usePolling).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: false }),
+    );
   });
 
   it('renders children correctly', () => {

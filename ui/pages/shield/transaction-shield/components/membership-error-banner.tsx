@@ -1,12 +1,15 @@
 import React from 'react';
-import { Subscription } from '@metamask/subscription-controller';
+import {
+  Subscription,
+  SUBSCRIPTION_STATUSES,
+} from '@metamask/subscription-controller';
 import {
   BannerAlert,
   BannerAlertSeverity,
 } from '../../../../components/component-library';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
-// eslint-disable-next-line import-x/no-restricted-paths -- TODO(ADR-0021): route-isolation backlog
-import { getShortDateFormatterV2 } from '../../../asset/util';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../../shared/lib/environment';
+import { formatOptionalDate } from '../utils';
 
 type MembershipErrorBannerProps = {
   isPaused: boolean;
@@ -52,13 +55,16 @@ const MembershipErrorBanner = ({
     );
   }
 
-  if (currentShieldSubscription && isSubscriptionEndingSoon) {
+  if (
+    currentShieldSubscription &&
+    isSubscriptionEndingSoon &&
+    (currentShieldSubscription.status !== SUBSCRIPTION_STATUSES.canceled ||
+      getIsMetaMaskShieldFeatureEnabled())
+  ) {
     return (
       <BannerAlert
         description={t('shieldTxMembershipErrorInsufficientFunds', [
-          getShortDateFormatterV2().format(
-            new Date(currentShieldSubscription.currentPeriodEnd),
-          ),
+          formatOptionalDate(currentShieldSubscription.currentPeriodEnd),
         ])}
         severity={BannerAlertSeverity.Warning}
         marginBottom={4}

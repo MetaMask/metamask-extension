@@ -94,6 +94,11 @@ module.exports = {
     'prettier/prettier': 'off',
 
     '@metamask/design-tokens/color-no-hex': 'error',
+    '@metamask/design-tokens/spacing-grid': [
+      'error',
+      { styleObjectScope: 'style-attributes' },
+    ],
+    '@metamask/design-tokens/spacing-grid-disable-reason': 'error',
     'import-x/no-restricted-paths': [
       'error',
       {

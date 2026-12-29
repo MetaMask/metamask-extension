@@ -21,6 +21,18 @@ import {
   mergeCustomTokenMetadataForImport,
 } from './custom-token-import';
 
+/**
+ * This suite seeds AssetsController fields (`customAssets`, `assetsInfo`,
+ * `assetPreferences`). Override the global jest setup mock so migration
+ * selectors resolve those fields instead of legacy TokensController slices.
+ */
+jest.mock('../../../shared/lib/assets-unify-state/remote-feature-flag', () => ({
+  ...jest.requireActual(
+    '../../../shared/lib/assets-unify-state/remote-feature-flag',
+  ),
+  isAssetsUnifyStateFeatureEnabled: () => true,
+}));
+
 const METRICS_PROPERTIES = {
   addedToken: 'added_token',
   assetType: 'asset_type',
@@ -73,19 +85,12 @@ jest.mock('../../components/ui/toast/toast', () => ({
   }) => <div data-testid={dataTestId}>{title}</div>,
 }));
 
-jest.mock('../../../shared/lib/assets-unify-state/remote-feature-flag', () =>
-  jest.requireActual(
-    '../../../shared/lib/assets-unify-state/remote-feature-flag',
-  ),
-);
-
 // The page kicks off real on-chain probes through `getTokenStandardAndDetailsByChain`.
 // Replace it with a deterministic stub so the unit test never reaches the background script.
 jest.mock('../../store/actions', () => {
   const actual = jest.requireActual('../../store/actions');
   return {
     ...actual,
-    addImportedTokens: jest.fn(() => () => Promise.resolve()),
     importCustomAssetsBatch: jest.fn(() => () => Promise.resolve()),
     getTokenStandardAndDetailsByChain: jest.fn().mockResolvedValue({
       standard: 'ERC20',
@@ -98,17 +103,9 @@ jest.mock('../../store/actions', () => {
 
 const getMockedActions = () =>
   jest.requireMock('../../store/actions') as {
-    addImportedTokens: jest.Mock;
     importCustomAssetsBatch: jest.Mock;
     getTokenStandardAndDetailsByChain: jest.Mock;
   };
-
-const ASSETS_UNIFY_STATE_FLAG_ON = {
-  assetsUnifyState: {
-    enabled: true,
-    featureVersion: '1',
-  },
-};
 
 describe('mergeCustomTokenMetadataForImport', () => {
   it('prefers RPC when the token list returns empty strings and placeholder decimals', () => {
@@ -172,7 +169,6 @@ describe('CustomTokenImportPage', () => {
     mockNavigate.mockClear();
     mockToastSuccess.mockClear();
     const actions = getMockedActions();
-    actions.addImportedTokens.mockClear();
     actions.importCustomAssetsBatch.mockClear();
     actions.getTokenStandardAndDetailsByChain.mockClear();
     actions.getTokenStandardAndDetailsByChain.mockResolvedValue({
@@ -240,6 +236,10 @@ describe('CustomTokenImportPage', () => {
     );
 
     fireEvent.click(screen.getByTestId('custom-token-import-submit-button'));
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith(TOKEN_MANAGEMENT_ROUTE),
+    );
 
     return { ...rendered };
   };
@@ -358,17 +358,28 @@ describe('CustomTokenImportPage', () => {
     const actions = getMockedActions();
     await submitCustomToken();
 
+    const expectedAssetId =
+      'eip155:1/erc20:0x1111111111111111111111111111111111111111';
+
     await waitFor(() =>
-      expect(actions.addImportedTokens).toHaveBeenCalledWith(
+      expect(actions.importCustomAssetsBatch).toHaveBeenCalledWith(
+        'cf8dace4-9439-4bd4-b3a8-88c821c8fcb3',
         [
-          expect.objectContaining({
+          {
+            assetId: expectedAssetId,
+            isHidden: false,
+          },
+        ],
+        {
+          [expectedAssetId]: expect.objectContaining({
             address: '0x1111111111111111111111111111111111111111',
             symbol: 'APE',
+            name: 'ApeCoin',
             decimals: 18,
-            isERC721: false,
+            chainId: '0x1',
+            unlisted: true,
           }),
-        ],
-        'mainnet',
+        },
       ),
     );
     await waitFor(() =>
@@ -437,8 +448,6 @@ describe('CustomTokenImportPage', () => {
           },
         ),
       );
-
-      await waitFor(() => expect(actions.addImportedTokens).toHaveBeenCalled());
     });
 
     it('passes the full token name (not the symbol) as the name field in metadata', async () => {
@@ -493,12 +502,10 @@ describe('CustomTokenImportPage', () => {
       const accountId = 'cf8dace4-9439-4bd4-b3a8-88c821c8fcb3';
 
       renderPage({
-        remoteFeatureFlags: ASSETS_UNIFY_STATE_FLAG_ON,
         // Simulate state after the user hid the token from the manage tokens
-        // list when assets-unify-state is on: the token remains in
-        // `customAssets` (so the unified `getAllTokens` selector still
-        // returns it) and `assetPreferences[assetId].hidden` is `true`.
-        // The hidden-token filter is still gated by the runtime FF (read path).
+        // list: the token remains in `customAssets` (so the unified
+        // `getAllTokens` selector still returns it) and
+        // `assetPreferences[assetId].hidden` is `true`.
         customAssets: { [accountId]: [assetId] },
         assetsInfo: {
           [assetId]: {
@@ -515,7 +522,9 @@ describe('CustomTokenImportPage', () => {
 
       fireEvent.change(
         screen.getByTestId('custom-token-import-address-input'),
-        { target: { value: tokenAddress } },
+        {
+          target: { value: tokenAddress },
+        },
       );
 
       await screen.findByTestId('custom-token-import-symbol-input');
@@ -546,13 +555,12 @@ describe('CustomTokenImportPage', () => {
     });
   });
 
-  it('still shows "tokenAlreadyAdded" for a visible (non-hidden) token even when assets-unify-state is enabled', async () => {
+  it('shows "tokenAlreadyAdded" for a visible (non-hidden) token', async () => {
     const tokenAddress = '0x1111111111111111111111111111111111111111';
     const assetId = `eip155:1/erc20:${tokenAddress}`;
     const accountId = 'cf8dace4-9439-4bd4-b3a8-88c821c8fcb3';
 
     renderPage({
-      remoteFeatureFlags: ASSETS_UNIFY_STATE_FLAG_ON,
       // Token is present in `customAssets` but NOT hidden: the unified
       // selector should still return it, so the "already added" guard
       // must trigger.
@@ -579,5 +587,109 @@ describe('CustomTokenImportPage', () => {
     expect(
       screen.getByTestId('custom-token-import-submit-button'),
     ).toBeDisabled();
+  });
+
+  it('shows a non-blocking mainnet token warning when importing a mainnet token address on another network', async () => {
+    const actions = getMockedActions();
+    const daiAddress = '0x6B175474E89094C44Da98b954EedeAC495271d0F';
+    const apeAddress = '0x1111111111111111111111111111111111111111';
+
+    actions.getTokenStandardAndDetailsByChain.mockResolvedValue({
+      standard: 'ERC20',
+      symbol: 'DAI',
+      decimals: '18',
+      name: 'Dai Stablecoin',
+    });
+
+    renderPage({
+      selectedNetworkClientId: 'pulsechain',
+      selectedMultichainNetworkChainId: 'eip155:369',
+      networkConfigurationsByChainId: {
+        '0x171': {
+          chainId: '0x171',
+          name: 'PulseChain',
+          defaultRpcEndpointIndex: 0,
+          rpcEndpoints: [
+            {
+              networkClientId: 'pulsechain',
+              type: 'custom',
+              url: 'https://rpc.pulsechain.com',
+            },
+          ],
+        },
+      },
+    });
+
+    fireEvent.change(screen.getByTestId('custom-token-import-address-input'), {
+      target: { value: daiAddress },
+    });
+
+    expect(
+      await screen.findByTestId('custom-token-import-mainnet-warning'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('custom-token-import-address-input'), {
+      target: { value: apeAddress },
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId('custom-token-import-mainnet-warning'),
+      ).not.toBeInTheDocument(),
+    );
+
+    fireEvent.change(screen.getByTestId('custom-token-import-address-input'), {
+      target: { value: daiAddress },
+    });
+
+    expect(
+      await screen.findByTestId('custom-token-import-mainnet-warning'),
+    ).toBeInTheDocument();
+
+    const symbolInput = (await screen.findByTestId(
+      'custom-token-import-symbol-input',
+    )) as HTMLInputElement;
+    expect(symbolInput.value).toBe('DAI');
+
+    const submit = screen.getByTestId('custom-token-import-submit-button');
+    await waitFor(() => expect(submit).not.toBeDisabled());
+
+    fireEvent.click(submit);
+
+    await waitFor(() =>
+      expect(actions.importCustomAssetsBatch).toHaveBeenCalledTimes(1),
+    );
+    const [accountId, assets, metadata] =
+      actions.importCustomAssetsBatch.mock.calls[0];
+    expect(accountId).toBe('cf8dace4-9439-4bd4-b3a8-88c821c8fcb3');
+    expect(assets).toStrictEqual([
+      {
+        assetId: expect.stringMatching(/^eip155:369\/erc20:/u),
+        isHidden: false,
+      },
+    ]);
+    expect(metadata[assets[0].assetId]).toStrictEqual(
+      expect.objectContaining({
+        address: daiAddress,
+        symbol: 'DAI',
+        decimals: 18,
+      }),
+    );
+  });
+
+  it('does not show the mainnet token warning when importing a mainnet token address on mainnet', async () => {
+    const daiAddress = '0x6B175474E89094C44Da98b954EedeAC495271d0F';
+
+    renderPage();
+
+    fireEvent.change(screen.getByTestId('custom-token-import-address-input'), {
+      target: { value: daiAddress },
+    });
+
+    await screen.findByTestId('custom-token-import-symbol-input');
+
+    expect(
+      screen.queryByTestId('custom-token-import-mainnet-warning'),
+    ).not.toBeInTheDocument();
   });
 });

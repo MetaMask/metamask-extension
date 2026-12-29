@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import log from 'loglevel';
 import { isMoneyAccountUpgradeStepError } from '@metamask/money-account-upgrade-controller';
-import { hasProperty, isObject, type Hex } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
+import type { Hex } from '@metamask/byte-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import { submitRequestToBackground } from '../../store/background-connection';
 import {
@@ -129,10 +130,7 @@ async function runUpgrade(address: Hex, signal: AbortSignal): Promise<void> {
 
 async function upgradeAccountInBackground(address: Hex): Promise<void> {
   try {
-    await submitRequestToBackground<void>('messengerCall', [
-      UPGRADE_ACCOUNT_ACTION,
-      [address],
-    ]);
+    await submitRequestToBackground(UPGRADE_ACCOUNT_ACTION, [address]);
   } catch (error) {
     throw restoreBackgroundError(error);
   }

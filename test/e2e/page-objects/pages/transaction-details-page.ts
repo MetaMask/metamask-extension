@@ -1,4 +1,5 @@
 import { Driver } from '../../webdriver/driver';
+import { shortenAddress } from '../../../../ui/helpers/utils/util';
 
 /**
  * Activity transaction details for a single tx identifier on a chain.
@@ -16,7 +17,7 @@ import { Driver } from '../../webdriver/driver';
 class TransactionDetailsPage {
   private readonly addressInLog = (address: string) => ({
     testId: 'transaction-details-address',
-    text: `${address.slice(0, 7)}...${address.slice(-5)}`,
+    text: shortenAddress(address),
   });
 
   private readonly addressLink = (address: string) =>
@@ -137,6 +138,17 @@ class TransactionDetailsPage {
   async clickBackButtonIfPresent(): Promise<void> {
     await this.driver.clickElementSafe(this.backButton, 1_000);
     await this.waitForDetailsRouteToClose();
+  }
+
+  /**
+   * Clicks the details back button without waiting for the `/tx/` route to
+   * clear. The back button is expected; use this only when the follow-up
+   * navigation (e.g. bottom nav) reloads the activity list — waiting on
+   * `!url.includes('/tx/')` is flaky for some CAIP chain ids in the hash.
+   * This is an E2E wait workaround, not a missing-UI product bug.
+   */
+  async clickBackButtonWithoutRouteWait(): Promise<void> {
+    await this.driver.clickElement(this.backButton);
   }
 
   private async waitForDetailsRouteToClose(): Promise<void> {

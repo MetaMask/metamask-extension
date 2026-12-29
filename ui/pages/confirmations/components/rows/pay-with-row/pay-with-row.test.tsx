@@ -14,6 +14,7 @@ import { useTransactionMetadataRequestOptional } from '../../../hooks/transactio
 import useAlerts from '../../../../../hooks/useAlerts';
 import { AlertsName } from '../../../hooks/alerts/constants';
 import { useMoneyAccountWithdrawableFiat } from '../../../../../hooks/money/useMoneyAccountWithdrawableFiat';
+import { useIsMoneyAccountPerpsNavigation } from '../../../hooks/pay/useIsMoneyAccountPerpsNavigation';
 // eslint-disable-next-line import-x/no-restricted-paths -- TODO(ADR-0021): route-isolation backlog
 import { isHardwareAccount } from '../../../../multichain-accounts/account-details/account-type-utils';
 import { PayWithRow, PayWithRowSkeleton } from './pay-with-row';
@@ -25,6 +26,9 @@ jest.mock('../../../selectors/feature-flags', () => ({
   ...jest.requireActual('../../../selectors/feature-flags'),
   selectIsMoneyAccountTransactionEnabled: jest.fn(() => false),
 }));
+jest.mock('../../../hooks/pay/useIsMoneyAccountPerpsNavigation', () => ({
+  useIsMoneyAccountPerpsNavigation: jest.fn(() => false),
+}));
 jest.mock('../../../hooks/send/useSendTokens');
 jest.mock('../../../context/confirm');
 jest.mock('../../../hooks/transactions/useTransactionMetadataRequest');
@@ -34,6 +38,9 @@ jest.mock('../../../../../hooks/money/useMoneyAccountWithdrawableFiat', () => ({
   useMoneyAccountWithdrawableFiat: jest.fn(() => ({
     withdrawableFiatFormatted: '$12.34',
   })),
+}));
+jest.mock('../../../../../store/actions', () => ({
+  upsertTransactionUIMetricsFragment: jest.fn(),
 }));
 
 jest.mock(
@@ -69,19 +76,24 @@ const FROM_ADDRESS_MOCK = '0xabcdef1234567890abcdef1234567890abcdef12';
 
 const mockStore = configureStore([thunk]);
 
-const MOCK_PAY_TOKEN = {
-  address: ADDRESS_MOCK,
+const MOCK_TOKEN_DATA = {
   balanceHuman: '1.5',
   balanceFiat: '$150.00',
   balanceRaw: '1500000000000000000',
   balanceUsd: '150',
-  chainId: CHAIN_ID_MOCK,
   decimals: 18,
   symbol: 'ETH',
 } as const;
 
+const MOCK_PAY_TOKEN = {
+  ...MOCK_TOKEN_DATA,
+  assetId: `eip155:1/erc20:${ADDRESS_MOCK}`,
+} as const;
+
 const MOCK_REQUIRED_TOKEN = {
-  ...MOCK_PAY_TOKEN,
+  ...MOCK_TOKEN_DATA,
+  address: ADDRESS_MOCK,
+  chainId: CHAIN_ID_MOCK,
   allowUnderMinimum: false,
   amountFiat: '$50.00',
   amountHuman: '0.5',
@@ -178,6 +190,7 @@ describe('PayWithRow', () => {
     useTransactionPayRequiredTokensMock.mockReturnValue([]);
     getFieldAlertsMock.mockReturnValue([]);
     useMoneyAccountWithdrawableFiatMock.mockReturnValue({
+      isLoading: false,
       withdrawableFiatFormatted: '$12.34',
       withdrawableFiatRaw: '12.34',
     });
@@ -448,6 +461,7 @@ describe('PayWithRow', () => {
   });
 
   it('hides the token select for money account perps deposits', () => {
+    jest.mocked(useIsMoneyAccountPerpsNavigation).mockReturnValue(true);
     const store = mockStore(getMockState());
     useTransactionMetadataRequestOptionalMock.mockReturnValue({
       id: 'test-id',
@@ -464,11 +478,12 @@ describe('PayWithRow', () => {
     expect(screen.queryByTestId('pay-with-pill')).not.toBeInTheDocument();
   });
 
-  it('shows the token select when payWithOption is MoneyAccount on non-deposit transactions', () => {
+  it('shows the token select when Money Account pay is not enabled for perps deposit', () => {
+    jest.mocked(useIsMoneyAccountPerpsNavigation).mockReturnValue(false);
     const store = mockStore(getMockState());
     useTransactionMetadataRequestOptionalMock.mockReturnValue({
       id: 'test-id',
-      type: TransactionType.simpleSend,
+      type: TransactionType.perpsDeposit,
       chainId: CHAIN_ID_MOCK,
       txParams: {
         from: FROM_ADDRESS_MOCK,

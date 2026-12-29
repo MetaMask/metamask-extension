@@ -45,31 +45,36 @@ export function useVipTier(): number | null {
 
 function useVipTierAccountId() {
   const selectedAccount = useSelector(getSelectedInternalAccount);
+  const address = selectedAccount?.address;
+  const scopes = selectedAccount?.scopes;
   return useMemo<CaipAccountId | null>(() => {
-    const [scope] = selectedAccount?.scopes ?? [];
-    if (!selectedAccount?.address || !scope) {
+    const [scope] = scopes ?? [];
+    if (!address || !scope) {
       return null;
     }
     try {
       const { namespace, reference } = parseCaipChainId(scope);
-      return toCaipAccountId(namespace, reference, selectedAccount.address);
+      return toCaipAccountId(namespace, reference, address);
     } catch (error) {
       log.error('[useVipTier] Error formatting account to CAIP-10:', error);
       return null;
     }
-  }, [selectedAccount?.address, selectedAccount?.scopes]);
+  }, [address, scopes]);
 }
 
 function useRewardsVipTierQuery(
-  accountId: string | null,
+  accountId: CaipAccountId | null,
   subscriptionId: string | null,
 ) {
   return useQuery({
     queryKey: ['rewardsVipTier', accountId, subscriptionId],
     queryFn: async () => {
-      const tier = await submitRequestToBackground<number | null>(
-        'rewardsGetVipTierForAccount',
-        [String(accountId)],
+      if (!accountId) {
+        return null;
+      }
+      const tier = await submitRequestToBackground(
+        'RewardsController:getVipTierForAccount',
+        [accountId],
       );
       return tier ?? null;
     },

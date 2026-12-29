@@ -1,6 +1,10 @@
 import React from 'react';
 import { fireEvent, screen, render } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { BtcAccountType } from '@metamask/keyring-api';
 import { formatChainIdToCaip } from '@metamask/bridge-controller';
+import configureStore from '../../../store/store';
+import mockState from '../../../../test/data/mock-state.json';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard';
 import { MultichainAddressRow } from './multichain-address-row';
 
@@ -42,7 +46,11 @@ const propsWithQrCode = {
 };
 
 const renderComponent = (props = {}) => {
-  return render(<MultichainAddressRow {...defaultProps} {...props} />);
+  return render(
+    <Provider store={configureStore(mockState)}>
+      <MultichainAddressRow {...defaultProps} {...props} />
+    </Provider>,
+  );
 };
 
 describe('MultichainAddressRow', () => {
@@ -87,6 +95,20 @@ describe('MultichainAddressRow', () => {
     expect(
       screen.getByTestId('multichain-address-row-qr-button'),
     ).toBeInTheDocument();
+  });
+
+  it('renders the Bitcoin account type label beside the network name', () => {
+    renderComponent({
+      networkName: 'Bitcoin',
+      accountType: BtcAccountType.P2wpkh,
+    });
+
+    expect(
+      screen.getByTestId('multichain-address-row-network-name'),
+    ).toHaveTextContent('Bitcoin');
+    expect(screen.getByTestId('account-type-label')).toHaveTextContent(
+      'Native SegWit',
+    );
   });
 
   it('handles empty networkName gracefully', () => {

@@ -1,5 +1,5 @@
 import type { RampsController } from '@metamask/ramps-controller';
-import { getRampCallbackBaseUrl } from '../../../../shared/lib/ramps/callback-url';
+import { getRampCallbackBaseUrls } from '../../../../shared/lib/ramps/callback-url';
 import type ExtensionPlatform from '../../platforms/extension';
 import {
   trackRampsTerminalOrder,
@@ -100,6 +100,7 @@ function createWatchRampsTab(
 
     let stepIndex = 0;
     let lastNavigationUrl: string | undefined;
+    const callbackBaseUrls = getRampCallbackBaseUrls();
 
     const cleanup = () => {
       platform.removeTabUpdatedListener(onUpdated);
@@ -204,7 +205,9 @@ function createWatchRampsTab(
 
       stepIndex += 1;
 
-      if (!navigationUrl.startsWith(getRampCallbackBaseUrl())) {
+      if (
+        !callbackBaseUrls.some((baseUrl) => navigationUrl.startsWith(baseUrl))
+      ) {
         return;
       }
 

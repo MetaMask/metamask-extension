@@ -1,5 +1,6 @@
 import { encode } from '@metamask/abi-utils';
-import { getChecksumAddress, type Hex } from '@metamask/utils';
+import { getChecksumAddress } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   Delegation as CoreDelegationStruct,
   ROOT_AUTHORITY,
@@ -13,11 +14,6 @@ import {
   ExecutionStruct,
 } from './execution';
 import type { Caveat } from '.';
-
-/**
- * The function selector for the redeemDelegations function
- */
-export const REDEEM_DELEGATIONS_SELECTOR = '0xcef6d209' as Hex;
 
 /**
  * Converts a Delegation to a DelegationStruct.

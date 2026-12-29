@@ -35,6 +35,7 @@ import {
   getIsShieldSubscriptionCanChangePaymentMethodToCard,
   getIsShieldSubscriptionEndingSoon,
 } from '../../../../shared/lib/shield';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../../shared/lib/environment';
 import { isCryptoPaymentMethod } from './types';
 import { ButtonRow } from './components';
 
@@ -78,7 +79,11 @@ export const PaymentMethodRow = ({
 
   // Derive isSubscriptionEndingSoon from subscription
   const isSubscriptionEndingSoon = useMemo(() => {
-    if (!displayedShieldSubscription) {
+    if (
+      !displayedShieldSubscription ||
+      (displayedShieldSubscription.status === SUBSCRIPTION_STATUSES.canceled &&
+        !getIsMetaMaskShieldFeatureEnabled())
+    ) {
       return false;
     }
     return getIsShieldSubscriptionEndingSoon(displayedShieldSubscription);
@@ -122,15 +127,18 @@ export const PaymentMethodRow = ({
 
     const cryptoPayment =
       displayedShieldSubscription.paymentMethod as SubscriptionCryptoPaymentMethod & {
-        crypto: { tokenAddress: string }; // TODO: token Address is returned from backend, but controller type is not updated yet, should remove this after upgrading subscription controller
+        crypto?: { tokenAddress?: string }; // TODO: token Address is returned from backend, but controller type is not updated yet, should remove this after upgrading subscription controller
       };
+    const cryptoDetails = cryptoPayment.crypto;
+    if (!cryptoDetails) {
+      return availableTokenBalances;
+    }
 
     return availableTokenBalances.filter(
       (token) =>
         token.address?.toLocaleLowerCase() !==
-          cryptoPayment.crypto.tokenAddress?.toLocaleLowerCase() ||
-        token.chainId.toLowerCase() !==
-          cryptoPayment.crypto.chainId.toLowerCase(),
+          cryptoDetails.tokenAddress?.toLocaleLowerCase() ||
+        token.chainId.toLowerCase() !== cryptoDetails.chainId.toLowerCase(),
     );
   }, [availableTokenBalances, displayedShieldSubscription]);
 
@@ -140,7 +148,7 @@ export const PaymentMethodRow = ({
   const isInsufficientFundsCrypto =
     displayedShieldSubscription &&
     isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod) &&
-    displayedShieldSubscription.paymentMethod.crypto.error ===
+    displayedShieldSubscription.paymentMethod.crypto?.error ===
       CRYPTO_PAYMENT_METHOD_ERRORS.INSUFFICIENT_BALANCE;
 
   // Compute tokensSupported
@@ -175,8 +183,8 @@ export const PaymentMethodRow = ({
       ).crypto;
       const token = availableTokenBalancesWithoutCurrentToken.find(
         (at) =>
-          at.symbol === tokenInfo.tokenSymbol &&
-          at.chainId === tokenInfo.chainId,
+          at.symbol === tokenInfo?.tokenSymbol &&
+          at.chainId === tokenInfo?.chainId,
       );
       return token || availableTokenBalancesWithoutCurrentToken[0];
     }
@@ -219,9 +227,12 @@ export const PaymentMethodRow = ({
       return t('shieldPlanCard');
     }
 
-    const { tokenSymbol } = (
+    const tokenSymbol = (
       displayedShieldSubscription.paymentMethod as SubscriptionCryptoPaymentMethod
-    ).crypto;
+    ).crypto?.tokenSymbol;
+    if (!tokenSymbol) {
+      return '';
+    }
 
     return t('shieldTxDetails3DescriptionCrypto', [tokenSymbol]);
   }, [displayedShieldSubscription, isCryptoPayment, t]);

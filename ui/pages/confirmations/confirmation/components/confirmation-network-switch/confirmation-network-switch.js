@@ -16,11 +16,16 @@ import {
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,
   NETWORK_TO_NAME_MAP,
 } from '../../../../../../shared/constants/network';
+import { stripBidiControlCharacters } from '../../../../../../shared/lib/string-utils';
 
 const getNetworkDetails = (network) => {
+  const rawName = network.name ?? NETWORK_TO_NAME_MAP[network.chainId];
   return {
     ...network,
-    name: network.name ?? NETWORK_TO_NAME_MAP[network.chainId],
+    name:
+      typeof rawName === 'string'
+        ? stripBidiControlCharacters(rawName)
+        : rawName,
     iconUrl:
       network.iconUrl ?? CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[network.chainId],
   };

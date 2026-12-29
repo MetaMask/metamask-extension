@@ -1,6 +1,6 @@
 import { cloneDeep } from 'lodash';
 import { v4 as uuidV4 } from 'uuid';
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import { FEATURED_RPCS, CHAIN_IDS } from '../../../shared/constants/network';
 
 type VersionedData = {
@@ -97,7 +97,6 @@ function transformState(state: Record<string, unknown>) {
       nativeCurrency: featuredNetwork.nativeCurrency,
       rpcEndpoints: featuredNetwork.rpcEndpoints.map((endpoint) => ({
         url: endpoint.url,
-        failoverUrls: endpoint.failoverUrls || [],
         type: endpoint.type,
         networkClientId: uuidV4(), // Will be set by the network controller
       })),

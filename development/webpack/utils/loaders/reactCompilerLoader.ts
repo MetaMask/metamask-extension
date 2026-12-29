@@ -1,16 +1,18 @@
 import type { RuleSetUseItem } from 'webpack';
 import {
-  reactCompilerLoader,
   type ReactCompilerLoaderOption,
   defineReactCompilerLoaderOption,
 } from 'react-compiler-webpack';
+import { webpackFile } from '../../../lib/build-paths.ts';
 
-const getWrapperPath = () => require.resolve('./reactCompilerLoaderWrapper');
+const getWrapperPath = () =>
+  webpackFile('utils/loaders/reactCompilerLoaderWrapper');
 
 /**
- * React Compiler result status stored in module.buildMeta.
+ * React Compiler result status stored in module.buildInfo (not buildMeta,
+ * which webpack hashes into the module hash).
  * This allows statistics to be collected from all modules after compilation.
- * NOTE: buildMeta tracking only works without thread-loader (this._module is
+ * NOTE: buildInfo tracking only works without thread-loader (this._module is
  * null in worker contexts), so it is only active in verbose mode.
  */
 export type ReactCompilerStatus =
@@ -22,7 +24,7 @@ export type ReactCompilerStatus =
 export const REACT_COMPILER_STATUS_KEY = '__reactCompilerStatus__';
 
 /**
- * Per-file or per-compilation component counts. Stored in buildMeta when
+ * Per-file or per-compilation component counts. Stored in buildInfo when
  * using the wrapper loader; aggregated by ReactCompilerPlugin.
  */
 export type ReactCompilerStatusCounts = Record<ReactCompilerStatus, number>;
@@ -47,7 +49,7 @@ export type ReactCompilerFileDetail = {
 };
 
 /**
- * Statistics collected from module buildMeta after compilation.
+ * Statistics collected from module buildInfo after compilation.
  * File-level counts use worst-status-wins; component-level counts are raw.
  */
 export type ReactCompilerStats = {
@@ -72,23 +74,15 @@ export type ReactCompilerLoaderConfig = {
   target: ReactCompilerLoaderOption['target'];
   verbose: boolean;
   debug: 'all' | 'critical' | 'none';
-  /**
-   * When true, uses the wrapper loader so the same source works in
-   * thread-loader workers and the emitted CJS build. Verbose mode also uses
-   * the wrapper for logging and buildMeta tracking.
-   */
-  threadLoaderEnabled: boolean;
 };
 
 /**
  * Get the React Compiler loader configuration.
  *
- * Uses the wrapper loader when thread-loader is active or when verbose logging
- * is requested. Falls back to the direct `react-compiler-webpack` loader
- * otherwise (e.g. LavaMoat policy generation where the wrapper isn't
- * resolvable). While worker builds still cannot record buildMeta stats, using
- * the wrapper there keeps the loader path consistent across the direct `tsx`
- * and emitted `.webpack` CJS execution paths.
+ * Always uses the wrapper loader. Besides stats collection (only possible when
+ * thread-loader is off) and verbose logging, the wrapper names the input file
+ * relative to the build context inside Babel's source map, which every build
+ * needs for reproducible module hashes. See `toWebpackSourceName`.
  *
  * @param config - Configuration options for the React Compiler loader.
  * @param config.target - The target version of the React Compiler.
@@ -102,25 +96,18 @@ export type ReactCompilerLoaderConfig = {
 export function getReactCompilerLoader(
   config: ReactCompilerLoaderConfig,
 ): RuleSetUseItem {
-  const { target, verbose, debug, threadLoaderEnabled } = config;
+  const { target, verbose, debug } = config;
 
   const reactCompilerOptions = {
     target,
     panicThreshold: debug === 'none' ? undefined : `${debug}_errors`,
   } as const satisfies ReactCompilerLoaderOption;
 
-  const useWrapper = threadLoaderEnabled || verbose;
-
-  return useWrapper
-    ? {
-        loader: getWrapperPath(),
-        options: {
-          ...defineReactCompilerLoaderOption(reactCompilerOptions),
-          __verbose: verbose,
-        },
-      }
-    : {
-        loader: reactCompilerLoader,
-        options: defineReactCompilerLoaderOption(reactCompilerOptions),
-      };
+  return {
+    loader: getWrapperPath(),
+    options: {
+      ...defineReactCompilerLoaderOption(reactCompilerOptions),
+      __verbose: verbose,
+    },
+  };
 }

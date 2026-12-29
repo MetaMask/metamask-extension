@@ -10,11 +10,19 @@ import {
   Button,
   BoxFlexDirection,
 } from '@metamask/design-system-react';
+import log from 'loglevel';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { getAccountTree } from '../../../../selectors/multichain-accounts/account-tree';
+import { selectQrSyncIsOnboardingCompleted } from '../../../../selectors/qr-sync/qr-sync';
 import { ScrollContainer } from '../../../../contexts/scroll-container';
 import type { AddDeviceSyncRequest } from '../types';
-import { filterSyncableWallets, getSyncSummaryCounts } from '../utils';
+import {
+  filterSyncableWallets,
+  getSelectionSummary,
+  getSyncSummaryCounts,
+  hasSelectedHdWallet,
+  isHdWallet,
+} from '../utils';
 import { WalletSelectionList } from './wallet-selection-list';
 
 type AddWalletsProps = {
@@ -24,6 +32,7 @@ type AddWalletsProps = {
 const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
   const t = useI18nContext();
   const { wallets } = useSelector(getAccountTree);
+  const isOnboardingCompleted = useSelector(selectQrSyncIsOnboardingCompleted);
 
   const syncableWallets = useMemo(
     () => filterSyncableWallets(wallets),
@@ -50,24 +59,58 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
     ),
   );
 
+  const selectedWalletCount = useMemo(() => {
+    const selectedGroupIds = new Set(selectedAccountGroups);
+    return Object.values(sortedWallets).filter(
+      (wallet) =>
+        isHdWallet(wallet) &&
+        Object.keys(wallet.groups).some((groupId) =>
+          selectedGroupIds.has(groupId as AccountGroupId),
+        ),
+    ).length;
+  }, [selectedAccountGroups, sortedWallets]);
+
+  const selectionSummary = getSelectionSummary(
+    selectedWalletCount,
+    selectedAccountGroups.length,
+  );
+
+  const isHdWalletSelected = useMemo(
+    () => hasSelectedHdWallet(sortedWallets, selectedAccountGroups),
+    [selectedAccountGroups, sortedWallets],
+  );
+  const requiresHdWallet = !isOnboardingCompleted;
+  const isMissingRequiredHdWallet =
+    requiresHdWallet && selectedAccountGroups.length > 0 && !isHdWalletSelected;
+  const isSyncDisabled =
+    selectedAccountGroups.length === 0 ||
+    (requiresHdWallet && !isHdWalletSelected);
+
+  const [syncError, setSyncError] = useState<string | null>(null);
+
   const handleSyncWallets = useCallback(async () => {
     const { syncedAccountCount, syncedWalletCount } = getSyncSummaryCounts(
       sortedWallets,
       selectedAccountGroups,
     );
 
-    await onAddWallets({
-      selectedAccountGroupIds: selectedAccountGroups,
-      syncedAccountCount,
-      syncedWalletCount,
-    });
+    setSyncError(null);
+    try {
+      await onAddWallets({
+        selectedAccountGroupIds: selectedAccountGroups,
+        syncedAccountCount,
+        syncedWalletCount,
+      });
+    } catch (error) {
+      log.error('[AddWallets] failed to sync accounts', error);
+      setSyncError(error instanceof Error ? error.message : String(error));
+    }
   }, [onAddWallets, selectedAccountGroups, sortedWallets]);
 
   return (
     <Box
       flexDirection={BoxFlexDirection.Column}
-      gap={4}
-      className="flex-1 min-h-0"
+      className="-mx-4 min-h-0 flex-1"
     >
       <Box
         flexDirection={BoxFlexDirection.Column}
@@ -85,21 +128,59 @@ const AddWallets = ({ onAddWallets }: AddWalletsProps) => {
           {t('add_wallets_desc')}
         </Text>
       </Box>
-      <ScrollContainer className="flex flex-1 flex-col overflow-y-auto mt-4">
+      <ScrollContainer className="mt-4 flex flex-1 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <WalletSelectionList
           wallets={sortedWallets}
           selectedAccountGroups={selectedAccountGroups}
           onSelectionChange={setSelectedAccountGroups}
         />
       </ScrollContainer>
-      <Box className="w-full mt-auto" paddingHorizontal={4}>
+      <Box
+        className="mt-auto w-full flex-shrink-0"
+        paddingHorizontal={4}
+        paddingTop={3}
+        paddingBottom={4}
+        flexDirection={BoxFlexDirection.Column}
+        gap={3}
+        data-testid="qr-sync-selection-footer"
+      >
+        <Text
+          variant={TextVariant.BodySm}
+          color={TextColor.TextAlternative}
+          className="text-center"
+          data-testid="qr-sync-selection-summary"
+        >
+          {t(selectionSummary.key, selectionSummary.values)}
+        </Text>
+        <Box aria-live="polite" role="status">
+          {isMissingRequiredHdWallet ? (
+            <Text
+              variant={TextVariant.BodySm}
+              color={TextColor.ErrorDefault}
+              className="text-center"
+              data-testid="qr-sync-hd-wallet-required"
+            >
+              {t('qrSyncSelectHdWalletRequired')}
+            </Text>
+          ) : null}
+          {syncError ? (
+            <Text
+              variant={TextVariant.BodySm}
+              color={TextColor.ErrorDefault}
+              className="text-center"
+              data-testid="qr-sync-sync-error"
+            >
+              {syncError}
+            </Text>
+          ) : null}
+        </Box>
         <Button
           className="w-full"
           onClick={handleSyncWallets}
-          isDisabled={selectedAccountGroups.length === 0}
+          isDisabled={isSyncDisabled}
           data-testid="qr-sync-sync-button"
         >
-          {t('continue')}
+          {t('qrSyncImportAccountsCta')}
         </Button>
       </Box>
     </Box>

@@ -2,7 +2,7 @@ import React from 'react';
 import { GasFeeToken } from '@metamask/transaction-controller';
 import { act } from 'react-dom/test-utils';
 
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   NetworkConfiguration,
   RpcEndpointType,
@@ -182,7 +182,7 @@ describe('SelectedGasFeeToken', () => {
         },
       }),
     );
-    expect(result.getByText('pathUSD')).toBeInTheDocument();
+    expect(result.getByText('OUSD')).toBeInTheDocument();
   });
 
   it('does not render arrow icon if gasless not supported', () => {

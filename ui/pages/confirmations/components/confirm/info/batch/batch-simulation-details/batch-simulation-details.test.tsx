@@ -25,9 +25,19 @@ import {
 import { updateAtomicBatchData } from '../../../../../../../store/controller-actions/transaction-controller';
 import { Confirmation } from '../../../../../types/confirm';
 import { updateApprovalAmount } from '../../../../../../../../shared/lib/transactions/approvals';
+import { useApprovalResets } from '../../../../../hooks/useApprovalResets';
 import { BatchSimulationDetails } from './batch-simulation-details';
 
 jest.mock('../../../../../../../../shared/lib/transactions/approvals');
+
+jest.mock('../../../../../hooks/useApprovalResets', () => ({
+  useApprovalResets: jest.fn(),
+}));
+
+jest.mock('../../../../../../../store/actions', () => ({
+  ...jest.requireActual('../../../../../../../store/actions'),
+  getTokenStandardAndDetailsByChain: jest.fn().mockResolvedValue({}),
+}));
 
 jest.mock('../../../../simulation-details/useBalanceChanges', () => ({
   useBalanceChanges: jest.fn(),
@@ -142,6 +152,12 @@ describe('BatchSimulationDetails', () => {
       pending: false,
       value: [],
     });
+
+    jest.mocked(useApprovalResets).mockReturnValue({
+      isApplied: false,
+      resets: [],
+      pending: false,
+    });
   });
 
   it('renders ERC-20 approve row', () => {
@@ -160,7 +176,7 @@ describe('BatchSimulationDetails', () => {
       }),
     );
     expect(getByText(messages.youApprove.message)).toBeInTheDocument();
-    expect(getByText('123.6')).toBeInTheDocument();
+    expect(getByText('123.56')).toBeInTheDocument();
     expect(getByText(ADDRESS_SHORT_MOCK)).toBeInTheDocument();
     expect(getByTestId('simulation-details-layout').parentElement).toHaveClass(
       'mm-box--margin-bottom-2',
@@ -253,7 +269,7 @@ describe('BatchSimulationDetails', () => {
 
     const { getByText } = render();
     expect(getByText(messages.youApprove.message)).toBeInTheDocument();
-    expect(getByText('123.6')).toBeInTheDocument();
+    expect(getByText('123.56')).toBeInTheDocument();
     expect(getByText('#321')).toBeInTheDocument();
   });
 
@@ -311,6 +327,105 @@ describe('BatchSimulationDetails', () => {
   it('return null for upgrade transaction if there are no nested transactions', () => {
     const { container } = render(upgradeAccountConfirmationOnly);
     expect(container.firstChild).toBeNull();
+  });
+
+  it('hides approval rows that get a reset when RevokeApproval is applied', () => {
+    useBatchApproveBalanceChangesMock.mockReturnValue({
+      pending: false,
+      value: [
+        BALANCE_CHANGE_ERC20_MOCK,
+        { ...BALANCE_CHANGE_ERC721_MOCK, nestedTransactionIndex: 1 },
+      ],
+    });
+    jest.mocked(useApprovalResets).mockReturnValue({
+      isApplied: true,
+      resets: [
+        {
+          data: '0x',
+          kind: 'erc20',
+          nestedTransactionIndex: 0,
+          spender: ADDRESS_MOCK,
+          to: ADDRESS_MOCK,
+          tokenAddress: ADDRESS_MOCK,
+        },
+      ],
+      pending: false,
+    });
+
+    const { queryByText, getByText } = render();
+
+    expect(queryByText('123.56')).toBeNull();
+    expect(getByText('#321')).toBeInTheDocument();
+    expect(getByText(messages.youApprove.message)).toBeInTheDocument();
+  });
+
+  it('keeps every approval row when RevokeApproval is not applied', () => {
+    useBatchApproveBalanceChangesMock.mockReturnValue({
+      pending: false,
+      value: [BALANCE_CHANGE_ERC20_MOCK],
+    });
+    jest.mocked(useApprovalResets).mockReturnValue({
+      isApplied: false,
+      resets: [
+        {
+          data: '0x',
+          kind: 'erc20',
+          nestedTransactionIndex: 0,
+          spender: ADDRESS_MOCK,
+          to: ADDRESS_MOCK,
+          tokenAddress: ADDRESS_MOCK,
+        },
+      ],
+      pending: false,
+    });
+
+    const { getByText } = render();
+
+    expect(getByText('123.56')).toBeInTheDocument();
+    expect(getByText(messages.youApprove.message)).toBeInTheDocument();
+  });
+
+  it('removes the "You approve" row when every approval is reset', () => {
+    useBatchApproveBalanceChangesMock.mockReturnValue({
+      pending: false,
+      value: [BALANCE_CHANGE_ERC20_MOCK],
+    });
+    jest.mocked(useApprovalResets).mockReturnValue({
+      isApplied: true,
+      resets: [
+        {
+          data: '0x',
+          kind: 'erc20',
+          nestedTransactionIndex: 0,
+          spender: ADDRESS_MOCK,
+          to: ADDRESS_MOCK,
+          tokenAddress: ADDRESS_MOCK,
+        },
+      ],
+      pending: false,
+    });
+
+    const { queryByText } = render();
+
+    expect(queryByText(messages.youApprove.message)).toBeNull();
+    expect(queryByText('123.56')).toBeNull();
+  });
+
+  it('does not render the approval rows while the resets are pending', () => {
+    useBatchApproveBalanceChangesMock.mockReturnValue({
+      pending: false,
+      value: [BALANCE_CHANGE_ERC20_MOCK],
+    });
+    jest.mocked(useApprovalResets).mockReturnValue({
+      isApplied: false,
+      resets: [],
+      pending: true,
+    });
+
+    const { queryByText } = render();
+
+    expect(queryByText(messages.youApprove.message)).toBeNull();
+    expect(queryByText(messages.editSpendingCap.message)).toBeNull();
   });
 
   it('does not render SimulationDetails and EditSpendingCapModal while approvePending is true', () => {

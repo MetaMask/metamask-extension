@@ -4,8 +4,10 @@ import FixtureBuilderV2 from '../../../fixtures/fixture-builder-v2';
 import AccountListPage from '../../../page-objects/pages/accounts/list-page';
 import HeaderNavbar from '../../../page-objects/pages/home/header-navbar';
 import Homepage from '../../../page-objects/pages/home/homepage';
+import ImportNftPage from '../../../page-objects/pages/asset/import-nft-page';
 import NftsTab from '../../../page-objects/pages/home/nfts-tab';
 import { login } from '../../../page-objects/flows/login.flow';
+import { openAccountMenu } from '../../../page-objects/flows/account-menu.flow';
 
 describe('Import NFT', function () {
   const smartContract = SMART_CONTRACTS.NFTS;
@@ -30,7 +32,10 @@ describe('Import NFT', function () {
         const homepage = new Homepage(driver);
         await homepage.goToNftTab();
         const nftsTab = new NftsTab(driver);
-        await nftsTab.importNft(contractAddress, '1');
+        await nftsTab.openImportNft();
+        const importNftPage = new ImportNftPage(driver);
+        await importNftPage.checkPageIsLoaded();
+        await importNftPage.importNft(contractAddress, '1');
         await nftsTab.checkSuccessImportNftMessageIsDisplayed();
         await nftsTab.checkNftImageIsDisplayed();
       },
@@ -58,23 +63,26 @@ describe('Import NFT', function () {
         const homepage = new Homepage(driver);
         await homepage.goToNftTab();
         const nftsTab = new NftsTab(driver);
-        await nftsTab.importNft(contractAddress, '1');
+        await nftsTab.openImportNft();
+        const importNftPage = new ImportNftPage(driver);
+        await importNftPage.checkPageIsLoaded();
+        await importNftPage.importNft(contractAddress, '1');
         await nftsTab.checkSuccessImportNftMessageIsDisplayed();
         await nftsTab.checkNftImageIsDisplayed();
 
         // Create new account with default name Account 2
         const headerNavbar = new HeaderNavbar(driver);
-        await headerNavbar.openAccountMenu();
+        await openAccountMenu(driver);
         const accountListPage = new AccountListPage(driver);
         await accountListPage.checkPageIsLoaded();
         await accountListPage.checkPageIsLoaded();
         await accountListPage.addMultichainAccount();
         await accountListPage.checkAccountDisplayedInAccountList('Account 2');
         await accountListPage.closeMultichainAccountsPage();
-        await homepage.checkExpectedBalanceIsDisplayed('24.997');
+        await homepage.checkLocalNodeBalanceIsDisplayed(localNodes[0]);
 
         // Switch back to Account 1 and check that the NFT is still displayed
-        await headerNavbar.openAccountMenu();
+        await openAccountMenu(driver);
         await accountListPage.checkPageIsLoaded();
         await accountListPage.checkAccountDisplayedInAccountList('Account 1');
         await accountListPage.switchToAccount('Account 1');
@@ -103,7 +111,11 @@ describe('Import NFT', function () {
         });
 
         await new Homepage(driver).goToNftTab();
-        await new NftsTab(driver).importNft(
+        const nftsTab = new NftsTab(driver);
+        await nftsTab.openImportNft();
+        const importNftPage = new ImportNftPage(driver);
+        await importNftPage.checkPageIsLoaded();
+        await importNftPage.importNft(
           contractAddress,
           '2',
           'NFT can’t be added as the ownership details do not match. Make sure you have entered correct information.',

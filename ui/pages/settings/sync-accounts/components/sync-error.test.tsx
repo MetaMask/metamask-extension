@@ -42,6 +42,20 @@ describe('SyncError', () => {
     expect(
       screen.getByText(messages.add_device_error_title.message),
     ).toBeInTheDocument();
+    expect(screen.getByTestId('qr-sync-error-icon')).toHaveAttribute(
+      'src',
+      './images/mfa-failure.svg',
+    );
+    expect(screen.getByTestId('qr-sync-error-content')).toHaveClass(
+      'flex-1',
+      'justify-center',
+      'w-full',
+      'min-w-0',
+    );
+    expect(screen.getByTestId('qr-sync-error-icon')).toHaveClass(
+      'h-auto',
+      'max-w-full',
+    );
     expect(
       screen.getByText(messages.add_device_try_again.message),
     ).toBeInTheDocument();

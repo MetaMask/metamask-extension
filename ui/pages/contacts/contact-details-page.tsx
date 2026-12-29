@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { useNavigate, useParams, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {

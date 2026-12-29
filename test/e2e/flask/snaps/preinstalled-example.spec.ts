@@ -16,6 +16,7 @@ import HeaderNavbar from '../../page-objects/pages/home/header-navbar';
 async function mockSentryTestError(mockServer: Mockttp) {
   return await mockServer
     .forPost(sentryRegEx)
+    .withBodyIncluding('{"type":"event"')
     .withBodyIncluding('This is a test error.')
     .thenCallback(() => {
       return {
@@ -28,6 +29,7 @@ async function mockSentryTestError(mockServer: Mockttp) {
 async function mockSentryTrace(mockServer: Mockttp) {
   return await mockServer
     .forPost(sentryRegEx)
+    .withBodyIncluding('{"type":"transaction"')
     .withBodyIncluding('Test Snap Trace')
     .thenCallback(() => {
       return {
@@ -133,7 +135,7 @@ describe('Preinstalled example Snap', function () {
           customDappPaths: [DAPP_PATH.TEST_SNAPS],
         },
         fixtures: new FixtureBuilderV2()
-          .withMetaMetricsController({
+          .withAnalyticsController({
             analyticsId: MOCK_ANALYTICS_ID,
             consentDecisionMade: true,
             optedIn: true,
@@ -186,7 +188,7 @@ describe('Preinstalled example Snap', function () {
           customDappPaths: [DAPP_PATH.TEST_SNAPS],
         },
         fixtures: new FixtureBuilderV2()
-          .withMetaMetricsController({
+          .withAnalyticsController({
             analyticsId: MOCK_ANALYTICS_ID,
             consentDecisionMade: true,
             optedIn: true,
@@ -235,7 +237,7 @@ describe('Preinstalled example Snap', function () {
           customDappPaths: [DAPP_PATH.TEST_SNAPS],
         },
         fixtures: new FixtureBuilderV2()
-          .withMetaMetricsController({
+          .withAnalyticsController({
             analyticsId: MOCK_ANALYTICS_ID,
             consentDecisionMade: true,
             optedIn: true,

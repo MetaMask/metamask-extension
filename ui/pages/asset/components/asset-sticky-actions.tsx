@@ -72,6 +72,10 @@ type AssetStickyActionsProps = {
   isMarketClosed?: boolean;
   /** Native assets cannot swap from accounts that cannot sign */
   isSigningEnabled?: boolean;
+  /** Notified when Swap is pressed, before any CTA gating */
+  onSwapPress?: () => void;
+  /** Notified when Buy is pressed, before any CTA gating */
+  onBuyPress?: () => void;
 };
 
 /**
@@ -83,19 +87,23 @@ type AssetStickyActionsProps = {
  * @param props.buyAssetId - CAIP-19 asset to pre-select when buying a native asset.
  * @param props.isMarketClosed - Whether the asset's stock market is closed.
  * @param props.isSigningEnabled - Whether the selected account can sign.
+ * @param props.onSwapPress - Notified when Swap is pressed, before any CTA gating.
+ * @param props.onBuyPress - Notified when Buy is pressed, before any CTA gating.
  */
 export const AssetStickyActions = ({
   asset,
   buyAssetId,
   isMarketClosed = false,
   isSigningEnabled = true,
+  onSwapPress,
+  onBuyPress,
 }: AssetStickyActionsProps) => {
   const t = useContext(I18nContext);
   const { trackEvent, createEventBuilder } = useAnalytics();
   const isExternalServicesEnabled = useSelector(getUseExternalServices);
   const gateCtaAction = useAssetPageSecurityTrustCtaGate();
   const isCtaGateReady = useAssetPageSecurityTrustCtaGateReady();
-  const { goToBuy, opensBuyInPortfolioTab } = useRampsNavigation();
+  const { goToBuy } = useRampsNavigation();
   const { openBridgeExperience } = useBridging();
 
   const isNative = isNativeAsset(asset);
@@ -157,22 +165,21 @@ export const AssetStickyActions = ({
 
   const handleBuyClick = useCallback(async () => {
     trackStickyCtaClick('buy');
+    onBuyPress?.();
 
     const runBuy = async () => {
       const assetId = isNativeAsset(asset)
         ? buyAssetId
         : toAssetId(asset.address, chainId);
 
-      const opened = await goToBuy({ assetId, chainId });
+      const destination = await goToBuy({ assetId, chainId });
       // The ramps gate can block the buy and show its own modal; don't report a
       // buy click in that case.
-      if (!opened) {
+      if (!destination) {
         return;
       }
 
-      // Only the Portfolio paths open a browser tab; when goToBuy navigates
-      // in-app the "tab opened" toast would be misleading.
-      if (opensBuyInPortfolioTab) {
+      if (destination === 'portfolio') {
         showBuyTabOpenedToast(
           t('buyTabOpenedToastText'),
           t('buyTabOpenedToastDescription'),
@@ -209,7 +216,7 @@ export const AssetStickyActions = ({
     createEventBuilder,
     gateCtaAction,
     goToBuy,
-    opensBuyInPortfolioTab,
+    onBuyPress,
     symbol,
     t,
     trackEvent,
@@ -218,12 +225,13 @@ export const AssetStickyActions = ({
 
   const handleSwapClick = useCallback(() => {
     trackStickyCtaClick('swap');
+    onSwapPress?.();
 
     const runSwap = () => {
       if (isNative) {
         transitionForward(() =>
           openBridgeExperience(
-            MetaMetricsSwapsEventSource.MainView,
+            MetaMetricsSwapsEventSource.TokenView,
             sourceToken,
             destTokenAssetId,
           ),
@@ -248,6 +256,7 @@ export const AssetStickyActions = ({
     destTokenAssetId,
     gateCtaAction,
     isNative,
+    onSwapPress,
     openBridgeExperience,
     sourceToken,
     trackStickyCtaClick,

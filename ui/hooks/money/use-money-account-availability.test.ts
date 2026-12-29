@@ -53,8 +53,7 @@ describe('useMoneyAccountAvailability', () => {
       expect(result.current.availability).toStrictEqual(availability);
     });
     expect(mockSubmitRequestToBackground).toHaveBeenCalledWith(
-      'messengerCall',
-      ['MoneyAccountAvailabilityService:getAvailability', []],
+      'MoneyAccountAvailabilityService:getAvailability',
     );
   });
 
@@ -77,6 +76,16 @@ describe('useMoneyAccountAvailability', () => {
     expect(result.current.availability).toStrictEqual({ isAvailable: false });
     expect(mockSubmitRequestToBackground).not.toHaveBeenCalled();
     expect(mockReportMoneyQueryErrorOnce).not.toHaveBeenCalled();
+  });
+
+  it('does not request availability when enabled is false', () => {
+    const { result } = renderHookWithProvider(
+      () => useMoneyAccountAvailability({ enabled: false }),
+      stateWith(),
+    );
+
+    expect(result.current.availability).toStrictEqual({ isAvailable: false });
+    expect(mockSubmitRequestToBackground).not.toHaveBeenCalled();
   });
 
   it('forwards an availability query failure to Sentry', async () => {

@@ -8,22 +8,17 @@ import {
 } from '../../../../shared/constants/network';
 import TokensTab from '../../page-objects/pages/home/tokens-tab';
 import { login } from '../../page-objects/flows/login.flow';
+import {
+  priceV1ExchangeRates,
+  priceV3Spot,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 import { mockTokenMetadataApis } from './utils/mocks';
 
 const BSC_BAT_ADDRESS = '0x0d8775f648430679a709e98d2b0cb6250d2887ef';
 const BSC_BAT_ASSET_ID = `eip155:56/erc20:${BSC_BAT_ADDRESS}`;
-
-const BSC_BAT_TOKEN_LIST_ENTRY = {
-  [BSC_BAT_ADDRESS]: {
-    name: 'Basic Attention Token',
-    symbol: 'BAT',
-    decimals: 18,
-    address: BSC_BAT_ADDRESS,
-    occurrences: 1,
-    aggregators: [],
-    iconUrl: '',
-  },
-};
 
 describe('Add existing token using search', function () {
   // Mock all spot-price requests for BSC (BNB native + BAT)
@@ -31,8 +26,8 @@ describe('Add existing token using search', function () {
     mockServer: Mockttp,
   ): Promise<MockedEndpoint[]> {
     return [
-      await mockServer
-        .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
+      await priceV3Spot
+        .rule(mockServer)
         .always()
         .thenCallback(() => ({
           statusCode: 200,
@@ -49,8 +44,8 @@ describe('Add existing token using search', function () {
             },
           },
         })),
-      await mockServer
-        .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+      await priceV1ExchangeRates
+        .rule(mockServer)
         .always()
         .thenCallback(() => ({
           statusCode: 200,
@@ -116,15 +111,14 @@ describe('Add existing token using search', function () {
   async function mockSupportedNetworks(
     mockServer: Mockttp,
   ): Promise<MockedEndpoint[]> {
+    const supportedNetworks = {
+      fullSupport: ['eip155:56'],
+      partialSupport: [],
+    };
+
     return [
-      await mockServer
-        .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-        .thenCallback(() => ({
-          statusCode: 200,
-          json: {
-            fullSupport: ['eip155:56'],
-          },
-        })),
+      await tokenSupportedNetworks.mock(mockServer, supportedNetworks),
+      await tokensSupportedNetworks.mock(mockServer, supportedNetworks),
     ];
   }
 
@@ -132,27 +126,21 @@ describe('Add existing token using search', function () {
     mockServer: Mockttp,
   ): Promise<MockedEndpoint[]> {
     return [
-      await mockServer
-        .forGet('https://tokens.api.cx.metamask.io/v3/assets')
-        .thenCallback(() => ({
-          statusCode: 200,
-          json: [
-            {
-              assetId: 'eip155:56/slip44:714',
-              name: 'BNB',
-              symbol: 'BNB',
-              decimals: 18,
-            },
-            {
-              assetId:
-                'eip155:56/erc20:0x0d8775f648430679a709e98d2b0cb6250d2887ef',
-              name: 'Basic Attention Token',
-              symbol: 'BAT',
-              decimals: 18,
-              occurrences: 100,
-            },
-          ],
-        })),
+      await tokensV3Assets.mock(mockServer, [
+        {
+          assetId: 'eip155:56/slip44:714',
+          name: 'BNB',
+          symbol: 'BNB',
+          decimals: 18,
+        },
+        {
+          assetId: 'eip155:56/erc20:0x0d8775f648430679a709e98d2b0cb6250d2887ef',
+          name: 'Basic Attention Token',
+          symbol: 'BAT',
+          decimals: 18,
+          occurrences: 100,
+        },
+      ]),
     ];
   }
 
@@ -218,18 +206,6 @@ describe('Add existing token using search', function () {
           .withSelectedNetwork(NETWORK_CLIENT_ID.BSC_MAINNET)
           .withEnabledNetworks({ eip155: { [CHAIN_IDS.BSC]: true } })
           .withPreferencesController({ useTokenDetection: true })
-          .withTokenListController({
-            tokensChainsCache: {
-              [CHAIN_IDS.BSC]: {
-                timestamp: Date.now(),
-                data: BSC_BAT_TOKEN_LIST_ENTRY,
-              },
-            },
-          })
-          // Seed both for reliable search
-          .withTokenListControllerStorageServiceData([
-            { chainId: CHAIN_IDS.BSC, data: BSC_BAT_TOKEN_LIST_ENTRY },
-          ])
           .withAssetsController({
             customAssets: {
               [DEFAULT_FIXTURE_ACCOUNT_ID]: [BSC_BAT_ASSET_ID],

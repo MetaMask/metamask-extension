@@ -10,15 +10,22 @@ import {
   SubscriptionCryptoPaymentMethod,
   TokenPaymentInfo,
 } from '@metamask/subscription-controller';
-import { getIsShieldSubscriptionPaused } from '../../../shared/lib/shield';
+import {
+  getIsShieldSubscriptionEndingSoon,
+  getIsShieldSubscriptionPaused,
+  getSubscriptionPaymentData,
+} from '../../../shared/lib/shield';
 import { useSubscriptionMetrics } from '../shield/metrics/useSubscriptionMetrics';
+import { MetaMetricsEventName } from '../../../shared/constants/metametrics';
 import {
   ShieldMetricsSourceEnum,
   ShieldErrorStateActionClickedEnum,
   ShieldErrorStateLocationEnum,
   ShieldErrorStateViewEnum,
+  ShieldErrorStateClickedTypeEnum,
 } from '../../../shared/constants/subscriptions';
 import { SHIELD_PLAN_ROUTE } from '../../helpers/constants/routes';
+import { getIsMetaMaskShieldFeatureEnabled } from '../../../shared/lib/environment';
 import { isCryptoPaymentMethod } from '../../pages/shield/transaction-shield/types';
 import { useAsyncResult } from '../useAsync';
 import { getSubscriptionCryptoApprovalAmount } from '../../store/actions';
@@ -65,7 +72,10 @@ export const useHandlePayment = ({
   subscriptionPricing?: PricingResponse;
 }) => {
   const navigate = useNavigate();
-  const { captureShieldErrorStateClickedEvent } = useSubscriptionMetrics();
+  const {
+    captureCommonExistingShieldSubscriptionEvents,
+    captureShieldErrorStateClickedEvent,
+  } = useSubscriptionMetrics();
 
   const cryptoPaymentMethod = useSubscriptionPaymentMethods(
     PAYMENT_TYPES.byCrypto,
@@ -84,7 +94,7 @@ export const useHandlePayment = ({
         chain.chainId ===
         (
           displayedShieldSubscription.paymentMethod as SubscriptionCryptoPaymentMethod
-        ).crypto.chainId,
+        ).crypto?.chainId,
     );
 
     const token = chainPaymentInfo?.tokens.find(
@@ -92,7 +102,7 @@ export const useHandlePayment = ({
         chainPaymentToken.symbol ===
         (
           displayedShieldSubscription.paymentMethod as SubscriptionCryptoPaymentMethod
-        ).crypto.tokenSymbol,
+        ).crypto?.tokenSymbol,
     );
 
     return token;
@@ -132,7 +142,8 @@ export const useHandlePayment = ({
       if (
         !currentToken ||
         !displayedShieldSubscription ||
-        !isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod)
+        !isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod) ||
+        !displayedShieldSubscription.paymentMethod.crypto
       ) {
         return undefined;
       }
@@ -157,6 +168,7 @@ export const useHandlePayment = ({
       !displayedShieldSubscription ||
       !currentToken ||
       !isCryptoPaymentMethod(displayedShieldSubscription.paymentMethod) ||
+      !displayedShieldSubscription.paymentMethod.crypto ||
       !displayedShieldSubscription.endDate ||
       !productInfo ||
       !subscriptionCryptoApprovalAmount
@@ -197,6 +209,10 @@ export const useHandlePayment = ({
     return getIsShieldSubscriptionPaused(subscriptions ?? []);
   }, [subscriptions]);
 
+  const isSubscriptionEndingSoon = useMemo(() => {
+    return getIsShieldSubscriptionEndingSoon(subscriptions ?? []);
+  }, [subscriptions]);
+
   const isUnexpectedErrorCryptoPayment = useMemo(() => {
     if (!currentShieldSubscription) {
       return false;
@@ -204,7 +220,7 @@ export const useHandlePayment = ({
     return (
       isPaused &&
       isCryptoPaymentMethod(currentShieldSubscription.paymentMethod) &&
-      !currentShieldSubscription.paymentMethod.crypto.error
+      !currentShieldSubscription.paymentMethod.crypto?.error
     );
   }, [currentShieldSubscription, isPaused]);
 
@@ -216,7 +232,7 @@ export const useHandlePayment = ({
       return false;
     }
     return (
-      currentShieldSubscription.paymentMethod.crypto.error ===
+      currentShieldSubscription.paymentMethod.crypto?.error ===
       CRYPTO_PAYMENT_METHOD_ERRORS.INSUFFICIENT_BALANCE
     );
   }, [currentShieldSubscription]);
@@ -228,7 +244,7 @@ export const useHandlePayment = ({
     ) {
       return false;
     }
-    const { error } = currentShieldSubscription.paymentMethod.crypto;
+    const error = currentShieldSubscription.paymentMethod.crypto?.error;
     return (
       error === CRYPTO_PAYMENT_METHOD_ERRORS.INSUFFICIENT_ALLOWANCE ||
       error === CRYPTO_PAYMENT_METHOD_ERRORS.APPROVAL_TRANSACTION_TOO_OLD ||
@@ -237,6 +253,44 @@ export const useHandlePayment = ({
         CRYPTO_PAYMENT_METHOD_ERRORS.APPROVAL_TRANSACTION_MAX_VERIFICATION_ATTEMPTS_REACHED
     );
   }, [currentShieldSubscription]);
+
+  const errorStateClickedType = useMemo(() => {
+    if (isCancelled || (!isPaused && isSubscriptionEndingSoon)) {
+      return ShieldErrorStateClickedTypeEnum.Renew;
+    }
+    if (isInsufficientFundsCrypto) {
+      return ShieldErrorStateClickedTypeEnum.AddFunds;
+    }
+    return ShieldErrorStateClickedTypeEnum.UpdateCard;
+  }, [
+    isCancelled,
+    isPaused,
+    isSubscriptionEndingSoon,
+    isInsufficientFundsCrypto,
+  ]);
+
+  const capturePaymentMethodRetriedEvent = useCallback(() => {
+    if (!currentShieldSubscription) {
+      return;
+    }
+
+    const { cryptoPaymentChain, cryptoPaymentCurrency } =
+      getSubscriptionPaymentData(currentShieldSubscription);
+
+    captureCommonExistingShieldSubscriptionEvents(
+      {
+        subscriptionStatus: currentShieldSubscription.status,
+        paymentType: currentShieldSubscription.paymentMethod.type,
+        billingInterval: currentShieldSubscription.interval,
+        cryptoPaymentChain,
+        cryptoPaymentCurrency,
+      },
+      MetaMetricsEventName.ShieldPaymentMethodRetried,
+    );
+  }, [
+    captureCommonExistingShieldSubscriptionEvents,
+    currentShieldSubscription,
+  ]);
 
   const handlePaymentError = useCallback(async () => {
     if (currentShieldSubscription) {
@@ -249,10 +303,14 @@ export const useHandlePayment = ({
         actionClicked: ShieldErrorStateActionClickedEnum.Cta,
         location: ShieldErrorStateLocationEnum.Settings,
         view: ShieldErrorStateViewEnum.Banner,
+        type: errorStateClickedType,
       });
     }
 
     if (isCancelled) {
+      if (!getIsMetaMaskShieldFeatureEnabled()) {
+        return;
+      }
       // go to shield plan page to renew subscription for cancelled subscription
       navigate({
         pathname: SHIELD_PLAN_ROUTE,
@@ -274,22 +332,26 @@ export const useHandlePayment = ({
         //   rawTransaction: undefined // no raw transaction to trigger server to check for new funded balance
         // }))
       } else if (isAllowanceNeededCrypto) {
+        capturePaymentMethodRetriedEvent();
         await executeSubscriptionCryptoApprovalTransaction();
       } else {
         throw new Error('Unknown crypto error action');
       }
     } else {
+      capturePaymentMethodRetriedEvent();
       await executeUpdateSubscriptionCardPaymentMethod();
     }
   }, [
     currentShieldSubscription,
     isCancelled,
+    errorStateClickedType,
     isUnexpectedErrorCryptoPayment,
     isInsufficientFundsCrypto,
     isAllowanceNeededCrypto,
     onOpenAddFundsModal,
     executeSubscriptionCryptoApprovalTransaction,
     executeUpdateSubscriptionCardPaymentMethod,
+    capturePaymentMethodRetriedEvent,
     handleClickContactSupport,
     navigate,
     captureShieldErrorStateClickedEvent,

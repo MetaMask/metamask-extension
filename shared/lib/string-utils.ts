@@ -39,3 +39,50 @@ export function prependZero(num: number, maxLength: number): string {
 export function toCamelCase(str: string): string {
   return str.replaceAll(/-([a-z])/gu, (_, letter) => letter.toUpperCase());
 }
+
+/**
+ * Converts a camelCase string to snake_case.
+ *
+ * @param value - CamelCase string (e.g., 'walletAddress')
+ * @returns snake_case string (e.g., 'wallet_address')
+ */
+export function toSnakeCase(value: string): string {
+  return value.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
+}
+
+/**
+ * Matches Unicode bidirectional embedding, override, and isolate control
+ * characters (U+202A–U+202E, U+2066–U+2069) that can spoof visual text order.
+ * Non-global so `.test()` is stateless.
+ */
+const BIDI_CONTROL_CHARACTERS_PATTERN = /[\u202A-\u202E\u2066-\u2069]/u;
+
+/**
+ * Global variant derived from the same source, used only for stripping.
+ */
+const BIDI_CONTROL_CHARACTERS_GLOBAL_REGEX = new RegExp(
+  BIDI_CONTROL_CHARACTERS_PATTERN.source,
+  'gu',
+);
+
+/**
+ * Returns true if `value` contains any Unicode bidirectional override,
+ * embedding, or isolate control characters (U+202A–U+202E, U+2066–U+2069).
+ *
+ * @param value - The string to inspect.
+ * @returns Whether `value` contains disallowed BiDi control characters.
+ */
+export function containsBidiControlCharacters(value: string): boolean {
+  return BIDI_CONTROL_CHARACTERS_PATTERN.test(value);
+}
+
+/**
+ * Strips Unicode bidirectional override, embedding, and isolate control
+ * characters (U+202A–U+202E, U+2066–U+2069) from `value`.
+ *
+ * @param value - The string to sanitize.
+ * @returns The string with BiDi control characters removed.
+ */
+export function stripBidiControlCharacters(value: string): string {
+  return value.replace(BIDI_CONTROL_CHARACTERS_GLOBAL_REGEX, '');
+}

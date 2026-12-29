@@ -13,10 +13,14 @@ import {
   mockSupportedVsCurrencies,
 } from '../btc/mocks/price-api';
 import { mockTokensV2SupportedNetworks } from '../btc/mocks/tokens-api';
-import SelectNetworkModal, {
-  NetworkId,
-} from '../../page-objects/pages/networks/select-network-modal';
+import SelectNetworkModal from '../../page-objects/pages/networks/select-network-modal';
+import { NetworkId } from '../../helpers/network-constants';
 import NetworkFilter from '../../page-objects/pages/networks/network-filter';
+import {
+  priceV3Spot,
+  tokenList as tokenListEndpoint,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 import { getMockAssetsPrice } from './utils/mocks';
 
 const ETH_CONVERSION_RATE_USD = 1700;
@@ -25,8 +29,6 @@ const MAINNET_MUSD_ASSET_ID = `eip155:1/erc20:${MUSD_ADDRESS.toLowerCase()}`;
 const LINEA_MUSD_ASSET_ID = `eip155:59144/erc20:${MUSD_ADDRESS.toLowerCase()}`;
 const POLYGON_USDT_ADDRESS = '0xc2132d05d31c914a87c6611c10748aeb04b58e8f';
 
-const SPOT_PRICES_V3_URL =
-  /^https:\/\/price\.api\.cx\.metamask\.io\/v3\/spot-prices/u;
 /**
  * Spot payload for native ETH when unified assets are on — USD price is normalized
  * against conversionRate in selectors (`shared/lib/selectors/assets-migration.ts`).
@@ -110,7 +112,7 @@ async function importTokensTestMock(mockServer: Mockttp) {
     await mockSupportedVsCurrencies(mockServer),
     await mockPriceApiSupportedNetworks(mockServer),
     // Tokens API – supported networks
-    await mockTokensV2SupportedNetworks(mockServer),
+    ...(await mockTokensV2SupportedNetworks(mockServer)),
     // Token Search API – /tokens/search
     await mockTokenSearch(mockServer),
     // Tokens API – /v3/assets
@@ -128,27 +130,27 @@ async function importTokensTestMock(mockServer: Mockttp) {
 
 async function mockPriceFetch(mockServer: Mockttp) {
   return [
-    await mockServer.forGet(SPOT_PRICES_V3_URL).thenCallback(() => {
-      return {
-        statusCode: 200,
-        json: {
-          'eip155:1/slip44:60': {
-            price: ETH_CONVERSION_RATE_USD,
-          },
-          'eip155:59144/slip44:60': {
-            price: ETH_CONVERSION_RATE_USD,
-          },
-          'eip155:1/erc20:0x06af07097c9eeb7fd685c692751d5c66db49c215': {
-            price: 0.0002 * ETH_CONVERSION_RATE_USD,
-          },
-          'eip155:1/erc20:0x514910771af9ca656af840dff83e8264ecf986ca': {
-            price: 0.0003 * ETH_CONVERSION_RATE_USD,
-          },
-          'eip155:1/erc20:0x7d4b8cce0591c9044a22ee543533b72e976e36c3': {
-            price: 0.0001 * ETH_CONVERSION_RATE_USD,
-          },
-        },
-      };
+    await priceV3Spot.mock(mockServer, {
+      'eip155:1/slip44:60': {
+        id: 'ethereum',
+        price: ETH_CONVERSION_RATE_USD,
+      },
+      'eip155:59144/slip44:60': {
+        id: 'ethereum',
+        price: ETH_CONVERSION_RATE_USD,
+      },
+      'eip155:1/erc20:0x06af07097c9eeb7fd685c692751d5c66db49c215': {
+        id: 'chai',
+        price: 0.0002 * ETH_CONVERSION_RATE_USD,
+      },
+      'eip155:1/erc20:0x514910771af9ca656af840dff83e8264ecf986ca': {
+        id: 'chainlink',
+        price: 0.0003 * ETH_CONVERSION_RATE_USD,
+      },
+      'eip155:1/erc20:0x7d4b8cce0591c9044a22ee543533b72e976e36c3': {
+        id: 'token-0x7d4b8cce',
+        price: 0.0001 * ETH_CONVERSION_RATE_USD,
+      },
     }),
   ];
 }
@@ -188,131 +190,128 @@ async function mockSpotPricesV3(mockServer: Mockttp) {
     },
   };
 
-  return await mockServer.forGet(SPOT_PRICES_V3_URL).thenCallback((request) => {
-    const url = new URL(request.url);
-    const assetIds = (url.searchParams.get('assetIds') ?? '').toLowerCase();
+  return await priceV3Spot
+    .rule(mockServer)
+    .always()
+    .thenCallback((request) => {
+      const url = new URL(request.url);
+      const assetIds = (url.searchParams.get('assetIds') ?? '').toLowerCase();
 
-    const json: Record<string, Record<string, unknown>> = {};
+      const json: Record<string, Record<string, unknown>> = {};
 
-    for (const [id, name] of Object.entries(nativeAssets)) {
-      if (assetIds.includes(id)) {
-        json[id] = {
-          ...NATIVE_ETH_SPOT_ENTRY_USD,
-          id: name,
-        };
+      for (const [id, name] of Object.entries(nativeAssets)) {
+        if (assetIds.includes(id)) {
+          json[id] = {
+            ...NATIVE_ETH_SPOT_ENTRY_USD,
+            id: name,
+          };
+        }
       }
-    }
 
-    for (const [id, { symbol }] of Object.entries(erc20Assets)) {
-      if (assetIds.includes(id)) {
-        json[id] = {
-          id: symbol,
-          price: 0,
-          marketCap: 0,
-          pricePercentChange1d: 0,
-        };
+      for (const [id, { symbol }] of Object.entries(erc20Assets)) {
+        if (assetIds.includes(id)) {
+          json[id] = {
+            id: symbol,
+            price: 0,
+            marketCap: 0,
+            pricePercentChange1d: 0,
+          };
+        }
       }
-    }
 
-    return { statusCode: 200, json };
-  });
+      return { statusCode: 200, json };
+    });
 }
 
 async function mockTokens(mockServer: Mockttp) {
   return [
-    await mockServer
-      .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/1(\?.*)?$/u)
-      .thenCallback(() => {
-        return {
-          statusCode: 200,
-          json: [
-            {
-              address: '0x06af07097c9eeb7fd685c692751d5c66db49c215',
-              symbol: 'CHAI',
-              decimals: 18,
-              name: 'Chai',
-              iconUrl: '',
-              type: 'erc20',
-              aggregators: [],
-              occurrences: 1,
-              erc20Permit: true,
-              storage: {},
-              fees: {},
-            },
-            {
-              address: '0x7051faed0775f664a0286af4f75ef5ed74e02754',
-              symbol: 'CHANGE',
-              decimals: 18,
-              name: 'ChangeX',
-              iconUrl: '',
-              type: 'erc20',
-              aggregators: [],
-              occurrences: 6,
-              erc20Permit: false,
-              storage: {},
-              fees: {},
-            },
-            {
-              address: '0xc4c2614e694cf534d407ee49f8e44d125e4681c4',
-              symbol: 'CHAIN',
-              decimals: 18,
-              name: 'Chain Games',
-              iconUrl: '',
-              type: 'erc20',
-              aggregators: [],
-              occurrences: 1,
-              erc20Permit: false,
-            },
-            {
-              address: '0xdac17f958d2ee523a2206206994597c13d831ec7',
-              symbol: 'USDT',
-              decimals: 6,
-              name: 'Tether USD',
-              iconUrl: '',
-              type: 'erc20',
-              aggregators: [],
-              occurrences: 1,
-              erc20Permit: false,
-              storage: {},
-              fees: {},
-            },
-            {
-              address: '0x0a0e3bfd5a8ce610e735d4469bc1b3b130402267',
-              symbol: 'ERP',
-              decimals: 18,
-              name: 'Entropyfi',
-              iconUrl: '',
-              type: 'erc20',
-              aggregators: [],
-              occurrences: 1,
-              erc20Permit: false,
-              storage: {},
-              fees: {},
-            },
-          ],
-        };
-      }),
-    await mockServer
-      .forGet(/^https:\/\/token\.api\.cx\.metamask\.io\/tokens\/137(\?.*)?$/u)
-      .thenCallback(() => {
-        return {
-          statusCode: 200,
-          json: [
-            {
-              address: '0xc2132d05d31c914a87c6611c10748aeb04b58e8f',
-              symbol: 'USDT',
-              decimals: 6,
-              name: 'Polygon Bridged USDT  Polygon ',
-              iconUrl: '',
-              type: 'erc20',
-              aggregators: [],
-              occurrences: 1,
-              erc20Permit: false,
-              storage: {},
-            },
-          ],
-        };
-      }),
+    await tokenListEndpoint.mock(
+      mockServer,
+      [
+        {
+          address: '0x06af07097c9eeb7fd685c692751d5c66db49c215',
+          symbol: 'CHAI',
+          decimals: 18,
+          name: 'Chai',
+          iconUrl: '',
+          type: 'erc20',
+          aggregators: [],
+          occurrences: 1,
+          erc20Permit: true,
+          storage: {},
+          fees: {},
+        },
+        {
+          address: '0x7051faed0775f664a0286af4f75ef5ed74e02754',
+          symbol: 'CHANGE',
+          decimals: 18,
+          name: 'ChangeX',
+          iconUrl: '',
+          type: 'erc20',
+          aggregators: [],
+          occurrences: 6,
+          erc20Permit: false,
+          storage: {},
+          fees: {},
+        },
+        {
+          address: '0xc4c2614e694cf534d407ee49f8e44d125e4681c4',
+          symbol: 'CHAIN',
+          decimals: 18,
+          name: 'Chain Games',
+          iconUrl: '',
+          type: 'erc20',
+          aggregators: [],
+          occurrences: 1,
+          erc20Permit: false,
+        },
+        {
+          address: '0xdac17f958d2ee523a2206206994597c13d831ec7',
+          symbol: 'USDT',
+          decimals: 6,
+          name: 'Tether USD',
+          iconUrl: '',
+          type: 'erc20',
+          aggregators: [],
+          occurrences: 1,
+          erc20Permit: false,
+          storage: {},
+          fees: {},
+        },
+        {
+          address: '0x0a0e3bfd5a8ce610e735d4469bc1b3b130402267',
+          symbol: 'ERP',
+          decimals: 18,
+          name: 'Entropyfi',
+          iconUrl: '',
+          type: 'erc20',
+          aggregators: [],
+          occurrences: 1,
+          erc20Permit: false,
+          storage: {},
+          fees: {},
+        },
+      ],
+      { chainId: 1 },
+    ),
+    await tokenListEndpoint.mock(
+      mockServer,
+      [
+        {
+          address: '0xc2132d05d31c914a87c6611c10748aeb04b58e8f',
+          symbol: 'USDT',
+          decimals: 6,
+          name: 'Polygon Bridged USDT  Polygon ',
+          iconUrl: '',
+          type: 'erc20',
+          aggregators: [],
+          occurrences: 1,
+          erc20Permit: false,
+          storage: {},
+        },
+      ],
+      { chainId: 137 },
+    ),
   ];
 }
 
@@ -351,8 +350,8 @@ async function mockPolygonBridgeApi(mockServer: Mockttp) {
 }
 
 async function mockAssetsV3(mockServer: Mockttp) {
-  return mockServer
-    .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+  return tokensV3Assets
+    .rule(mockServer)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);
@@ -453,42 +452,6 @@ describe('Import flow', function () {
               [CHAIN_IDS.MAINNET]: true,
               [CHAIN_IDS.LINEA_MAINNET]: true,
               [CHAIN_IDS.BASE]: true,
-            },
-          })
-          .withTokenListController({
-            tokensChainsCache: {
-              '0x1': {
-                timestamp: Date.now(),
-                data: {
-                  '0xc4c2614e694cf534d407ee49f8e44d125e4681c4': {
-                    name: 'Chain Games',
-                    symbol: 'CHAIN',
-                    address: '0xc4c2614e694cf534d407ee49f8e44d125e4681c4',
-                    decimals: 18,
-                    occurrences: 1,
-                    aggregators: [],
-                    iconUrl: '',
-                  },
-                  '0x7051faed0775f664a0286af4f75ef5ed74e02754': {
-                    name: 'ChangeX',
-                    symbol: 'CHANGE',
-                    address: '0x7051faed0775f664a0286af4f75ef5ed74e02754',
-                    decimals: 18,
-                    occurrences: 6,
-                    aggregators: [],
-                    iconUrl: '',
-                  },
-                  '0x06af07097c9eeb7fd685c692751d5c66db49c215': {
-                    name: 'Chai',
-                    symbol: 'CHAI',
-                    address: '0x06af07097c9eeb7fd685c692751d5c66db49c215',
-                    decimals: 18,
-                    occurrences: 1,
-                    aggregators: [],
-                    iconUrl: '',
-                  },
-                },
-              },
             },
           })
           .withAssetsController({
@@ -596,40 +559,6 @@ describe('Import flow', function () {
               [CHAIN_IDS.POLYGON]: true,
               [CHAIN_IDS.LINEA_MAINNET]: true,
               [CHAIN_IDS.BASE]: true,
-            },
-          })
-          .withTokenListController({
-            tokensChainsCache: {
-              '0x1': {
-                timestamp: Date.now(),
-                data: {
-                  '0x0a0e3bfd5a8ce610e735d4469bc1b3b130402267': {
-                    name: 'Entropy',
-                    aggregators: ['Lifi', 'Coinmarketcap', 'Rango'],
-                    address: '0x0a0e3bfd5a8ce610e735d4469bc1b3b130402267',
-                    decimals: 18,
-                    iconUrl:
-                      'https://static.cx.metamask.io/api/v1/tokenIcons/1/0x0a0e3bfd5a8ce610e735d4469bc1b3b130402267.png',
-                    occurrences: 1,
-                    symbol: 'ERP',
-                  },
-                },
-              },
-              '0x89': {
-                timestamp: Date.now(),
-                data: {
-                  '0xc2132D05D31c914a87C6611C10748AEb04B58e8F': {
-                    name: 'USDT',
-                    aggregators: ['Lifi', 'Coinmarketcap', 'Rango'],
-                    address: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F',
-                    decimals: 6,
-                    iconUrl:
-                      'https://static.cx.metamask.io/api/v1/tokenIcons/137/0xc2132D05D31c914a87C6611C10748AEb04B58e8F.png',
-                    occurrences: 3,
-                    symbol: 'USDT',
-                  },
-                },
-              },
             },
           })
           .withAssetsController({

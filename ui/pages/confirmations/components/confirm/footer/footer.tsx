@@ -29,8 +29,10 @@ import { useConfirmationNavigation } from '../../../hooks/useConfirmationNavigat
 import { resolvePendingApproval } from '../../../../../store/actions';
 import { useConfirmContext } from '../../../context/confirm';
 import { useIsGaslessLoading } from '../../../hooks/gas/useIsGaslessLoading';
+import { useIsMaxTokenFeePending } from '../../../hooks/send/useIsMaxTokenFeePending';
 import { useEnableShieldCoverageChecks } from '../../../hooks/transactions/useEnableShieldCoverageChecks';
 import { useTransactionConfirm } from '../../../hooks/transactions/useTransactionConfirm';
+import { useTransactionPayingAccount } from '../../../hooks/transactions/useTransactionPayingAccount';
 import { useConfirmActions } from '../../../hooks/useConfirmActions';
 import { useDappSwapActions } from '../../../hooks/transactions/dapp-swap-comparison/useDappSwapActions';
 import { useOriginThrottling } from '../../../hooks/useOriginThrottling';
@@ -321,15 +323,23 @@ const Footer = () => {
   const { onDappSwapCompleted } = useDappSwapActions();
   const { onTransactionConfirm } = useTransactionConfirm();
   const { navigateNext } = useConfirmationNavigation();
-  const { onSubmit: onAddEthereumChain } = useAddEthereumChain();
+  const { onSubmit: onAddEthereumChain, onReject: onRejectAddEthereumChain } =
+    useAddEthereumChain();
 
   const { currentConfirmation, isScrollToBottomCompleted, goBackTo } =
     useConfirmContext<TransactionMeta>();
   const currentConfirmationId = currentConfirmation?.id;
   const t = useI18nContext();
   const { isGaslessLoading } = useIsGaslessLoading();
+  const isMaxTokenFeePending = useIsMaxTokenFeePending();
 
-  const { from: fromAddress } = getConfirmationSender(currentConfirmation);
+  // Hardware preflight and signing follow the paying account: Money Account
+  // deposits are signed by the money account but funded on-device by the
+  // selected payer.
+  const payingAccount = useTransactionPayingAccount();
+  const { from: confirmationSender } =
+    getConfirmationSender(currentConfirmation);
+  const fromAddress = payingAccount ?? confirmationSender;
   const { shouldThrottleOrigin } = useOriginThrottling();
   const [showOriginThrottleModal, setShowOriginThrottleModal] = useState(false);
   const { onCancel, resetTransactionState } = useConfirmActions();
@@ -388,7 +398,9 @@ const Footer = () => {
   ]);
 
   const isConfirmDisabled =
-    (!isScrollToBottomCompleted && !isSignature) || isGaslessLoading;
+    (!isScrollToBottomCompleted && !isSignature) ||
+    isGaslessLoading ||
+    isMaxTokenFeePending;
 
   const shouldShowReconnectButton =
     shouldRunHardwareWalletPreflight &&
@@ -490,6 +502,7 @@ const Footer = () => {
     }
 
     if (isAddEthereumChain) {
+      onRejectAddEthereumChain();
       navigate(DEFAULT_ROUTE);
       return;
     }
@@ -507,6 +520,7 @@ const Footer = () => {
     navigate,
     onDappSwapCompleted,
     dismissErrorModal,
+    onRejectAddEthereumChain,
   ]);
 
   const { isShowCoverageIndicator } = useEnableShieldCoverageChecks();

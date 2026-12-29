@@ -1,3 +1,4 @@
+import { AnvilSeederWrapper } from '../anvil-seeder-wrapper';
 import {
   MetaMaskContractSeedingCapability,
   AVAILABLE_CONTRACTS,
@@ -31,6 +32,7 @@ describe('MetaMaskContractSeedingCapability', () => {
       isRunning: jest.fn().mockReturnValue(true),
       getAnvil: jest.fn().mockReturnValue({
         getProvider: jest.fn().mockReturnValue({}),
+        getHardfork: jest.fn().mockReturnValue('Amsterdam'),
       }),
     } as unknown as jest.Mocked<MetaMaskChainCapability>;
   });
@@ -63,6 +65,16 @@ describe('MetaMaskContractSeedingCapability', () => {
       });
 
       expect(() => capability.initialize()).not.toThrow();
+    });
+
+    it('creates the seeder with the hardfork of the running node', () => {
+      const capability = new MetaMaskContractSeedingCapability({
+        chainCapability: mockChainCapability,
+      });
+
+      capability.initialize();
+
+      expect(AnvilSeederWrapper).toHaveBeenCalledWith({}, 'Amsterdam');
     });
   });
 

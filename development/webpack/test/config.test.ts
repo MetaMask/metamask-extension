@@ -1,13 +1,16 @@
+import { syncBuiltinESMExports } from 'node:module';
 import fs from 'node:fs';
 import process from 'node:process';
 import { describe, it, afterEach, beforeEach, mock } from 'node:test';
 import assert from 'node:assert';
 import { resolve } from 'node:path';
-import { version } from '../../../package.json';
-import { loadBuildTypesConfig } from '../../lib/build-type';
-import * as config from '../utils/config';
-import { parseArgv } from '../utils/cli';
+import packageJson from '../../../package.json' with { type: 'json' };
+import { loadBuildTypesConfig } from '../../lib/build-type.ts';
+import * as config from '../utils/config.ts';
+import { parseArgv } from '../utils/cli.ts';
 import { VARIABLES_REQUIRED_IN_PRODUCTION } from '../utils/constants.ts';
+
+const { version } = packageJson;
 
 describe('./utils/config.ts', () => {
   // variables logic is complex, and is "owned" mostly by the other build
@@ -22,13 +25,15 @@ describe('./utils/config.ts', () => {
     ) {
       mock.method(fs, 'readFileSync', (path: string, options: object) => {
         // mock the rc files as users might have customized it which may break our tests
-        if (path === resolve(__dirname, '../../../.metamaskrc')) {
+        if (path === resolve(import.meta.dirname, '../../../.metamaskrc')) {
           return `
             ${Object.entries(env)
               .map(([key, value]) => `${key}=${value}`)
               .join('\n')}
             `;
-        } else if (path === resolve(__dirname, '../../../.metamaskprodrc')) {
+        } else if (
+          path === resolve(import.meta.dirname, '../../../.metamaskprodrc')
+        ) {
           return `
             ${Object.entries(prodEnv)
               .map(([key, value]) => `${key}=${value}`)
@@ -37,6 +42,7 @@ describe('./utils/config.ts', () => {
         }
         return originalReadFileSync(path, options);
       });
+      syncBuiltinESMExports();
     }
     beforeEach(() => {
       process.env = {};
@@ -45,6 +51,7 @@ describe('./utils/config.ts', () => {
     afterEach(() => {
       process.env = { ...originalEnv };
       mock.restoreAll();
+      syncBuiltinESMExports();
     });
 
     it('should return valid build variables for the default build', () => {
@@ -59,12 +66,6 @@ describe('./utils/config.ts', () => {
       assert.strictEqual(variables.get('IN_TEST'), args.test);
       assert.strictEqual(variables.get('METAMASK_BUILD_TYPE'), args.type);
       assert.strictEqual(variables.get('NODE_ENV'), args.mode);
-
-      // PPOM_URI is unique in that it is code, and has not been JSON.stringified, so we check it separately:
-      assert.strictEqual(
-        safeVariables.PPOM_URI,
-        `new URL('@blockaid/ppom_release/ppom_bg.wasm', import.meta.url)`,
-      );
     });
 
     it('should prefer .metamaskprodrc over .metamaskrc', () => {
@@ -260,6 +261,93 @@ describe('./utils/config.ts', () => {
 
       const { args: stagingArgs } = parseArgv(['--env', 'staging'], buildTypes);
       assert.doesNotThrow(() => config.getVariables(stagingArgs, buildTypes));
+    });
+
+    it('resolves Braze dev, prod, test, and override config from builds.yml', () => {
+      const prodRequiredVars: Record<string, string> = {};
+      for (const varName of [
+        ...VARIABLES_REQUIRED_IN_PRODUCTION.main,
+        ...VARIABLES_REQUIRED_IN_PRODUCTION.beta,
+      ]) {
+        prodRequiredVars[varName] = 'test-value';
+      }
+      mockRc(prodRequiredVars);
+      const buildTypes = loadBuildTypesConfig();
+
+      const devVars = config.getVariables(
+        parseArgv([], buildTypes).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        devVars.get('BRAZE_WEB_API_KEY'),
+        '08ba0dad-971b-40fb-98ad-4db2fcc481d9',
+      );
+      assert.strictEqual(
+        devVars.get('BRAZE_SDK_ENDPOINT'),
+        'sdk.iad-07.braze.com',
+      );
+
+      const prVars = config.getVariables(
+        parseArgv(['--mode', 'production', '--env', 'pull-request'], buildTypes)
+          .args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        prVars.get('BRAZE_WEB_API_KEY'),
+        '08ba0dad-971b-40fb-98ad-4db2fcc481d9',
+      );
+
+      const betaProdVars = config.getVariables(
+        parseArgv(
+          ['--type', 'beta', '--mode', 'production', '--env', 'production'],
+          buildTypes,
+        ).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        betaProdVars.get('BRAZE_WEB_API_KEY'),
+        '08ba0dad-971b-40fb-98ad-4db2fcc481d9',
+      );
+
+      const prodVars = config.getVariables(
+        parseArgv(['--mode', 'production', '--env', 'production'], buildTypes)
+          .args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        prodVars.get('BRAZE_WEB_API_KEY'),
+        '2a7bbe23-0317-4017-a7d6-7f85d39cf888',
+      );
+      assert.strictEqual(
+        prodVars.get('BRAZE_SDK_ENDPOINT'),
+        'sdk.iad-07.braze.com',
+      );
+
+      const rcVars = config.getVariables(
+        parseArgv(
+          ['--mode', 'production', '--env', 'release-candidate'],
+          buildTypes,
+        ).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(
+        rcVars.get('BRAZE_WEB_API_KEY'),
+        '2a7bbe23-0317-4017-a7d6-7f85d39cf888',
+      );
+
+      const testVars = config.getVariables(
+        parseArgv(['--test', '--mode', 'production'], buildTypes).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(testVars.get('BRAZE_WEB_API_KEY'), null);
+      assert.strictEqual(testVars.get('BRAZE_SDK_ENDPOINT'), null);
+
+      mockRc({ BRAZE_WEB_API_KEY: '' });
+      const disabledVars = config.getVariables(
+        parseArgv([], buildTypes).args,
+        buildTypes,
+      ).variables;
+      assert.strictEqual(disabledVars.get('BRAZE_WEB_API_KEY'), null);
     });
   });
 });

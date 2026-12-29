@@ -1,4 +1,6 @@
 import React from 'react';
+import { BigNumber } from 'bignumber.js';
+import { Hex } from '@metamask/byte-utils';
 import {
   BatchTransactionParams,
   TransactionMeta,
@@ -17,11 +19,14 @@ import { ConfirmInfoRowCurrency } from '../../../../../../../components/app/conf
 import { useI18nContext } from '../../../../../../../hooks/useI18nContext';
 import { useDappSwapContext } from '../../../../../context/dapp-swap';
 import { useNestedTransactionLabels } from '../../hooks/useNestedTransactionLabels';
+import { useApprovalResets } from '../../../../../hooks/useApprovalResets';
+import { ApprovalResetRow } from '../approval-reset-row';
 
 export function NestedTransactionData() {
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { chainId, nestedTransactions } = currentConfirmation ?? {};
   const { isQuotedSwapDisplayedInInfo } = useDappSwapContext();
+  const { isApplied, resets } = useApprovalResets();
 
   if (!nestedTransactions?.length || isQuotedSwapDisplayedInInfo) {
     return null;
@@ -37,6 +42,14 @@ export function NestedTransactionData() {
           chainId={chainId}
         />
       ))}
+      {isApplied &&
+        resets.map((reset) => (
+          <ApprovalResetRow
+            key={`${reset.nestedTransactionIndex}-${reset.kind}-${reset.tokenAddress}-${reset.spender}`}
+            chainId={chainId}
+            reset={reset}
+          />
+        ))}
     </Box>
   );
 }
@@ -66,8 +79,10 @@ function NestedTransaction({
         label={label}
         content={
           <>
-            {to && <RecipientRow recipient={to} />}
-            {value && (
+            {to && (
+              <RecipientRow recipient={to} nestedTransactionIndex={index} />
+            )}
+            {hasNativeValue(value) && (
               <ConfirmInfoRow label={t('amount')}>
                 <ConfirmInfoRowCurrency value={value} chainId={chainId} />
               </ConfirmInfoRow>
@@ -87,4 +102,17 @@ function NestedTransaction({
       </ConfirmInfoExpandableRow>
     </ConfirmInfoSection>
   );
+}
+
+function hasNativeValue(value?: Hex): value is Hex {
+  if (!value) {
+    return false;
+  }
+
+  try {
+    return !new BigNumber(value).isZero();
+  } catch {
+    // Values such as `0x` can't be parsed and carry no native amount.
+    return false;
+  }
 }

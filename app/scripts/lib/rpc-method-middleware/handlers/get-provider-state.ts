@@ -3,11 +3,8 @@ import type {
   JsonRpcEngineEndCallback,
   MethodHandler,
 } from '@metamask/json-rpc-engine';
-import type {
-  PendingJsonRpcResponse,
-  Hex,
-  JsonRpcRequest,
-} from '@metamask/utils';
+import type { PendingJsonRpcResponse, JsonRpcRequest } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { MESSAGE_TYPE } from '../../../../../shared/constants/app';
 
 type Params = {

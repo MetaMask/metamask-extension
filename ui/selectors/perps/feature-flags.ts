@@ -1,6 +1,7 @@
 import { createSelector } from 'reselect';
 import { getIsPerpsIncludedInBuild } from '../../../shared/lib/environment';
 import { isPerpsRemoteConfigSatisfied } from '../../../shared/lib/perps-feature-flags';
+import { validatedVersionGatedFeatureFlag } from '../../../shared/lib/remote-feature-flag-utils';
 import { getRemoteFeatureFlags } from '../../../shared/lib/selectors/remote-feature-flags';
 
 /**
@@ -135,6 +136,22 @@ export const getIsPerpsCloseLimitOrderEnabled = createSelector(
 );
 
 /**
+ * Whether the Perps service-interruption (outage) banner is enabled.
+ *
+ * Remote flag `perpsPerpTradingServiceInterruptionBannerEnabled` — the same
+ * camel-cased LaunchDarkly key mobile uses, so SRE can turn the banner on
+ * for both clients during an outage. Defaults to off. Supports the standard
+ * boolean or `{ enabled, minimumVersion }` rollout shape.
+ */
+export const getIsPerpsServiceInterruptionBannerEnabled = createSelector(
+  getRemoteFeatureFlags,
+  (remoteFeatureFlags) =>
+    isPerpsRemoteConfigSatisfied(
+      remoteFeatureFlags.perpsPerpTradingServiceInterruptionBannerEnabled,
+    ),
+);
+
+/**
  * Whether perps surfaces should render full asset names (e.g. "Bitcoin")
  * instead of just the ticker (e.g. "BTC").
  *
@@ -166,6 +183,28 @@ export const getIsPerpsTerminalBackendEnabled = createSelector(
     isPerpsRemoteConfigSatisfied(
       remoteFeatureFlags.perpsTerminalBackendEnabled,
     ),
+);
+
+/**
+ * Whether the Hyperliquid Connection Bar feature is enabled.
+ */
+const getIsHyperliquidConnectionBarFlagEnabled = createSelector(
+  getRemoteFeatureFlags,
+  (remoteFeatureFlags): boolean =>
+    validatedVersionGatedFeatureFlag(
+      remoteFeatureFlags.coreUxHyperliquidConnectionBar,
+    ) ?? false,
+);
+
+/**
+ * Whether the Hyperliquid Connection Bar feature is available to the user:
+ * the remote flag is on and the Perps experience is available.
+ */
+export const getIsHyperliquidConnectionBarAvailable = createSelector(
+  getIsHyperliquidConnectionBarFlagEnabled,
+  getIsPerpsExperienceAvailable,
+  (isFlagEnabled, isPerpsAvailable): boolean =>
+    isFlagEnabled && isPerpsAvailable,
 );
 
 // Re-export the VIP program flag so perps consumers can import from this

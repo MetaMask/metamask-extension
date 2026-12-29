@@ -84,6 +84,7 @@ describe('useAddEthereumChainAlerts', () => {
       currentConfirmation: {
         requestData: {
           chainId: '0x1234',
+          rpcUrl: 'https://example.com/rpc',
         },
       },
     });
@@ -91,6 +92,32 @@ describe('useAddEthereumChainAlerts', () => {
     const { result } = renderHook(() => useAddEthereumChainAlerts());
 
     expect(result.current).toEqual([]);
+  });
+
+  it('returns homograph RPC alert for unrecognized chain', async () => {
+    const spoofedRpcUrl = 'https://iոfura.io/v3/abc';
+
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0x1234',
+          rpcUrl: spoofedRpcUrl,
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    await waitFor(() => {
+      expect(result.current).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            key: 'rpcUrlIdnHomograph',
+            severity: Severity.Warning,
+          }),
+        ]),
+      );
+    });
   });
 
   it('warns on mismatched network name', async () => {
@@ -363,6 +390,115 @@ describe('useAddEthereumChainAlerts', () => {
           key: 'errorWhileConnectingToRPC',
           severity: Severity.Warning,
           field: 'rpcUrl',
+        }),
+      ]),
+    );
+  });
+
+  it('warns when an unknown chainId proposes a lookalike chainName of a known network', () => {
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0x1869f',
+          // Cyrillic "Е" and "е" in place of Latin "E" and "e"
+          chainName: 'Еthеreum',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'ETH',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'mismatchedNetworkName',
+          severity: Severity.Warning,
+          field: 'chainName',
+        }),
+      ]),
+    );
+  });
+
+  it('does not warn when an unknown chainId uses an unrelated non-Latin chainName', () => {
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0x1869f',
+          chainName: 'Эфирная сеть',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'ETH',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: 'mismatchedNetworkName' }),
+      ]),
+    );
+  });
+
+  it('warns when an unknown chainId proposes a chainName matching a known network', () => {
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0x1869f',
+          chainName: 'Ethereum',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'ETH',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'mismatchedNetworkName',
+          severity: Severity.Warning,
+          field: 'chainName',
+        }),
+      ]),
+    );
+  });
+
+  it('warns when an unknown chainId proposes a MetaMask built-in display name alias not matching full Chainlist name', () => {
+    jest.spyOn(safeChains, 'useSafeChains').mockReturnValue({
+      safeChains: [
+        {
+          chainId: '1',
+          name: 'Ethereum Mainnet',
+          nativeCurrency: { symbol: 'ETH' },
+          rpc: ['https://mainnet.infura.io/v3/abc'],
+        },
+      ],
+    });
+
+    mockUseConfirmContext.mockReturnValue({
+      currentConfirmation: {
+        requestData: {
+          chainId: '0xc0ffee',
+          // Short MetaMask label "Polygon" spoofed with capital "I"
+          chainName: 'PoIygon',
+          rpcUrl: 'https://attacker.example/',
+          ticker: 'POL',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAddEthereumChainAlerts());
+
+    expect(result.current).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          key: 'mismatchedNetworkName',
+          severity: Severity.Warning,
+          field: 'chainName',
         }),
       ]),
     );

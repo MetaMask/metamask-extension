@@ -1,4 +1,5 @@
-import { hasProperty, isObject, isStrictHexString } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
+import { isStrictHexString } from '@metamask/byte-utils';
 
 /**
  * Deletes properties of `NftController.allNftContracts`, `NftController.allNfts`,

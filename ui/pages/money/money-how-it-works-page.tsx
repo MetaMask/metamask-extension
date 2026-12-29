@@ -15,68 +15,17 @@ import {
 } from '../../helpers/constants/routes';
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { useMoneyAccountAvailability } from '../../hooks/money/use-money-account-availability';
-import { useMoneyAccountBalance } from '../../hooks/money/useMoneyAccountBalance';
+import { useMoneyVaultApy } from '../../hooks/money/useMoneyVaultApy';
 import { useInAppBack } from '../../hooks/useInAppBack';
+import { useMoneyAnalytics } from '../../hooks/money/useMoneyAnalytics';
+import { useTrackOnce } from '../../hooks/useTrackOnce';
+import { MoneyScreenName } from './constants/money-events';
 import { MoneyFaqItem } from './components/money-faq-item';
 import { MoneySectionDivider } from './components/money-section-divider';
+import { MONEY_FAQ_ITEMS } from './constants/money-faqs';
 import { resetOverflowAncestorScroll } from './utils/reset-overflow-ancestor-scroll';
 
 const APY_FALLBACK = '—';
-const MAX_DEPOSIT_PER_TOKEN = '$100,000';
-
-type FaqDefinition = {
-  id: string;
-  questionKey: string;
-  answerKey: string;
-  usesApy?: boolean;
-  substitutions?: string[];
-};
-
-const FAQ_ITEMS: FaqDefinition[] = [
-  {
-    id: 'money-account',
-    questionKey: 'moneyHowItWorksFaqMoneyAccountQuestion',
-    answerKey: 'moneyHowItWorksFaqMoneyAccountAnswer',
-    usesApy: true,
-  },
-  {
-    id: 'fees',
-    questionKey: 'moneyHowItWorksFaqFeesQuestion',
-    answerKey: 'moneyHowItWorksFaqFeesAnswer',
-  },
-  {
-    id: 'apy',
-    questionKey: 'moneyHowItWorksFaqApyQuestion',
-    answerKey: 'moneyHowItWorksFaqApyAnswer',
-    usesApy: true,
-  },
-  {
-    id: 'yield',
-    questionKey: 'moneyHowItWorksFaqYieldQuestion',
-    answerKey: 'moneyHowItWorksFaqYieldAnswer',
-  },
-  {
-    id: 'tokens',
-    questionKey: 'moneyHowItWorksFaqTokensQuestion',
-    answerKey: 'moneyHowItWorksFaqTokensAnswer',
-    substitutions: [MAX_DEPOSIT_PER_TOKEN],
-  },
-  {
-    id: 'locked',
-    questionKey: 'moneyHowItWorksFaqLockedQuestion',
-    answerKey: 'moneyHowItWorksFaqLockedAnswer',
-  },
-  {
-    id: 'identity',
-    questionKey: 'moneyHowItWorksFaqIdentityQuestion',
-    answerKey: 'moneyHowItWorksFaqIdentityAnswer',
-  },
-  {
-    id: 'countries',
-    questionKey: 'moneyHowItWorksFaqCountriesQuestion',
-    answerKey: 'moneyHowItWorksFaqCountriesAnswer',
-  },
-];
 
 const MoneyHowItWorksSkeleton = () => {
   return (
@@ -84,7 +33,7 @@ const MoneyHowItWorksSkeleton = () => {
       className="flex min-h-full flex-col gap-4 bg-background-default p-4"
       data-testid="money-how-it-works-loading"
     >
-      <Skeleton className="h-8 w-8" />
+      <Skeleton className="size-8" />
       <Skeleton className="h-10 w-40" />
       <Skeleton className="h-24 w-full" />
       <Skeleton className="h-24 w-full" />
@@ -108,7 +57,7 @@ const MoneyHowItWorksContent = ({
       className="min-h-full bg-background-default pb-5"
       data-testid="money-how-it-works-page"
     >
-      <div className="flex items-center px-2 py-2">
+      <div className="flex items-center p-2">
         <ButtonIcon
           iconName={IconName.ArrowLeft}
           ariaLabel={t('back')}
@@ -146,7 +95,7 @@ const MoneyHowItWorksContent = ({
         </Text>
       </div>
 
-      {FAQ_ITEMS.map((item, index) => {
+      {MONEY_FAQ_ITEMS.map((item, index) => {
         const answer = t(
           item.answerKey,
           item.usesApy ? [apyDisplay] : item.substitutions,
@@ -168,8 +117,9 @@ const MoneyHowItWorksContent = ({
 
       <div className="flex flex-col gap-3 px-4 py-5">
         <Text
-          variant={TextVariant.HeadingMd}
+          variant={TextVariant.HeadingSm}
           fontWeight={FontWeight.Bold}
+          color={TextColor.TextAlternative}
           data-testid="money-how-it-works-disclosures-title"
         >
           {t('moneyHowItWorksDisclosuresTitle')}
@@ -195,10 +145,18 @@ export function MoneyHowItWorksPage() {
   const pageRef = useRef<HTMLDivElement>(null);
   const { availability, isLoading: isAvailabilityLoading } =
     useMoneyAccountAvailability();
-  const { apyPercentFormatted } = useMoneyAccountBalance({
+  const { apyPercentFormatted } = useMoneyVaultApy({
     enabled: availability.isAvailable,
   });
   const apyDisplay = apyPercentFormatted ?? APY_FALLBACK;
+  const { trackScreenViewed } = useMoneyAnalytics({
+    screenName: MoneyScreenName.MoneyHowItWorks,
+  });
+
+  useTrackOnce(
+    !isAvailabilityLoading && availability.isAvailable,
+    trackScreenViewed,
+  );
 
   useLayoutEffect(() => {
     resetOverflowAncestorScroll(pageRef.current);

@@ -1,9 +1,9 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
-import { CaipAssetType, Hex } from '@metamask/utils';
+import { Hex } from '@metamask/utils';
 import { Skeleton } from '@metamask/design-system-react';
-import { toChecksumHexAddress } from '@metamask/controller-utils';
+import { getCachedPercentChange } from '../../../../../../shared/lib/token-price';
 import { getMarketData } from '../../../../../selectors';
 import { TokenFiatDisplayInfo } from '../../types';
 import { PercentageChange } from '../../../../multichain/token-list-item/price/percentage-change';
@@ -14,10 +14,20 @@ type TokenCellPercentChangeProps = {
   token: TokenFiatDisplayInfo;
   price?: number;
   comparePrice?: number;
+  /**
+   * When set, this is the only percent shown. `null` means there is no
+   * percent and the cached market-data change must not fill in.
+   */
+  explicitPercentChange?: number | null;
 };
 
 export const TokenCellPercentChange = React.memo(
-  ({ token, price, comparePrice }: TokenCellPercentChangeProps) => {
+  ({
+    token,
+    price,
+    comparePrice,
+    explicitPercentChange,
+  }: TokenCellPercentChangeProps) => {
     const isEvm = isEvmChainId(token.chainId);
     const multiChainMarketData = useSelector(getMarketData);
     const nonEvmConversionRates = useSelector(getAssetsRates);
@@ -39,17 +49,23 @@ export const TokenCellPercentChange = React.memo(
 
     let tokenPercentageChange;
 
-    // Compare null and undefined
-    // eslint-disable-next-line no-eq-null
-    if (price != null && comparePrice != null) {
+    if (explicitPercentChange !== undefined) {
+      tokenPercentageChange =
+        typeof explicitPercentChange === 'number'
+          ? explicitPercentChange
+          : undefined;
+    } else if (typeof price === 'number' && typeof comparePrice === 'number') {
       tokenPercentageChange = ((price - comparePrice) / comparePrice) * 100;
+    } else if (typeof token.pricePercentChange1d === 'number') {
+      tokenPercentageChange = token.pricePercentChange1d;
     } else {
-      tokenPercentageChange = isEvm
-        ? multiChainMarketData?.[token.chainId as Hex]?.[
-            toChecksumHexAddress(tokenAddress) as Hex
-          ]?.pricePercentChange1d
-        : nonEvmConversionRates?.[tokenAddress as CaipAssetType]?.marketData
-            ?.pricePercentChange?.P1D;
+      tokenPercentageChange = getCachedPercentChange({
+        isNative: Boolean(token.isNative),
+        chainId: token.chainId,
+        address: token.address,
+        marketData: multiChainMarketData,
+        conversionRates: nonEvmConversionRates,
+      });
     }
 
     return (
@@ -59,6 +75,9 @@ export const TokenCellPercentChange = React.memo(
   (prevProps, nextProps) =>
     prevProps.token.address === nextProps.token.address &&
     prevProps.token.isFiatLoading === nextProps.token.isFiatLoading &&
+    prevProps.token.pricePercentChange1d ===
+      nextProps.token.pricePercentChange1d &&
     prevProps.price === nextProps.price &&
-    prevProps.comparePrice === nextProps.comparePrice,
+    prevProps.comparePrice === nextProps.comparePrice &&
+    prevProps.explicitPercentChange === nextProps.explicitPercentChange,
 );

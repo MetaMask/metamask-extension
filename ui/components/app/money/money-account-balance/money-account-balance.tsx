@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   BoxAlignItems,
@@ -18,15 +19,16 @@ import {
 } from '@metamask/design-system-react';
 import { PopoverPosition } from '../../../component-library';
 import { getPreferences } from '../../../../../shared/lib/selectors/preferences';
-import {
-  selectMoneyBalanceShowMusdLabelEnabled,
-  selectMoneyHomeScreenCardEnabled,
-} from '../../../../selectors/money/money-account-feature-flags';
+import { selectMoneyHomeScreenCardEnabled } from '../../../../selectors/money/money-account-feature-flags';
+import { MONEY_HOME_ROUTE } from '../../../../helpers/constants/routes';
 import { isMoneyBalanceFunded } from '../../../../helpers/money/format';
+import { transitionForward } from '../../../ui/transition';
 import { useI18nContext } from '../../../../hooks/useI18nContext';
 import { useMoneyAccountBalance } from '../../../../hooks/money/useMoneyAccountBalance';
 import { useMoneyAccountDeposit } from '../../../../hooks/money/useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from '../../../../hooks/money/useMoneyAccountInfo';
+import { useMoneyVaultApy } from '../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyVaultMigration } from '../../../../hooks/money/useMoneyVaultMigration';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { useTrackOnce } from '../../../../hooks/useTrackOnce';
 import {
@@ -40,12 +42,12 @@ import {
 import { TooltipText } from '../tooltip-text';
 
 export const MONEY_ACCOUNT_BALANCE_TEST_ID = 'money-account-balance';
+export const MONEY_ACCOUNT_BALANCE_SUMMARY_TEST_ID =
+  'money-account-balance-summary';
 export const MONEY_ACCOUNT_BALANCE_VALUE_TEST_ID =
   'money-account-balance-value';
 export const MONEY_ACCOUNT_BALANCE_LAST_KNOWN_TEST_ID =
   'money-account-balance-last-known';
-export const MONEY_ACCOUNT_BALANCE_MUSD_LABEL_TEST_ID =
-  'money-account-balance-musd-label';
 export const MONEY_ACCOUNT_BALANCE_APY_TEST_ID = 'money-account-balance-apy';
 export const MONEY_ACCOUNT_BALANCE_APY_SKELETON_TEST_ID =
   'money-account-balance-apy-skeleton';
@@ -54,29 +56,29 @@ export const MONEY_ACCOUNT_BALANCE_SKELETON_TEST_ID =
 export const MONEY_ACCOUNT_BALANCE_INFO_TEST_ID = 'money-account-balance-info';
 export const MONEY_ACCOUNT_BALANCE_ADD_BUTTON_TEST_ID =
   'money-account-balance-add-button';
+export const MONEY_ACCOUNT_BALANCE_ADD_SECTION_TEST_ID =
+  'money-account-balance-add-section';
 
 const Balance = ({
   fiatBalance,
   isLoading,
   privacyMode,
   isLastKnown,
-  showMusdLabel,
 }: {
   fiatBalance: string | undefined;
   isLoading: boolean;
   privacyMode: boolean;
   isLastKnown: boolean;
-  showMusdLabel: boolean;
 }) => {
   const t = useI18nContext();
 
   return (
     <>
       {isLoading ? (
-        // 22px matches the bodyMd line-height of the balance text so
+        // 24px matches the HeadingMd line-height of the balance text so
         // the row doesn't shift when the figure arrives.
         <Skeleton
-          height={22}
+          height={24}
           width={100}
           data-testid={MONEY_ACCOUNT_BALANCE_SKELETON_TEST_ID}
         />
@@ -88,30 +90,14 @@ const Balance = ({
           alignItems={BoxAlignItems.Start}
           className={isLastKnown ? '-mb-4 shrink-0' : 'shrink-0'}
         >
-          <Box
-            flexDirection={BoxFlexDirection.Row}
-            alignItems={BoxAlignItems.Center}
-            gap={2}
+          <SensitiveText
+            variant={TextVariant.HeadingMd}
+            isHidden={privacyMode}
+            fontWeight={FontWeight.Medium}
+            data-testid={MONEY_ACCOUNT_BALANCE_VALUE_TEST_ID}
           >
-            <SensitiveText
-              variant={TextVariant.HeadingMd}
-              isHidden={privacyMode}
-              fontWeight={FontWeight.Medium}
-              data-testid={MONEY_ACCOUNT_BALANCE_VALUE_TEST_ID}
-            >
-              {fiatBalance}
-            </SensitiveText>
-
-            {showMusdLabel ? (
-              <Text
-                variant={TextVariant.BodySm}
-                color={TextColor.TextAlternative}
-                data-testid={MONEY_ACCOUNT_BALANCE_MUSD_LABEL_TEST_ID}
-              >
-                {t('moneyBalanceMusdLabel')}
-              </Text>
-            ) : null}
-          </Box>
+            {fiatBalance}
+          </SensitiveText>
 
           {isLastKnown ? (
             <Text
@@ -132,10 +118,12 @@ const Balance = ({
 const Add = ({
   onAddClick,
   isDepositLoading,
+  isDisabled,
   moneyAccountEmpty,
 }: {
-  onAddClick: () => void;
+  onAddClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   isDepositLoading: boolean;
+  isDisabled: boolean;
   moneyAccountEmpty: boolean;
 }) => {
   const t = useI18nContext();
@@ -147,8 +135,9 @@ const Add = ({
         // If the user has no balance this is a primary CTA
         moneyAccountEmpty ? ButtonVariant.Primary : ButtonVariant.Secondary
       }
-      className="shrink-0"
+      className="w-full"
       isLoading={isDepositLoading}
+      isDisabled={isDisabled || isDepositLoading}
       data-testid={MONEY_ACCOUNT_BALANCE_ADD_BUTTON_TEST_ID}
       onClick={onAddClick}
     >
@@ -200,46 +189,70 @@ const Add = ({
  *
  * ## APY uses the same vault query as Money Home
  *
- * The rate is `apyPercentFormatted` from `useMoneyAccountBalance`, which
- * already calls `MoneyAccountBalanceService:getVaultApy`. While that query is
- * in flight and no override or fallback is available, a skeleton occupies the
- * APY slot. If the query fails with nothing to show, the slot is omitted
- * rather than inventing a rate.
+ * The card shows the effective APY of the current holdings, not the rate
+ * offered by an entitlement or a new deposit. While the rate is loading,
+ * a skeleton occupies the APY slot; an unavailable rate is omitted.
+ *
+ * ## Click targets
+ *
+ * The label, APY and balance section opens Money Home, by click or from the
+ * keyboard. The Add section, the button and the padding around it, starts a
+ * deposit. The deposit handler sits on that section rather than the whole card
+ * so a drag from the summary into the Add section cannot start a deposit.
  *
  * @returns The balance row, or `null`.
  */
 export const MoneyAccountBalance = () => {
   const t = useI18nContext();
+  const navigate = useNavigate();
   const { privacyMode } = useSelector(getPreferences);
   const isHomeCardEnabled = useSelector(selectMoneyHomeScreenCardEnabled);
-  const showMusdLabel = useSelector(selectMoneyBalanceShowMusdLabelEnabled);
   const { hasMoneyAccount } = useMoneyAccountInfo();
+  const isVaultEnabled = isHomeCardEnabled && hasMoneyAccount;
   const {
     tokenTotal,
     totalFiatFormatted,
     lastKnownTotalFiatFormatted,
     isBalanceLoading,
-    apyPercentFormatted,
-    vaultApyQuery,
-  } = useMoneyAccountBalance();
-  const { initiateDeposit, isLoading: isDepositLoading } =
-    useMoneyAccountDeposit();
-  const { trackButtonClicked, trackComponentViewed, trackTooltipClicked } =
-    useMoneyAnalytics({
-      screenName: MoneyScreenName.WalletHome,
-      componentName: MoneyComponentName.BalanceCard,
-    });
+  } = useMoneyAccountBalance({ enabled: isVaultEnabled });
+  const { currentVault, isLoading: isVaultMigrationLoading } =
+    useMoneyVaultMigration({ enabled: isVaultEnabled });
+  const {
+    apyPercentFormatted: vaultApyPercentFormatted,
+    isApyLoading: isVaultApyLoading,
+  } = useMoneyVaultApy({ enabled: isVaultEnabled, vault: currentVault });
+  const apyPercentFormatted = isVaultMigrationLoading
+    ? undefined
+    : vaultApyPercentFormatted;
+  const isApyLoading =
+    isVaultMigrationLoading ||
+    (apyPercentFormatted === undefined && isVaultApyLoading);
+  const {
+    initiateDeposit,
+    isDisabled: isDepositDisabled,
+    isLoading: isDepositLoading,
+  } = useMoneyAccountDeposit();
+  const {
+    trackButtonClicked,
+    trackSurfaceClicked,
+    trackComponentViewed,
+    trackTooltipClicked,
+  } = useMoneyAnalytics({
+    screenName: MoneyScreenName.WalletHome,
+    componentName: MoneyComponentName.BalanceCard,
+  });
 
   const fiatBalance = totalFiatFormatted ?? lastKnownTotalFiatFormatted;
   const isLoading = isBalanceLoading && fiatBalance === undefined;
   const isLastKnown = totalFiatFormatted === undefined && !isLoading;
-  const isApyLoading = vaultApyQuery.isLoading && !apyPercentFormatted;
+  const showApySkeleton = isApyLoading && !apyPercentFormatted;
   const isVisible =
     isHomeCardEnabled &&
     hasMoneyAccount &&
     (fiatBalance !== undefined || isLoading);
   const moneyAccountEmpty =
-    tokenTotal !== undefined && !isMoneyBalanceFunded(tokenTotal);
+    isLoading ||
+    (tokenTotal !== undefined && !isMoneyBalanceFunded(tokenTotal));
 
   useTrackOnce(isVisible, trackComponentViewed);
 
@@ -247,14 +260,50 @@ export const MoneyAccountBalance = () => {
     return null;
   }
 
-  const handleAddClick = () => {
+  const openMoneyHome = () => {
+    trackSurfaceClicked({
+      redirectTarget: MoneyScreenName.MoneyHome,
+    });
+    transitionForward(() => navigate(MONEY_HOME_ROUTE));
+  };
+
+  const handleSummaryClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+    openMoneyHome();
+  };
+
+  const handleSummaryKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openMoneyHome();
+    }
+  };
+
+  const startDeposit = () => {
+    if (isDepositLoading || isDepositDisabled) {
+      return;
+    }
     trackButtonClicked({
       buttonType: MoneyButtonType.Text,
       buttonIntent: MoneyButtonIntent.AddMoney,
       labelKey: 'moneyAdd',
       redirectTarget: MoneyScreenName.MoneyDeposit,
     });
-    initiateDeposit();
+    initiateDeposit({
+      ftueOrigin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
+        componentName: MoneyComponentName.BalanceCard,
+      },
+    });
+  };
+
+  const handleAddClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    startDeposit();
   };
 
   const handleInfoOpen = () => {
@@ -267,17 +316,24 @@ export const MoneyAccountBalance = () => {
   return (
     <Box
       flexDirection={BoxFlexDirection.Row}
-      alignItems={BoxAlignItems.Center}
+      alignItems={BoxAlignItems.Stretch}
       justifyContent={BoxJustifyContent.Between}
       backgroundColor={BoxBackgroundColor.BackgroundSection}
-      padding={4}
-      gap={4}
-      // 458px matches .wallet-overview__buttons ($wallet-overview-sidepanel-max-width - 32px)
-      // so this row lines up with the action buttons above it.
-      className="w-full max-w-[458px] self-center rounded-2xl"
+      className="w-full rounded-2xl"
       data-testid={MONEY_ACCOUNT_BALANCE_TEST_ID}
     >
-      <Box flexDirection={BoxFlexDirection.Column} gap={1} className="min-w-0">
+      <Box
+        flexDirection={BoxFlexDirection.Column}
+        justifyContent={BoxJustifyContent.Center}
+        gap={1}
+        padding={4}
+        className="min-w-0 flex-1 cursor-pointer rounded-l-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        role="link"
+        tabIndex={0}
+        onClick={handleSummaryClick}
+        onKeyDown={handleSummaryKeyDown}
+        data-testid={MONEY_ACCOUNT_BALANCE_SUMMARY_TEST_ID}
+      >
         <Box
           flexDirection={BoxFlexDirection.Row}
           alignItems={BoxAlignItems.Center}
@@ -307,7 +363,7 @@ export const MoneyAccountBalance = () => {
             </Box>
           </TooltipText>
 
-          {isApyLoading ? (
+          {showApySkeleton ? (
             // 22px matches the bodyMd line-height of the APY text so the
             // row doesn't shift when the figure arrives.
             <Skeleton
@@ -333,15 +389,24 @@ export const MoneyAccountBalance = () => {
           isLoading={isLoading}
           privacyMode={privacyMode}
           isLastKnown={isLastKnown}
-          showMusdLabel={showMusdLabel}
         />
       </Box>
 
-      <Add
-        moneyAccountEmpty={moneyAccountEmpty}
-        onAddClick={handleAddClick}
-        isDepositLoading={isDepositLoading}
-      />
+      <Box
+        flexDirection={BoxFlexDirection.Row}
+        alignItems={BoxAlignItems.Center}
+        padding={4}
+        className="cursor-pointer rounded-r-2xl"
+        onClick={startDeposit}
+        data-testid={MONEY_ACCOUNT_BALANCE_ADD_SECTION_TEST_ID}
+      >
+        <Add
+          moneyAccountEmpty={moneyAccountEmpty}
+          onAddClick={handleAddClick}
+          isDepositLoading={isDepositLoading}
+          isDisabled={isDepositDisabled}
+        />
+      </Box>
     </Box>
   );
 };

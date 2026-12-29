@@ -1,4 +1,9 @@
 import { Mockttp } from 'mockttp';
+import {
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
+  tokensV3Assets,
+} from '../../../mock-response-data/api-responses';
 
 const BTC_CAIP_ASSET_ID = 'bip122:000000000019d6689c085ae165831e93/slip44:0';
 const BTC_CHAIN_CAIP_ID = 'bip122:000000000019d6689c085ae165831e93';
@@ -12,35 +17,39 @@ const TRON_NATIVE_CAIP_ASSET_ID = 'tron:728126428/slip44:195';
 const TRON_CHAIN_CAIP_ID = 'tron:728126428';
 
 /**
- * Mock GET /v2/supportedNetworks for the Tokens API.
+ * Mock GET /v2/supportedNetworks for the Token API and the Tokens API.
  *
- * The TokenDataSource calls this endpoint to determine which chain IDs are
- * supported before fetching asset metadata. Without non-EVM chains in the
- * response, the BTC/SOL assets are filtered out and no metadata is fetched,
- * leaving AssetsController.assetsInfo empty — which causes the balance
- * migration selector to skip those balances entirely.
+ * Rpc token detection calls `token.api`. TokenDataSource calls `tokens.api`.
+ * Both use this chain list to decide which networks can be enriched. Without
+ * the non-EVM chains, BTC/SOL assets are filtered out and no metadata is
+ * fetched, leaving AssetsController.assetsInfo empty.
  *
  * @param mockServer - The mock server instance.
+ * @returns The mocked endpoints, one per host.
  */
-export const mockTokensV2SupportedNetworks = (mockServer: Mockttp) =>
-  mockServer
-    .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v2\/supportedNetworks/u)
-    .always()
-    .thenJson(200, {
-      fullSupport: [
-        BTC_CHAIN_CAIP_ID,
-        SOL_CHAIN_CAIP_ID,
-        TRON_CHAIN_CAIP_ID,
-        'eip155:1',
-        'eip155:137',
-        'eip155:56',
-        'eip155:1337',
-        'eip155:42161',
-        'eip155:10',
-        'eip155:8453',
-      ],
-      partialSupport: [],
-    });
+export const mockTokensV2SupportedNetworks = async (mockServer: Mockttp) => {
+  const supportedNetworks = {
+    fullSupport: [
+      BTC_CHAIN_CAIP_ID,
+      SOL_CHAIN_CAIP_ID,
+      TRON_CHAIN_CAIP_ID,
+      'eip155:1',
+      'eip155:137',
+      'eip155:56',
+      'eip155:1337',
+      'eip155:42161',
+      'eip155:10',
+      'eip155:8453',
+    ],
+    partialSupport: [],
+  };
+
+  return Promise.all(
+    [tokenSupportedNetworks, tokensSupportedNetworks].map((endpoint) =>
+      endpoint.mock(mockServer, supportedNetworks),
+    ),
+  );
+};
 
 /**
  * Mock GET /v3/assets for the Tokens API.
@@ -55,8 +64,8 @@ export const mockTokensV2SupportedNetworks = (mockServer: Mockttp) =>
  * @param mockServer - The mock server instance.
  */
 export const mockTokensV3Assets = (mockServer: Mockttp) =>
-  mockServer
-    .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+  tokensV3Assets
+    .rule(mockServer)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);

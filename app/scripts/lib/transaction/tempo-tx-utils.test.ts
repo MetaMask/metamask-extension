@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { TransactionParams } from '@metamask/transaction-controller';
 import { KeyringController } from '@metamask/keyring-controller';
 import { NetworkController } from '@metamask/network-controller';
@@ -276,7 +276,7 @@ describe('tempo-tx-utils', () => {
         }),
       ).toEqual({
         excludeNativeTokenForFee: true,
-        gasFeeToken: '0x20c0000000000000000000000000000000000000',
+        gasFeeToken: '0x20c0000000000000000000006a37da5c996874be',
       });
       expect(mockAccountSupports7702).toHaveBeenCalledTimes(1);
     });

@@ -3,6 +3,7 @@ import { Suite } from 'mocha';
 import { toHex } from '@metamask/controller-utils';
 import { MockttpServer } from 'mockttp';
 import { withFixtures } from '../../helpers';
+import { chainidChains } from '../../mock-response-data/api-responses';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import AddEditBlockExplorerPage from '../../page-objects/pages/networks/add-edit-block-explorer-page';
 import AddEditNetworkPage from '../../page-objects/pages/networks/add-edit-network-page';
@@ -12,9 +13,11 @@ import Homepage from '../../page-objects/pages/home/homepage';
 import NetworkFilter from '../../page-objects/pages/networks/network-filter';
 import NetworksPage from '../../page-objects/pages/networks/networks-page';
 import SettingsPage from '../../page-objects/pages/settings/settings-page';
-import PrivacySettings from '../../page-objects/pages/settings/privacy-settings';
+import PrivacySettings from '../../page-objects/pages/settings/privacy/privacy-settings';
 import { login } from '../../page-objects/flows/login.flow';
 import { closeSettings } from '../../page-objects/flows/settings.flow';
+import { NetworkId, NetworkName } from '../../helpers/network-constants';
+import { CHAIN_IDS } from '../../../../shared/constants/chain-ids';
 
 const MOCK_CHAINLIST_RESPONSE = [
   {
@@ -84,8 +87,10 @@ describe('Popular Networks', function (this: Suite) {
 
         await networksPage.checkPageIsLoaded();
 
-        await networksPage.clickAddButtonForPopularNetwork('0xa86a');
-        await networksPage.checkAddNetworkMessageIsDisplayed('Avalanche');
+        await networksPage.clickAddButtonForPopularNetwork(CHAIN_IDS.AVALANCHE);
+        await networksPage.checkAddNetworkMessageIsDisplayed(
+          NetworkName.AVALANCHE,
+        );
         await networksPage.clickCloseButton();
 
         // verify the additional network was added without switching the home filter
@@ -109,7 +114,7 @@ describe('Popular Networks', function (this: Suite) {
 
         const networksPage = new NetworksPage(driver);
         await networksPage.checkPageIsLoaded();
-        await networksPage.disableNetwork('eip155:42161');
+        await networksPage.disableNetwork(NetworkId.ARBITRUM);
         await networksPage.clickCloseButton();
         await headerNavbar.clickDrawerBackButton();
 
@@ -120,8 +125,8 @@ describe('Popular Networks', function (this: Suite) {
         // check that arbitrum is on the list of popular network
         await networksPage.checkPageIsLoaded();
         await networksPage.checkPopularNetworkIsDisplayed({
-          chainId: '0xa4b1',
-          networkName: 'Arbitrum',
+          chainId: CHAIN_IDS.ARBITRUM,
+          networkName: NetworkName.ARBITRUM,
         });
       },
     );
@@ -135,12 +140,7 @@ describe('Popular Networks', function (this: Suite) {
           // 502 Error communicating with upstream server
           .thenCallback(() => ({ statusCode: 502 })),
 
-        await mockServer
-          .forGet('https://chainid.network/chains.json')
-          .thenCallback(() => ({
-            statusCode: 200,
-            json: MOCK_CHAINLIST_RESPONSE,
-          })),
+        await chainidChains.mockRaw(mockServer, MOCK_CHAINLIST_RESPONSE),
       ];
     }
     await withFixtures(
@@ -180,7 +180,7 @@ describe('Popular Networks', function (this: Suite) {
     );
   });
 
-  it("when the network details validation toggle is turned off, don't validate user inserted details", async function () {
+  it("when basic functionality is turned off, don't validate user inserted details", async function () {
     async function mockRPCURLAndChainId(mockServer: MockttpServer) {
       return [
         await mockServer
@@ -194,8 +194,9 @@ describe('Popular Networks', function (this: Suite) {
             },
           })),
 
-        await mockServer
-          .forGet('https://chainid.network/chains.json')
+        await chainidChains
+          .rule(mockServer)
+          .always()
           .thenCallback(() => ({
             // even with an error, the test passes
             statusCode: 400,
@@ -204,9 +205,7 @@ describe('Popular Networks', function (this: Suite) {
     }
     await withFixtures(
       {
-        fixtures: new FixtureBuilderV2()
-          .withBasicFunctionalityConsolidationDisabled()
-          .build(),
+        fixtures: new FixtureBuilderV2().build(),
         title: this.test?.fullTitle(),
         testSpecificMock: mockRPCURLAndChainId,
       },
@@ -214,7 +213,6 @@ describe('Popular Networks', function (this: Suite) {
         await login(driver);
         const headerNavbar = new HeaderNavbar(driver);
 
-        // navigate to security & privacy settings and toggle off network details check
         await headerNavbar.openSettingsPage();
         const settingsPage = new SettingsPage(driver);
         await settingsPage.checkPageIsLoaded();
@@ -222,7 +220,7 @@ describe('Popular Networks', function (this: Suite) {
 
         const privacySettings = new PrivacySettings(driver);
         await privacySettings.checkPageIsLoaded();
-        await privacySettings.toggleNetworkDetailsCheck();
+        await privacySettings.toggleBasicFunctionalityOff();
         await closeSettings(driver);
 
         // return to the home screen

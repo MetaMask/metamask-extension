@@ -7,10 +7,13 @@ import {
   MONEY_HOME_ROUTE,
   PREVIOUS_ROUTE,
 } from '../../helpers/constants/routes';
+import { useMoneyAnalytics } from '../../hooks/money/useMoneyAnalytics';
+import { createMoneyAnalyticsMock } from '../../hooks/money/useMoneyAnalytics.mock';
+import { MoneyScreenName } from './constants/money-events';
 import { MoneyHowItWorksPage } from './money-how-it-works-page';
 
 const mockUseMoneyAccountAvailability = jest.fn();
-const mockUseMoneyAccountBalance = jest.fn();
+const mockUseMoneyVaultApy = jest.fn();
 const mockNavigate = jest.fn();
 const mockUseLocation = jest.fn();
 
@@ -27,14 +30,21 @@ jest.mock('../../hooks/money/use-money-account-availability', () => ({
   useMoneyAccountAvailability: () => mockUseMoneyAccountAvailability(),
 }));
 
-jest.mock('../../hooks/money/useMoneyAccountBalance', () => ({
-  useMoneyAccountBalance: () => mockUseMoneyAccountBalance(),
+jest.mock('../../hooks/money/useMoneyVaultApy', () => ({
+  useMoneyVaultApy: () => mockUseMoneyVaultApy(),
 }));
+
+const mockMoneyAnalytics = createMoneyAnalyticsMock();
+jest.mock('../../hooks/money/useMoneyAnalytics', () => ({
+  useMoneyAnalytics: jest.fn(),
+}));
+const mockUseMoneyAnalytics = jest.mocked(useMoneyAnalytics);
 
 describe('MoneyHowItWorksPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseLocation.mockReturnValue({ key: 'ci9s3nlq' });
+    mockUseMoneyAnalytics.mockReturnValue(mockMoneyAnalytics);
     mockUseMoneyAccountAvailability.mockReturnValue({
       availability: {
         isAvailable: true,
@@ -42,9 +52,29 @@ describe('MoneyHowItWorksPage', () => {
       },
       isLoading: false,
     });
-    mockUseMoneyAccountBalance.mockReturnValue({
+    mockUseMoneyVaultApy.mockReturnValue({
       apyPercentFormatted: '4.2%',
     });
+  });
+
+  it('tracks the screen view once Money Account is available', () => {
+    renderWithLocalization(<MoneyHowItWorksPage />);
+
+    expect(mockUseMoneyAnalytics).toHaveBeenCalledWith({
+      screenName: MoneyScreenName.MoneyHowItWorks,
+    });
+    expect(mockMoneyAnalytics.trackScreenViewed).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not track the screen view while availability is resolving', () => {
+    mockUseMoneyAccountAvailability.mockReturnValue({
+      availability: { isAvailable: false },
+      isLoading: true,
+    });
+
+    renderWithLocalization(<MoneyHowItWorksPage />);
+
+    expect(mockMoneyAnalytics.trackScreenViewed).not.toHaveBeenCalled();
   });
 
   it('redirects home when Money Account is unavailable', () => {
@@ -88,6 +118,10 @@ describe('MoneyHowItWorksPage', () => {
     ).toHaveTextContent(messages.moneyHowItWorksFaqTitle.message);
     [
       messages.moneyHowItWorksFaqMoneyAccountQuestion.message,
+      messages.moneyHowItWorksFaqSafeQuestion.message,
+      messages.moneyHowItWorksFaqControlsQuestion.message,
+      messages.moneyHowItWorksFaqPrimarySrpQuestion.message,
+      messages.moneyHowItWorksFaqReinstallQuestion.message,
       messages.moneyHowItWorksFaqFeesQuestion.message,
       messages.moneyHowItWorksFaqApyQuestion.message,
       messages.moneyHowItWorksFaqYieldQuestion.message,
@@ -98,6 +132,9 @@ describe('MoneyHowItWorksPage', () => {
     ].forEach((question) => {
       expect(screen.getByText(question)).toBeInTheDocument();
     });
+    expect(
+      screen.getAllByTestId(/^money-how-it-works-faq-.+-details$/u),
+    ).toHaveLength(12);
     expect(
       screen.getByTestId('money-how-it-works-disclosures-title'),
     ).toHaveTextContent(messages.moneyHowItWorksDisclosuresTitle.message);
@@ -167,7 +204,7 @@ describe('MoneyHowItWorksPage', () => {
   });
 
   it('falls back to an em dash when APY is unavailable', () => {
-    mockUseMoneyAccountBalance.mockReturnValue({
+    mockUseMoneyVaultApy.mockReturnValue({
       apyPercentFormatted: undefined,
     });
 
