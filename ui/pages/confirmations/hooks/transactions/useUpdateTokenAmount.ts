@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import { BigNumber } from 'bignumber.js';
 import { Interface } from '@ethersproject/abi';

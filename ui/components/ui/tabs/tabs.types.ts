@@ -7,6 +7,8 @@ export type TabProps<TKey extends string = string> = Omit<
 > & {
   /** CSS class name for the tab container */
   className?: string;
+  /** HTML id for the tab button element */
+  id?: string;
   /** Test id for the tab element */
   'data-testid'?: string;
   /** Whether the tab is currently active (set by parent Tabs component) */

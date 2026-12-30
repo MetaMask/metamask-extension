@@ -9,7 +9,6 @@ import {
 } from '@metamask/utils';
 import { MessengerClientInitFunction } from '../types';
 import {
-  EndowmentPermissions,
   ExcludedSnapEndowments,
   ExcludedSnapPermissions,
 } from '../../../../shared/constants/snaps/permissions';
@@ -96,7 +95,6 @@ export const SnapControllerInit: MessengerClientInitFunction<
   }
 
   const messengerClient = new SnapController({
-    environmentEndowmentPermissions: Object.values(EndowmentPermissions),
     excludedPermissions: {
       ...ExcludedSnapPermissions,
       ...ExcludedSnapEndowments,
@@ -148,6 +146,44 @@ export const SnapControllerInit: MessengerClientInitFunction<
   initMessenger.subscribe('KeyringController:unlock', () => {
     initMessenger.call('SnapController:setClientActive', true);
   });
+
+  // The platform gate only rejects new requests, so running Snaps and their
+  // WebSockets must be torn down to stop in-flight network activity.
+  initMessenger.subscribe(
+    'PreferencesController:stateChange',
+    (useExternalServices) => {
+      if (useExternalServices) {
+        return;
+      }
+      // Sockets are closed only once every Snap is terminated, otherwise a
+      // still-running Snap could open a new one that is never closed.
+      messengerClient
+        .stopAllSnaps()
+        .then(() => {
+          // Basic functionality may have been re-enabled while Snaps were
+          // stopping, in which case sockets are kept and their next message
+          // restarts the Snap.
+          if (
+            initMessenger.call('PreferencesController:getState')
+              .useExternalServices
+          ) {
+            return;
+          }
+          for (const { id: snapId } of Object.values(
+            messengerClient.state.snaps,
+          )) {
+            for (const { id } of initMessenger.call(
+              'WebSocketService:getAll',
+              snapId,
+            )) {
+              initMessenger.call('WebSocketService:close', snapId, id);
+            }
+          }
+        })
+        .catch(console.error);
+    },
+    (state) => state.useExternalServices,
+  );
 
   return {
     messengerClient,

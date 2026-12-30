@@ -3,10 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import BigNumber from 'bignumber.js';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useQuery } from '@metamask/react-data-query';
-import type {
-  CanonicalMoneyAccountBalanceResponse,
-  NormalizedVaultApyResponse,
-} from '@metamask/money-account-balance-service';
+import type { CanonicalMoneyAccountBalanceResponse } from '@metamask/money-account-balance-service';
 import { MoneyAccountBalanceServiceQueryKeys } from '../../../shared/lib/money/query-keys';
 import { MUSD_UNIT } from '../../../shared/lib/money/withdrawable-balance';
 import {
@@ -25,13 +22,11 @@ import {
   selectLastKnownMoneyBalance,
 } from '../../ducks/money-balance/selectors';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
 
 const DEFAULT_REFETCH_INTERVAL = 30 * 1000; // 30 seconds
 
 export type UseMoneyAccountBalanceResult = {
   moneyBalanceQuery: UseQueryResult<CanonicalMoneyAccountBalanceResponse>;
-  vaultApyQuery: UseQueryResult<NormalizedVaultApyResponse>;
   isBalanceLoading: boolean;
   isBalanceFetchError: boolean;
   isBalanceUnavailable: boolean;
@@ -57,9 +52,6 @@ export type UseMoneyAccountBalanceResult = {
   /** Exact withdrawable balance. Drives Max, so it keeps full precision. */
   withdrawableFiatRaw: string | undefined;
   withdrawableMusd: BigNumber | undefined;
-  apyDecimal: number | undefined;
-  apyPercent: number | undefined;
-  apyPercentFormatted: string | undefined;
 };
 
 export type UseMoneyAccountBalanceOptions = {
@@ -71,7 +63,7 @@ export type UseMoneyAccountBalanceOptions = {
  * @param options - Query controls.
  * @param options.enabled - Whether to fetch at all. Defaults to true.
  * @param options.refetchInterval - Balance poll interval in ms.
- * @returns The balance, the APY, and their loading/error/degraded state.
+ * @returns The balance and its loading/error/degraded state.
  */
 export function useMoneyAccountBalance({
   enabled = true,
@@ -96,9 +88,6 @@ export function useMoneyAccountBalance({
     enabled: enabled && hasAddress,
     refetchInterval,
   });
-
-  const { vaultApyQuery, apyDecimal, apyPercent, apyPercentFormatted } =
-    useMoneyVaultApy({ enabled: enabled && hasAddress });
 
   /**
    * True while the balance query is loading with no cached data (even if stale).
@@ -227,7 +216,6 @@ export function useMoneyAccountBalance({
 
   return {
     moneyBalanceQuery,
-    vaultApyQuery,
     isBalanceLoading,
     isBalanceFetchError,
     isBalanceUnavailable,
@@ -242,9 +230,6 @@ export function useMoneyAccountBalance({
     withdrawableFiatFormatted,
     withdrawableFiatRaw,
     withdrawableMusd,
-    apyDecimal,
-    apyPercent,
-    apyPercentFormatted,
   };
 }
 

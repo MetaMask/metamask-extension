@@ -5,7 +5,11 @@ import configureStore from '../../../../store/store';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../../test/lib/i18n-helpers';
 import { useHistoricalPrices } from '../../hooks/useHistoricalPrices';
-import { AdvancedChartSection } from './advanced-chart-section';
+import { getDynamicShortDate } from '../../util';
+import {
+  AdvancedChartSection,
+  type AdvancedChartSectionProps,
+} from './advanced-chart-section';
 import { useAdvancedChartData } from './useAdvancedChartData';
 import { useAdvancedChartPreferences } from './useAdvancedChartPreferences';
 import { useChartAnalytics } from './useChartAnalytics';
@@ -119,13 +123,16 @@ function setupPreferences(
   chartType: number = CHART_TYPE_LINE,
   overrides: { interval?: string } = {},
 ) {
+  const interval = overrides.interval ?? '15m';
   mockUseAdvancedChartPreferences.mockReturnValue({
     chartType,
-    interval: overrides.interval ?? '15m',
+    interval,
+    displayInterval: interval,
     lineTimeRange: '1D',
     indicators: new Set<string>(),
     setChartType,
     setCandleInterval,
+    applyToggleCandle: jest.fn(),
     setLineTimeRange,
     toggleIndicator: jest.fn(),
     isLineChart: chartType === CHART_TYPE_LINE,
@@ -151,12 +158,11 @@ function setupData(
     realtimePrice: undefined,
     realtimeTimestamp: undefined,
     price: undefined,
-    percentChange: undefined,
-    timestamp: undefined,
     isLoading: false,
     error: null,
     resolvedCurrency: 'eur',
     fetchOlderBars: jest.fn().mockResolvedValue({ bars: [], noData: true }),
+    resetPagination: jest.fn(),
     ...overrides,
   });
 }
@@ -192,7 +198,8 @@ function indicatorSlotVisibility(): string {
 }
 
 function render(
-  props: Partial<typeof DEFAULT_PROPS> = {},
+  props: Partial<typeof DEFAULT_PROPS> &
+    Pick<Partial<AdvancedChartSectionProps>, 'percentChange1d'> = {},
   { themingEnabled = false }: { themingEnabled?: boolean } = {},
 ) {
   const store = configureStore({
@@ -241,7 +248,7 @@ describe('AdvancedChartSection', () => {
       render();
 
       expect(mockUseHistoricalPrices).toHaveBeenCalledWith(
-        expect.objectContaining({ timeRange: 'P1D', enabled: true }),
+        expect.objectContaining({ timeRange: 'P1D' }),
       );
       expect(mockUseAdvancedChartData).toHaveBeenCalledWith(
         expect.objectContaining({ needsHistory: false }),
@@ -278,11 +285,12 @@ describe('AdvancedChartSection', () => {
   describe('line mode header', () => {
     it('anchors the change to the first price of the displayed range', () => {
       // Opened at 100, live at 150: the header must agree with the plotted line
-      // rather than with some other range's opening price.
+      // rather than with the shared 1d change.
       setupData({ realtimePrice: 150 });
-      render();
+      render({ percentChange1d: -4.5 });
 
       expect(screen.getByText('+50.00%')).toBeInTheDocument();
+      expect(screen.queryByText('-4.50%')).not.toBeInTheDocument();
     });
 
     it('prefers the live price over the wallet-wide current price', () => {
@@ -294,7 +302,7 @@ describe('AdvancedChartSection', () => {
 
     it('shows the hovered point while hovering and the live price after', () => {
       setupData({ realtimePrice: 150 });
-      render();
+      render({ percentChange1d: 1.8 });
 
       act(() => {
         screen.getByTestId('simulate-hover').click();
@@ -306,6 +314,7 @@ describe('AdvancedChartSection', () => {
         screen.getByTestId('simulate-unhover').click();
       });
       expect(screen.getByText('+50.00%')).toBeInTheDocument();
+      expect(screen.queryByText('+1.80%')).not.toBeInTheDocument();
     });
 
     it('does not anchor to placeholder data from the previous range', () => {
@@ -314,6 +323,88 @@ describe('AdvancedChartSection', () => {
       render();
 
       expect(screen.queryByText('+50.00%')).not.toBeInTheDocument();
+    });
+
+    it('keeps the price undimmed while the range refetches', () => {
+      setupHistorical({ isPlaceholderData: true });
+      setupData({ realtimePrice: 150 });
+      render();
+
+      expect(
+        screen.getByTestId('asset-hovered-price').parentElement,
+      ).toHaveStyle({ opacity: '1' });
+    });
+
+    it('keeps the range change while hovering with a live quote', () => {
+      setupData({ realtimePrice: 150 });
+      render({ percentChange1d: -4.5 });
+
+      act(() => {
+        screen.getByTestId('simulate-hover').click();
+      });
+
+      // Hovered at 42 against an opening price of 100.
+      expect(screen.getByText('-58.00%')).toBeInTheDocument();
+    });
+  });
+
+  describe('line mode header timestamp', () => {
+    const NOW = Date.parse('2026-12-03T13:07:00.000Z');
+    const CANDLE_OPEN_TIME = Date.parse('2026-12-03T00:00:00.000Z');
+    const HOVERED_TIME = 1_700_000_000_000;
+
+    beforeEach(() => {
+      jest.useFakeTimers({ now: NOW });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('shows the current time at rest instead of the realtime candle open time', () => {
+      setupData({
+        realtimePrice: 150,
+        realtimeTimestamp: CANDLE_OPEN_TIME,
+      });
+      render();
+
+      expect(screen.getByText(getDynamicShortDate(NOW))).toBeInTheDocument();
+      expect(
+        screen.queryByText(getDynamicShortDate(CANDLE_OPEN_TIME)),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows the current time at rest before any realtime bar arrives', () => {
+      setupData({ realtimePrice: undefined, realtimeTimestamp: undefined });
+      render();
+
+      expect(screen.getByText(getDynamicShortDate(NOW))).toBeInTheDocument();
+    });
+
+    it('shows the hovered point time while hovering and the current time after', () => {
+      setupData({
+        realtimePrice: 150,
+        realtimeTimestamp: CANDLE_OPEN_TIME,
+      });
+      render();
+
+      act(() => {
+        screen.getByTestId('simulate-hover').click();
+      });
+      expect(
+        screen.getByText(getDynamicShortDate(HOVERED_TIME)),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(getDynamicShortDate(NOW)),
+      ).not.toBeInTheDocument();
+
+      act(() => {
+        screen.getByTestId('simulate-unhover').click();
+      });
+      expect(screen.getByText(getDynamicShortDate(NOW))).toBeInTheDocument();
+      expect(
+        screen.queryByText(getDynamicShortDate(HOVERED_TIME)),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -499,14 +590,16 @@ describe('AdvancedChartSection', () => {
       expect(isSlotVisible('legacy-chart-slot')).toBe(false);
     });
 
-    it('fetches the candle history and skips the historical prices', () => {
+    it('fetches the candle history and keeps the hidden line chart on P1D', () => {
       render();
 
       expect(mockUseAdvancedChartData).toHaveBeenCalledWith(
         expect.objectContaining({ needsHistory: true }),
       );
+      // The hidden line body stays on P1D so toggling back is immediate. The
+      // header percent does not come from that series.
       expect(mockUseHistoricalPrices).toHaveBeenCalledWith(
-        expect.objectContaining({ enabled: false }),
+        expect.objectContaining({ timeRange: 'P1D' }),
       );
     });
 
@@ -524,6 +617,27 @@ describe('AdvancedChartSection', () => {
       render({ currency: 'XYZ' });
 
       expect(screen.getByText(/\$1,234/u)).toBeInTheDocument();
+    });
+
+    it('keeps the OHLCV price and shows the shared 1d change at rest', () => {
+      setupData({ price: 1234, resolvedCurrency: 'usd' });
+      render({ percentChange1d: -2 });
+
+      expect(screen.getByText(/\$1,234/u)).toBeInTheDocument();
+      expect(screen.queryByText(/\$1,500/u)).not.toBeInTheDocument();
+      expect(screen.getByText('-2.00%')).toBeInTheDocument();
+      expect(screen.queryByText('+100.00%')).not.toBeInTheDocument();
+    });
+
+    it('keeps the candle price and shows no percent when there is no 1d change', () => {
+      setupData({ price: 1234, resolvedCurrency: 'usd' });
+      render();
+
+      expect(screen.getByText(/\$1,234/u)).toBeInTheDocument();
+      expect(screen.queryByText(/\$1,500/u)).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('asset-price-percent-change'),
+      ).not.toBeInTheDocument();
     });
 
     it('reveals the indicator bar only once the engine reports ready', () => {
@@ -551,6 +665,50 @@ describe('AdvancedChartSection', () => {
       render({ caipAssetId: undefined });
 
       expect(screen.queryByTestId('chart-iframe')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('candle mode header', () => {
+    beforeEach(() => {
+      setupPreferences(CHART_TYPE_CANDLE);
+    });
+
+    it('labels the shared 1d change with "Today" rather than a date', () => {
+      setupData({ price: 150 });
+      render({ percentChange1d: 1.8 });
+
+      expect(
+        screen.getByTestId('asset-price-percent-change'),
+      ).toHaveTextContent('+1.80%');
+      expect(screen.getByText(messages.today.message)).toBeInTheDocument();
+    });
+
+    it('keeps the candle price in its resolved currency and the shared 1d change', () => {
+      setupData({ price: 150, resolvedCurrency: 'usd' });
+      render({ currency: 'EUR', currentPrice: 200, percentChange1d: 1.8 });
+
+      expect(
+        screen.getByTestId('asset-price-percent-change'),
+      ).toHaveTextContent('+1.80%');
+      expect(screen.getByText(/\$150/u)).toBeInTheDocument();
+    });
+
+    it('keeps the 1d change identical across candle intervals', () => {
+      setupData({ price: 150 });
+
+      setupPreferences(CHART_TYPE_CANDLE, { interval: '15m' });
+      const { rerender } = render({ percentChange1d: 1.8 });
+      expect(
+        screen.getByTestId('asset-price-percent-change'),
+      ).toHaveTextContent('+1.80%');
+
+      setupPreferences(CHART_TYPE_CANDLE, { interval: '1w' });
+      rerender(
+        <AdvancedChartSection {...DEFAULT_PROPS} percentChange1d={1.8} />,
+      );
+      expect(
+        screen.getByTestId('asset-price-percent-change'),
+      ).toHaveTextContent('+1.80%');
     });
   });
 
@@ -635,6 +793,97 @@ describe('AdvancedChartSection', () => {
       render();
 
       expect(screen.getByTestId('chart-error-state')).toBeInTheDocument();
+    });
+
+    it('falls back to the live price and keeps the shared 1d change when candle data fails', () => {
+      setupData({
+        price: undefined,
+        realtimePrice: 175,
+        error: 'OHLCV API error: 500',
+      });
+      render({ percentChange1d: 1.8 });
+
+      expect(screen.getByTestId('chart-error-state')).toBeInTheDocument();
+      expect(screen.getByTestId('asset-hovered-price')).toHaveTextContent(
+        '175',
+      );
+      expect(
+        screen.getByTestId('asset-price-percent-change'),
+      ).toHaveTextContent('+1.80%');
+      expect(screen.getByText(messages.today.message)).toBeInTheDocument();
+    });
+
+    it('falls back to the live price when candle data succeeds but returns no bars', () => {
+      // OHLCV API succeeds (no error) but returns 0 bars (e.g. WBTC on 4h).
+      // The header must still show the live price, not be blank.
+      setupData({
+        ohlcvData: [],
+        price: undefined,
+        realtimePrice: 175,
+        isLoading: false,
+        error: null,
+      });
+      render();
+
+      expect(screen.getByTestId('chart-error-state')).toBeInTheDocument();
+      expect(screen.getByTestId('asset-hovered-price')).toHaveTextContent(
+        '175',
+      );
+    });
+
+    it('falls back to the wallet-wide current price when candle data is empty and there is no live price', () => {
+      setupData({
+        ohlcvData: [],
+        price: undefined,
+        realtimePrice: undefined,
+        isLoading: false,
+        error: null,
+      });
+      render({ currentPrice: 200 });
+
+      expect(screen.getByTestId('asset-hovered-price')).toHaveTextContent(
+        '200',
+      );
+    });
+
+    it('keeps the P1D historical series for the 24H change when the candle API fails', () => {
+      setupData({ error: 'OHLCV API error: 500' });
+      render();
+
+      expect(mockUseHistoricalPrices).toHaveBeenCalledWith(
+        expect.objectContaining({ timeRange: 'P1D' }),
+      );
+    });
+
+    it('shows no percent when candle data fails and there is no 1d change', () => {
+      setupHistorical({ isPlaceholderData: true });
+      setupData({
+        price: undefined,
+        realtimePrice: 175,
+        error: 'OHLCV API error: 500',
+      });
+      render();
+
+      // The price is shown. With no 1d change there is no percent to show.
+      expect(screen.getByTestId('asset-hovered-price')).toHaveTextContent(
+        '175',
+      );
+      expect(
+        screen.queryByTestId('asset-price-percent-change'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('falls back to the wallet-wide current price when there is no live price', () => {
+      setupData({
+        price: undefined,
+        realtimePrice: undefined,
+        error: 'OHLCV API error: 500',
+      });
+      render({ currentPrice: 200 });
+
+      expect(screen.getByTestId('asset-hovered-price')).toHaveTextContent(
+        '200',
+      );
     });
 
     it('hides the indicator bar while the chart is failed', () => {

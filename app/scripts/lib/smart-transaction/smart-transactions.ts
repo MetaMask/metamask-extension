@@ -16,7 +16,7 @@ import {
   TransactionType,
   type PublishBatchHookTransaction,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import log from 'loglevel';
 import { Messenger } from '@metamask/messenger';
 import { ORIGIN_METAMASK } from '../../../../shared/constants/app';
@@ -52,6 +52,8 @@ type SmartTransactionSubmitSignedTransactionsRequest = Parameters<
   SmartTransactionsController['submitSignedTransactions']
 >[0];
 
+type GetAccountHardwareType = (address?: string) => string | undefined;
+
 type SmartTransactionSentinelMeta = NonNullable<
   SignedTransactionWithMetadata['metadata']
 >;
@@ -60,13 +62,14 @@ type SmartTransactionTxType = SmartTransactionSentinelMeta['txType'];
 
 export type SubmitSmartTransactionRequest = {
   transactionMeta: TransactionMeta;
-  signedTransactionInHex?: string;
+  signedTransactionInHex?: Hex;
   smartTransactionsController: SmartTransactionsController;
   transactionController: TransactionController;
   isSmartTransaction: boolean;
   controllerMessenger: SmartTransactionHookMessenger;
   featureFlags: FeatureFlags;
   transactions?: PublishBatchHookTransaction[];
+  getAccountHardwareType?: GetAccountHardwareType;
 };
 
 class SmartTransactionHook {
@@ -86,16 +89,18 @@ class SmartTransactionHook {
 
   #transactionMeta: TransactionMeta;
 
-  #signedTransactionInHex?: string;
+  #signedTransactionInHex?: Hex;
 
   #transactions?: PublishBatchHookTransaction[];
 
   #txParams: TransactionParams;
 
+  #getAccountHardwareType?: GetAccountHardwareType;
+
   #getSentinelMetadata(
     transactionMeta: TransactionMeta,
   ): SmartTransactionSentinelMeta {
-    return {
+    const metadata: SmartTransactionSentinelMeta = {
       // smart-transactions-controller still depends on transaction-controller
       // 64.x, while extension consumes 65.x. The enum values are strings at
       // runtime, so bridge the duplicate package types at this boundary.
@@ -104,6 +109,29 @@ class SmartTransactionHook {
       clientVersion: getClientVersionForTransactionMetadata(),
       origin: sanitizeOrigin(transactionMeta.origin),
     };
+    const accountHardwareType = this.#lookupAccountHardwareType(
+      transactionMeta.txParams?.from,
+    );
+    if (accountHardwareType) {
+      metadata.accountHardwareType = accountHardwareType;
+    }
+    return metadata;
+  }
+
+  #lookupAccountHardwareType(from?: string): string | undefined {
+    if (!from || !this.#getAccountHardwareType) {
+      return undefined;
+    }
+
+    try {
+      return this.#getAccountHardwareType(from);
+    } catch (error) {
+      log.error(
+        'Smart Transaction: failed to read signer hardware type',
+        error,
+      );
+      return undefined;
+    }
   }
 
   constructor(request: SubmitSmartTransactionRequest) {
@@ -116,6 +144,7 @@ class SmartTransactionHook {
       controllerMessenger,
       featureFlags,
       transactions,
+      getAccountHardwareType,
     } = request;
     this.#transactionMeta = transactionMeta as TransactionMeta;
     this.#signedTransactionInHex = signedTransactionInHex;
@@ -128,6 +157,7 @@ class SmartTransactionHook {
     this.#chainId = transactionMeta.chainId;
     this.#txParams = transactionMeta.txParams;
     this.#transactions = transactions;
+    this.#getAccountHardwareType = getAccountHardwareType;
   }
 
   async submit(): Promise<{ transactionHash?: string; getFeesError?: string }> {
@@ -228,7 +258,7 @@ class SmartTransactionHook {
       if (submitTransactionResponse?.txHashes) {
         submitBatchResponse = {
           results: submitTransactionResponse.txHashes.map((txHash: string) => ({
-            transactionHash: txHash,
+            transactionHash: txHash as Hex,
           })),
         };
       } else {
@@ -333,9 +363,10 @@ class SmartTransactionHook {
       const signed = await this.#createSignedTransactions(
         getFeesResponse.tradeTxFees?.fees ?? [],
       );
+      const metadata = this.#getSentinelMetadata(this.#transactionMeta);
       signedTransactionsWithMetadata = signed.map((signedTx) => ({
         tx: signedTx,
-        metadata: this.#getSentinelMetadata(this.#transactionMeta),
+        metadata,
       }));
     }
     signedTransactions = signedTransactionsWithMetadata.map((tx) => tx.tx);
@@ -370,7 +401,7 @@ class SmartTransactionHook {
     } as TransactionParams;
   }
 
-  async #createSignedTransactions(fees: Fee[]): Promise<string[]> {
+  async #createSignedTransactions(fees: Fee[]): Promise<Hex[]> {
     if (!this.#txParams || !this.#chainId) {
       throw new Error('Transaction params and chainId are required');
     }
@@ -387,7 +418,7 @@ class SmartTransactionHook {
     return (await this.#transactionController.approveTransactionsWithSameNonce(
       transactionsWithChainId as (TransactionParams & { chainId: Hex })[],
       { hasNonce: true },
-    )) as string[];
+    )) as Hex[];
   }
 }
 

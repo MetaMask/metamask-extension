@@ -248,7 +248,7 @@ describe('MfaFlowHost', () => {
     expect(mockNavigate).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the intro, sets up email, then verifies it and returns the token', async () => {
+  it('sets up email without an intro, then verifies it and returns the token', async () => {
     const controller = createController();
     const { outcome } = await start(
       {
@@ -260,10 +260,6 @@ describe('MfaFlowHost', () => {
     );
     renderHost();
 
-    expect(screen.getByText('Why we ask')).toBeInTheDocument();
-    await act(async () => {
-      fireEvent.click(screen.getByTestId(MfaFlowTestIds.PRIMARY_BUTTON));
-    });
     fireEvent.change(getInput(MfaFlowTestIds.EMAIL_INPUT), {
       target: { value: 'a@b.co' },
     });
@@ -314,6 +310,65 @@ describe('MfaFlowHost', () => {
     expect(
       screen.getByTestId(`${MfaFlowTestIds.CONTAINER}-totpSetup`),
     ).toBeInTheDocument();
+  });
+
+  describe('back from a code chosen on the picker', () => {
+    const activeTotp: EnrolledCredential = {
+      id: 'totp',
+      type: 'totp',
+      status: 'active',
+    };
+
+    it('returns to the picker', async () => {
+      await start(
+        {
+          kind: 'verifyOrEnroll',
+          methods: ['email_otp', 'totp'],
+          verifyWith: ['email_otp', 'totp'],
+        },
+        createController([activeEmail, activeTotp]),
+      );
+      renderHost();
+      await act(async () => {
+        fireEvent.click(
+          screen.getByTestId(`${MfaFlowTestIds.PICKER_OPTION}-email_otp`),
+        );
+      });
+      expect(
+        screen.getByTestId(`${MfaFlowTestIds.CONTAINER}-otp`),
+      ).toBeInTheDocument();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(MfaFlowTestIds.BACK_BUTTON));
+      });
+
+      expect(
+        screen.getByTestId(`${MfaFlowTestIds.CONTAINER}-picker`),
+      ).toBeInTheDocument();
+      expect(getActiveMfaFlow()).toBeDefined();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('cancels from the code of the only method', async () => {
+      const { outcome } = await start(
+        {
+          kind: 'verifyOrEnroll',
+          methods: ['email_otp'],
+          verifyWith: ['email_otp'],
+        },
+        createController([activeEmail]),
+      );
+      renderHost();
+      expect(
+        screen.getByTestId(`${MfaFlowTestIds.CONTAINER}-otp`),
+      ).toBeInTheDocument();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(MfaFlowTestIds.BACK_BUTTON));
+      });
+
+      expect(await outcome).toEqual({ ok: false, code: 'flow_cancelled' });
+    });
   });
 
   it('shows back and close actions on setup pages and closes the flow', async () => {

@@ -3,7 +3,8 @@ import {
   AccountsControllerSetAccountNameAction,
 } from '@metamask/accounts-controller';
 import type { SeedlessOnboardingControllerGetStateAction } from '@metamask/seedless-onboarding-controller';
-import { Json, Hex } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
+import { Hex } from '@metamask/byte-utils';
 import {
   BaseController,
   ControllerGetStateAction,
@@ -185,6 +186,7 @@ export const getDefaultPreferencesControllerState =
       basicFunctionalityMigrationNotification: null,
       basicFunctionalityMigrationNotificationDismissed: false,
       privacyMode: false,
+      shouldShowSupportConsent: true,
       showConfirmationAdvancedDetails: false,
       showDefaultAddress: true,
       defaultAddressScope: 'eip155',
@@ -197,6 +199,7 @@ export const getDefaultPreferencesControllerState =
       skipDeepLinkInterstitial: false,
       smartTransactionsOptInStatus: true,
       smartTransactionsMigrationApplied: false,
+      supportDataSharingPreference: null,
       tokenNetworkFilter: {},
       tokenSortConfig: {
         key: 'tokenFiatAmount',

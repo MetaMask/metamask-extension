@@ -1,15 +1,30 @@
+<!--
+Bugbot loads this file on every PR, plus each nested .cursor/BUGBOT.md above a changed file,
+plus every file those link to. All of it shares one rules budget with learned rules, so keep
+rule files short and do not link gitignored .cursor/rules/ files (synced locally via `yarn skills`).
+-->
+
 # BUGBOT Rules
 
 ## Core Mission
 
 Automated test quality enforcement and bug detection for MetaMask Extension codebase
 
+## Where the rules live
+
+- This file: general coding, unit test, E2E test, controller, and front-end performance rules.
+- `ui/.cursor/BUGBOT.md`: design system UI review rules for `ui/**`, through the shared
+  `.cursor/bugbot/design-system-ui.md`.
+
+Flag only issues in code this PR adds or modifies. Do not flag what lint or type checks
+already catch, but flag a new `eslint-disable` or `oxlint-disable` comment that gives no
+reason.
+
 ## Execution Protocol
 
 ### 1. General Coding Guidelines
 
-- **ALWAYS** load and reference [coding-guidelines](rules/coding-guidelines/RULE.md)
-- Applies to all files (alwaysApply: true)
+- Applies to all files
 - Check for TypeScript usage in new code
 - Verify functional components and hooks are used in React
 - Check for proper component optimization (memoization, useEffect usage)
@@ -21,27 +36,19 @@ Automated test quality enforcement and bug detection for MetaMask Extension code
 - Ensure tests are written for all components and utilities
 - Verify external packages are well-maintained and necessary
 
-Use the rules in the [coding-guidelines](rules/coding-guidelines/RULE.md) to enforce the test quality and bug detection.
-
 ### 2. Unit Tests
 
-- **ALWAYS** load and reference [extension-testing unit](rules/mms-extension-testing/RULE.md) → `references/unit.md` (or installed `knowledge/extension-testing-layers.md` first)
 - Verify test file naming pattern: `*.test.{ts,tsx,js,jsx}`
 - Check for proper Jest and testing library imports
 - Ensure tests are colocated with implementation files
 
-Use `mms-extension-testing` unit reference for unit-test quality and bug detection.
-
 ### 3. E2E Tests
 
-- **ALWAYS** load and reference [extension-testing](rules/mms-extension-testing/RULE.md) → `references/e2e.md` (and nested writing-tests / pom-antipatterns)
 - Verify test file naming pattern: `test/e2e/**/*.spec.{ts,js}`
 - Check for proper imports from the E2E framework
 - Verify Page Object Model pattern is used
 - Ensure tests are written in TypeScript (.spec.ts)
-- **ALWAYS** apply the Page Object Model rules in sections **3.3–3.10** to every changed file under `test/e2e/`. These sections are written for **local review** (CODEBOT / `/review` / local Bugbot run) and for agent self-check while writing tests — see `mms-extension-testing` → `references/e2e/pom-antipatterns.md`.
-
-Use `mms-extension-testing` E2E references for test quality and POM enforcement.
+- **ALWAYS** apply the Page Object Model rules in sections **3.3–3.10** to every changed file under `test/e2e/`. These sections are written for **local review** (CODEBOT / `/review` / local Bugbot run) and for agent self-check while writing tests.
 
 #### 3.1 Deprecated Pattern Detection (Non-Blocking): Prefer `FixtureBuilderV2`
 
@@ -166,7 +173,6 @@ When both conditions hold, inspect the fixture builder chain in the same `withFi
 
 ### 4. Controller Guidelines
 
-- **ALWAYS** load and reference [controller-guidelines](rules/controller-guidelines/RULE.md)
 - Auto-detect controller files based on naming patterns: `*Controller.ts`, `*Controller.js`, `*-controller.ts`, `*-controller.js`
 - Only apply when analyzing controller files
 - Verify controller inherits from BaseController
@@ -179,46 +185,32 @@ When both conditions hold, inspect the fixture builder chain in the same `withFi
 - Verify minimal state (no derived values stored)
 - Check proper lifecycle management (initialization, cleanup in `destroy()`)
 
-Use the rules in the [controller-guidelines](rules/controller-guidelines/RULE.md) to enforce the test quality and bug detection.
-
 ### 5. Front-End Performance Guidelines
 
 #### 5.1 Hooks & Effects Optimization
 
-- **ALWAYS** load and reference [front-end-performance-hooks-effects](rules/front-end-performance-hooks-effects/RULE.md)
 - Auto-detect files: `use*.{ts,tsx,js,jsx}`, `*.{tsx,jsx}`
 - Check useEffect usage patterns, dependency management (never use JSON.stringify)
 - Verify cleanup functions for intervals, subscriptions, and async operations
 - Ensure proper hook usage (unconditional calls, refs for persistent values)
 
-Use the rules in the [front-end-performance-hooks-effects](rules/front-end-performance-hooks-effects/RULE.md) to enforce the test quality and bug detection.
-
 #### 5.2 React Compiler & Anti-Patterns
 
-- **ALWAYS** load and reference [front-end-performance-react-compiler](rules/front-end-performance-react-compiler/RULE.md)
 - Auto-detect files: `*.{tsx,jsx,ts,js}`
 - Verify manual memoization for cross-file dependencies, Redux selectors, and external state
 - Keep existing useMemo/useCallback for effect dependencies
 - Check proper list keys and avoid over-memoization
 
-Use the rules in the [front-end-performance-react-compiler](rules/front-end-performance-react-compiler/RULE.md) to enforce the test quality and bug detection.
-
 #### 5.3 Rendering Performance
 
-- **ALWAYS** load and reference [front-end-performance-rendering](rules/front-end-performance-rendering/RULE.md)
 - Auto-detect files: `*.{tsx,jsx,ts,js}`
 - Verify unique keys, virtualization for long lists, and React.memo usage
 - Check code splitting (React.lazy/Suspense) and pagination patterns
 - Ensure expensive computations use useMemo or Redux selectors
 
-Use the rules in the [front-end-performance-rendering](rules/front-end-performance-rendering/RULE.md) to enforce the test quality and bug detection.
-
 #### 5.4 State Management & Redux
 
-- **ALWAYS** load and reference [front-end-performance-state-management](rules/front-end-performance-state-management/RULE.md)
 - Auto-detect files: `*selector*.{ts,js}`, `*reducer*.{ts,js}`, `*ducks*.{ts,js}`, `*slice*.{ts,js}`
 - Verify immutable reducers, no side effects, and serializable state
 - Check normalized state structure (byId/allIds) and proper selector memoization
 - Ensure efficient selector patterns (avoid Object.values() without memoization, combine multiple useSelector calls)
-
-Use the rules in the [front-end-performance-state-management](rules/front-end-performance-state-management/RULE.md) to enforce the test quality and bug detection.

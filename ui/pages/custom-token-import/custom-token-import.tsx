@@ -15,14 +15,14 @@ import {
 } from '@metamask/design-system-react';
 import { ERC20, ERC721, ERC1155 } from '@metamask/controller-utils';
 import { NON_EVM_TESTNET_IDS } from '@metamask/multichain-network-controller';
-import { type CaipChainId, type Hex } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { isValidHexAddress } from '../../../shared/lib/hexstring-utils';
 import { addHexPrefix } from '../../../shared/lib/add-hex-prefix';
 
 import { useI18nContext } from '../../hooks/useI18nContext';
 import { Header, Page } from '../../components/multichain/pages/page';
 import {
-  addImportedTokens,
   getTokenStandardAndDetailsByChain,
   importCustomAssetsBatch,
 } from '../../store/actions';
@@ -33,7 +33,6 @@ import {
 import {
   getAllNetworkConfigurationsByCaipChainId,
   getCurrentChainId,
-  getNetworkConfigurationsByChainId,
 } from '../../../shared/lib/selectors/networks';
 import {
   getInternalAccounts,
@@ -125,7 +124,6 @@ export const CustomTokenImportPage = () => {
   const { trackEvent, createEventBuilder } = useAnalytics();
 
   const currentChainId = useSelector(getCurrentChainId) as Hex;
-  const networkConfigurations = useSelector(getNetworkConfigurationsByChainId);
   const allNetworkConfigurations = useSelector(
     getAllNetworkConfigurationsByCaipChainId,
   );
@@ -179,13 +177,6 @@ export const CustomTokenImportPage = () => {
   );
 
   const networkName = selectedNetworkConfig?.name ?? t('currentNetwork');
-  const networkClientId = isEvmChainId(selectedNetwork as CaipChainId | Hex)
-    ? networkConfigurations?.[selectedNetwork as Hex]?.rpcEndpoints?.[
-        networkConfigurations?.[selectedNetwork as Hex]
-          ?.defaultRpcEndpointIndex ?? 0
-      ]?.networkClientId
-    : undefined;
-
   const existingTokens = useMemo(() => {
     const tokens =
       allTokens?.[selectedNetwork]?.[selectedAccount?.address ?? ''] ?? [];
@@ -323,7 +314,6 @@ export const CustomTokenImportPage = () => {
 
       if (isMainnetToken && selectedNetwork !== CHAIN_IDS.MAINNET) {
         setWarning(t('mainnetToken'));
-        return;
       }
 
       const isOwnAccountAddress = internalAccounts.some(
@@ -451,7 +441,6 @@ export const CustomTokenImportPage = () => {
     !addressError &&
     !symbolError &&
     !decimalsError &&
-    !warning &&
     showSymbolAndDecimals &&
     address.length > 0 &&
     symbol.length > 0 &&
@@ -497,22 +486,6 @@ export const CustomTokenImportPage = () => {
     }
     setIsSubmitting(true);
     try {
-      await dispatch(
-        addImportedTokens(
-          [
-            {
-              address,
-              symbol,
-              decimals: parsedDecimals,
-              isERC721: false,
-            },
-          ],
-          networkClientId,
-        ),
-      );
-
-      // Seed AssetsController so the manage-tokens list (customAssets +
-      // assetsInfo) stays in sync with the import.
       if (selectedAccount?.id) {
         const assetId = toAssetId(
           address as Hex,
@@ -569,7 +542,6 @@ export const CustomTokenImportPage = () => {
     isValid,
     name,
     navigate,
-    networkClientId,
     parsedDecimals,
     selectedAccount?.id,
     selectedNetwork,

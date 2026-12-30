@@ -4,8 +4,7 @@ import configureStore from '../../../../store/store';
 import mockState from '../../../../../test/data/mock-state.json';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../../test/lib/i18n-helpers';
-import { useMoneyAccountBalance } from '../../../../hooks/money/useMoneyAccountBalance';
-import type { UseMoneyAccountBalanceResult } from '../../../../hooks/money/useMoneyAccountBalance';
+import { useMoneyDepositApy } from '../../../../hooks/money/useMoneyDepositApy';
 import { useMoneyAnalytics } from '../../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../../hooks/money/useMoneyAnalytics.mock';
 import {
@@ -16,13 +15,8 @@ import {
 } from '../../../../pages/money/constants/money-events';
 import { BalanceProjection } from './balance-projection';
 
-jest.mock('../../../../hooks/money/useMoneyAccountBalance', () => ({
-  useMoneyAccountBalance: jest.fn(),
-}));
-
-jest.mock('../../../../contexts/route-messenger', () => ({
-  RouteMessengerProvider: ({ children }: { children: React.ReactNode }) =>
-    children,
+jest.mock('../../../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: jest.fn(),
 }));
 
 const mockMoneyAnalytics = createMoneyAnalyticsMock();
@@ -30,8 +24,6 @@ jest.mock('../../../../hooks/money/useMoneyAnalytics', () => ({
   useMoneyAnalytics: jest.fn(),
 }));
 const mockUseMoneyAnalytics = jest.mocked(useMoneyAnalytics);
-
-const useMoneyAccountBalanceMock = jest.mocked(useMoneyAccountBalance);
 
 function mockBalance({
   apyDecimal,
@@ -42,11 +34,13 @@ function mockBalance({
   apyPercent: number | undefined;
   isLoading?: boolean;
 }) {
-  useMoneyAccountBalanceMock.mockReturnValue({
+  jest.mocked(useMoneyDepositApy).mockReturnValue({
     apyDecimal,
     apyPercent,
-    vaultApyQuery: { isLoading },
-  } as UseMoneyAccountBalanceResult);
+    apyPercentFormatted:
+      apyPercent === undefined ? undefined : `${apyPercent}%`,
+    isApyLoading: isLoading,
+  });
 }
 
 function renderProjection(amountFiat: string) {

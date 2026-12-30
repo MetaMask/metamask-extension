@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Imbas Kod QR"
   },
-  "about": {
-    "message": "Mengenai"
-  },
   "accessingYourCamera": {
     "message": "Mengakses kamera anda..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Pemasa Logout Automatik (minit)"
-  },
-  "average": {
-    "message": "Purata"
   },
   "back": {
     "message": "Kembali"
@@ -217,9 +211,6 @@
   "gasLimit": {
     "message": "Had Gas"
   },
-  "gasUsed": {
-    "message": "Gas Digunakan"
-  },
   "general": {
     "message": "Am"
   },
@@ -333,9 +324,6 @@
   "newContract": {
     "message": "Kontrak Baru"
   },
-  "newPassword": {
-    "message": "Kata Laluan Baru (min 8 aks)"
-  },
   "next": {
     "message": "Seterusnya"
   },
@@ -387,9 +375,6 @@
   "privateKey": {
     "message": "Kekunci Persendirian",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "Rangkaian Persendirian"
   },
   "readdToken": {
     "message": "Anda boleh tambah token ini kembali pada masa depan dengan pergi ke \"Tambah token\" di dalam menu pilihan akaun anda."
@@ -541,9 +526,6 @@
   },
   "unapproved": {
     "message": "Belum Diluluskan"
-  },
-  "units": {
-    "message": "unit"
   },
   "unknown": {
     "message": "Tidak diketahui"

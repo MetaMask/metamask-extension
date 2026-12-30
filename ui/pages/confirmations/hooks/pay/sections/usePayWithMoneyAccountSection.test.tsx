@@ -9,7 +9,8 @@ import configureStore from '../../../../../store/store';
 import mockState from '../../../../../../test/data/mock-state.json';
 import { useConfirmContext } from '../../../context/confirm';
 import { useMoneyAccountWithdrawableFiat } from '../../../../../hooks/money/useMoneyAccountWithdrawableFiat';
-import { useMoneyVaultApy } from '../../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyAccountLifecycle } from '../../../../../hooks/money/use-money-account-lifecycle';
+import { useMoneyDepositApy } from '../../../../../hooks/money/useMoneyDepositApy';
 import { applyMoneyAccountOverride } from '../../../utils/transaction-pay';
 import { ApyTag } from '../../../components/UI/apy-tag';
 import {
@@ -38,8 +39,11 @@ jest.mock('../../../../../hooks/useI18nContext', () => ({
 jest.mock('../../../../../hooks/money/useMoneyAccountWithdrawableFiat', () => ({
   useMoneyAccountWithdrawableFiat: jest.fn(),
 }));
-jest.mock('../../../../../hooks/money/useMoneyVaultApy', () => ({
-  useMoneyVaultApy: jest.fn(),
+jest.mock('../../../../../hooks/money/use-money-account-lifecycle', () => ({
+  useMoneyAccountLifecycle: jest.fn(),
+}));
+jest.mock('../../../../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: jest.fn(),
 }));
 jest.mock('../../../utils/transaction-pay', () => ({
   applyMoneyAccountOverride: jest.fn(),
@@ -48,16 +52,13 @@ jest.mock('../../../utils/transaction-pay', () => ({
 const MONEY_ACCOUNT_ADDRESS = '0xc4ff9e84b5754570812d891ade0bad3952bb5946';
 
 function mockVaultApy(apyPercent?: number) {
-  jest.mocked(useMoneyVaultApy).mockReturnValue({
+  jest.mocked(useMoneyDepositApy).mockReturnValue({
     apyDecimal: apyPercent === undefined ? undefined : apyPercent / 100,
     apyPercent,
     apyPercentFormatted:
       apyPercent === undefined ? undefined : `${apyPercent}%`,
-    vaultApyQuery: {
-      isError: false,
-      isLoading: false,
-    },
-  } as ReturnType<typeof useMoneyVaultApy>);
+    isApyLoading: false,
+  } as ReturnType<typeof useMoneyDepositApy>);
 }
 
 function mockSelectors({
@@ -81,11 +82,19 @@ function mockSelectors({
 describe('usePayWithMoneyAccountSection', () => {
   const useConfirmContextMock = jest.mocked(useConfirmContext);
   const useCachedBalanceMock = jest.mocked(useMoneyAccountWithdrawableFiat);
+  const useMoneyAccountLifecycleMock = jest.mocked(useMoneyAccountLifecycle);
   const applyMoneyAccountOverrideMock = jest.mocked(applyMoneyAccountOverride);
   const onClose = jest.fn();
 
   beforeEach(() => {
     jest.resetAllMocks();
+
+    useMoneyAccountLifecycleMock.mockReturnValue({
+      lifecycle: undefined,
+      isLifecycleUnavailable: false,
+      isReadOnly: false,
+      isLoading: false,
+    });
 
     useConfirmContextMock.mockReturnValue({
       currentConfirmation: {
@@ -114,6 +123,51 @@ describe('usePayWithMoneyAccountSection', () => {
 
   it('returns null when there is no money account', () => {
     mockSelectors({ primaryMoneyAccount: null });
+
+    const { result } = renderHook(() =>
+      usePayWithMoneyAccountSection({ onClose }),
+    );
+
+    expect(result.current).toBeNull();
+  });
+
+  it('returns null when the Money Account lifecycle is read-only', () => {
+    useMoneyAccountLifecycleMock.mockReturnValue({
+      lifecycle: undefined,
+      isLifecycleUnavailable: false,
+      isReadOnly: true,
+      isLoading: false,
+    });
+
+    const { result } = renderHook(() =>
+      usePayWithMoneyAccountSection({ onClose }),
+    );
+
+    expect(result.current).toBeNull();
+  });
+
+  it('returns null when the Money Account lifecycle is unavailable', () => {
+    useMoneyAccountLifecycleMock.mockReturnValue({
+      lifecycle: undefined,
+      isLifecycleUnavailable: true,
+      isReadOnly: false,
+      isLoading: false,
+    });
+
+    const { result } = renderHook(() =>
+      usePayWithMoneyAccountSection({ onClose }),
+    );
+
+    expect(result.current).toBeNull();
+  });
+
+  it('returns null while the Money Account lifecycle is loading', () => {
+    useMoneyAccountLifecycleMock.mockReturnValue({
+      lifecycle: undefined,
+      isLifecycleUnavailable: false,
+      isReadOnly: false,
+      isLoading: true,
+    });
 
     const { result } = renderHook(() =>
       usePayWithMoneyAccountSection({ onClose }),
@@ -249,7 +303,7 @@ describe('usePayWithMoneyAccountSection', () => {
     it('skips the vault APY request outside perps withdraw', () => {
       renderHook(() => usePayWithMoneyAccountSection({ onClose }));
 
-      expect(useMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+      expect(useMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
     });
 
     it('shows the vault APY tag on perps withdraw when the rate is known', () => {
@@ -265,7 +319,7 @@ describe('usePayWithMoneyAccountSection', () => {
         usePayWithMoneyAccountSection({ onClose }),
       );
 
-      expect(useMoneyVaultApy).toHaveBeenCalledWith({ enabled: true });
+      expect(useMoneyDepositApy).toHaveBeenCalledWith({ enabled: true });
       const tag = result.current?.rows[0].tagRenderers?.[0]?.();
       expect(isValidElement(tag) ? tag.type : undefined).toBe(ApyTag);
       expect(isValidElement(tag) ? tag.props : undefined).toStrictEqual({
@@ -308,7 +362,7 @@ describe('usePayWithMoneyAccountSection', () => {
           usePayWithMoneyAccountSection({ onClose }),
         );
 
-        expect(useMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+        expect(useMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
         const tags =
           result.current?.rows[0].tagRenderers?.map((render) => render()) ?? [];
         expect(

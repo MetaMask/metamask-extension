@@ -5,6 +5,13 @@ import {
   TOP_ASSETS_API_MOCK_RESULT,
 } from '../../../../data/mock-data';
 import { mockMultiNetworkBalancePolling } from '../../../mock-balance-polling/mock-balance-polling';
+import {
+  gasPrices,
+  priceV3Spot,
+  suggestedGasFees,
+  swapsFeatureFlags,
+  swapsTokens,
+} from '../../../mock-response-data/api-responses';
 
 // Simplified ETH->DAI trade mock with only essential data for ledger swap test
 const LEDGER_SWAP_ETH_DAI_TRADES_MOCK = [
@@ -228,12 +235,7 @@ async function mockSwapNetworkInfo(mockServer: MockttpServer) {
 // Mock price APIs - essential for swap page to load
 async function mockPriceAPIs(mockServer: MockttpServer) {
   // Mock empty spot prices for mainnet
-  await mockServer
-    .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {},
-    }));
+  await priceV3Spot.mockRaw(mockServer, {});
 
   // Mock historical prices for ETH (0x000...000)
   await mockServer
@@ -255,14 +257,6 @@ async function mockPriceAPIs(mockServer: MockttpServer) {
       json: {},
     }));
 
-  // Generic spot-prices with query params
-  await mockServer
-    .forGet(/https:\/\/price\.api\.cx\.metamask\.io\/v3\/spot-prices\?.*/u)
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {},
-    }));
-
   // Generic historical prices for any token
   await mockServer
     .forGet(
@@ -276,72 +270,62 @@ async function mockPriceAPIs(mockServer: MockttpServer) {
 
 // Mock swap feature flags API
 async function mockSwapFeatureFlags(mockServer: MockttpServer) {
-  return await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/featureFlags')
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        ethereum: {
-          mobileActive: true,
-          extensionActive: true,
-          smartTransactions: {
-            expectedDeadline: 45,
-            maxDeadline: 150,
-            returnTxHashAsap: false,
-          },
-        },
-        smartTransactions: {
-          expectedDeadline: 45,
-          maxDeadline: 150,
-          returnTxHashAsap: false,
-        },
+  return await swapsFeatureFlags.mockRaw(mockServer, {
+    ethereum: {
+      mobileActive: true,
+      extensionActive: true,
+      smartTransactions: {
+        expectedDeadline: 45,
+        maxDeadline: 150,
+        returnTxHashAsap: false,
       },
-    }));
+    },
+    smartTransactions: {
+      expectedDeadline: 45,
+      maxDeadline: 150,
+      returnTxHashAsap: false,
+    },
+  });
 }
 
 // Mock swap tokens API
 async function mockSwapTokens(mockServer: MockttpServer) {
-  return await mockServer
-    .forGet('https://bridge.api.cx.metamask.io/networks/1/tokens')
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: [
-        {
-          symbol: 'ETH',
-          name: 'Ether',
-          address: '0x0000000000000000000000000000000000000000',
-          decimals: 18,
-          iconUrl:
-            'https://raw.githubusercontent.com/MetaMask/contract-metadata/master/images/eth_28.png',
-          aggregators: [
-            'metamask',
-            'aave',
-            'coinGecko',
-            'oneInch',
-            'pmm',
-            'zerion',
-          ],
-          occurrences: 6,
-        },
-        {
-          symbol: 'DAI',
-          name: 'Dai Stablecoin',
-          address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
-          decimals: 18,
-          iconUrl:
-            'https://raw.githubusercontent.com/MetaMask/contract-metadata/master/images/dai.svg',
-          aggregators: [
-            'metamask',
-            'aave',
-            'coinGecko',
-            'oneInch',
-            'pmm',
-            'zerion',
-          ],
-          occurrences: 6,
-        },
+  return await swapsTokens.mockRaw(mockServer, [
+    {
+      symbol: 'ETH',
+      name: 'Ether',
+      address: '0x0000000000000000000000000000000000000000',
+      decimals: 18,
+      iconUrl:
+        'https://raw.githubusercontent.com/MetaMask/contract-metadata/master/images/eth_28.png',
+      aggregators: [
+        'metamask',
+        'aave',
+        'coinGecko',
+        'oneInch',
+        'pmm',
+        'zerion',
       ],
-    }));
+      occurrences: 6,
+    },
+    {
+      symbol: 'DAI',
+      name: 'Dai Stablecoin',
+      address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+      decimals: 18,
+      iconUrl:
+        'https://raw.githubusercontent.com/MetaMask/contract-metadata/master/images/dai.svg',
+      aggregators: [
+        'metamask',
+        'aave',
+        'coinGecko',
+        'oneInch',
+        'pmm',
+        'zerion',
+      ],
+      occurrences: 6,
+    },
+  ]);
 }
 
 // Mock swap top assets API
@@ -366,48 +350,44 @@ async function mockSwapAggregatorMetadata(mockServer: MockttpServer) {
 
 // Mock swap gas prices API
 async function mockSwapGasPrices(mockServer: MockttpServer) {
-  return await mockServer
-    .forGet('https://gas.api.cx.metamask.io/networks/1/gasPrices')
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: GAS_PRICE_API_MOCK_RESULT,
-    }));
+  return await gasPrices.mock(mockServer, GAS_PRICE_API_MOCK_RESULT, {
+    chainId: 1,
+  });
 }
 
 // Mock suggested gas fees API for chainId 1337 (localhost)
 async function mockSuggestedGasFees(mockServer: MockttpServer) {
-  return await mockServer
-    .forGet('https://gas.api.cx.metamask.io/networks/1337/suggestedGasFees')
-    .thenCallback(() => ({
-      statusCode: 200,
-      json: {
-        low: {
-          suggestedMaxPriorityFeePerGas: '1',
-          suggestedMaxFeePerGas: '20',
-          minWaitTimeEstimate: 15000,
-          maxWaitTimeEstimate: 30000,
-        },
-        medium: {
-          suggestedMaxPriorityFeePerGas: '1.5',
-          suggestedMaxFeePerGas: '25',
-          minWaitTimeEstimate: 15000,
-          maxWaitTimeEstimate: 30000,
-        },
-        high: {
-          suggestedMaxPriorityFeePerGas: '2',
-          suggestedMaxFeePerGas: '30',
-          minWaitTimeEstimate: 15000,
-          maxWaitTimeEstimate: 30000,
-        },
-        estimatedBaseFee: '18',
-        networkCongestion: 0.5,
-        latestPriorityFeeRange: ['1', '2'],
-        historicalPriorityFeeRange: ['1', '3'],
-        historicalBaseFeeRange: ['15', '25'],
-        priorityFeeTrend: 'stable',
-        baseFeeTrend: 'stable',
+  return await suggestedGasFees.mock(
+    mockServer,
+    {
+      low: {
+        suggestedMaxPriorityFeePerGas: '1',
+        suggestedMaxFeePerGas: '20',
+        minWaitTimeEstimate: 15000,
+        maxWaitTimeEstimate: 30000,
       },
-    }));
+      medium: {
+        suggestedMaxPriorityFeePerGas: '1.5',
+        suggestedMaxFeePerGas: '25',
+        minWaitTimeEstimate: 15000,
+        maxWaitTimeEstimate: 30000,
+      },
+      high: {
+        suggestedMaxPriorityFeePerGas: '2',
+        suggestedMaxFeePerGas: '30',
+        minWaitTimeEstimate: 15000,
+        maxWaitTimeEstimate: 30000,
+      },
+      estimatedBaseFee: '18',
+      networkCongestion: 0.5,
+      latestPriorityFeeRange: ['1', '2'],
+      historicalPriorityFeeRange: ['1', '3'],
+      historicalBaseFeeRange: ['15', '25'],
+      priorityFeeTrend: 'stable',
+      baseFeeTrend: 'stable',
+    },
+    { chainId: 1337 },
+  );
 }
 
 async function mockLedgerTransactionRequestsBase(mockServer: MockttpServer) {

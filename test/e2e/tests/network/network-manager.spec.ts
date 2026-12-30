@@ -16,6 +16,13 @@ import TokensTab from '../../page-objects/pages/home/tokens-tab';
 import TestDapp from '../../page-objects/pages/test-dapp';
 import AddNetworkConfirmation from '../../page-objects/pages/confirmations/add-network-confirmations';
 import { getMockAssetsPrice } from '../tokens/utils/mocks';
+import {
+  accountsSupportedNetworksV2,
+  clientConfigNetworks,
+  priceV1ExchangeRates,
+  priceV3Spot,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 const MUSD_ADDRESS = '0xacA92E438df0B2401fF60dA7E4337B687a2435DA';
 const MUSD_MAINNET_ASSET_ID = `eip155:1/erc20:${MUSD_ADDRESS}`;
@@ -26,8 +33,6 @@ const MUSD_LINEA_ASSET_ID = `eip155:59144/erc20:${MUSD_ADDRESS}`;
 const FAKE_CONFIG_REGISTRY_CAIP_CHAIN_ID = 'eip155:4294967294';
 const FAKE_CONFIG_REGISTRY_HEX_CHAIN_ID = '0xfffffffe';
 const FAKE_CONFIG_REGISTRY_NETWORK_NAME = 'New Fake Network';
-const CONFIG_REGISTRY_API_URL =
-  'https://client-config.api.cx.metamask.io/v1/config/networks';
 
 // Config Registry makes the network picker show the new network before the asynchronous
 // NetworkEnablementController handler has processed NetworkController:networkAdded.
@@ -55,8 +60,8 @@ async function mockConfigRegistryWithAutoEnabledFakeNetwork(
     // Hold the registry response until the test has established its Localhost-only
     // starting state. Otherwise the fake network can be auto-added while login is
     // still loading.
-    await mockServer
-      .forGet(CONFIG_REGISTRY_API_URL)
+    await clientConfigNetworks
+      .rule(mockServer)
       .always()
       .thenCallback(async () => {
         await responseReady;
@@ -178,8 +183,8 @@ function buildTokenFilterFixtures() {
 
 async function mockLineaAndMusd(mockServer: Mockttp) {
   return [
-    await mockServer
-      .forGet('https://price.api.cx.metamask.io/v3/spot-prices')
+    await priceV3Spot
+      .rule(mockServer)
       .always()
       .thenCallback(() => ({
         statusCode: 200,
@@ -208,8 +213,8 @@ async function mockLineaAndMusd(mockServer: Mockttp) {
           },
         },
       })),
-    await mockServer
-      .forGet('https://price.api.cx.metamask.io/v1/exchange-rates')
+    await priceV1ExchangeRates
+      .rule(mockServer)
       .always()
       .thenCallback(() => ({
         statusCode: 200,
@@ -228,15 +233,12 @@ async function mockLineaAndMusd(mockServer: Mockttp) {
           },
         },
       })),
-    await mockServer
-      .forGet('https://accounts.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, {
-        fullSupport: [],
-        partialSupport: [],
-      }),
-    await mockServer
-      .forGet(/https:\/\/tokens\.api\.cx\.metamask\.io\/v3\/assets/u)
+    await accountsSupportedNetworksV2.rule(mockServer).always().thenJson(200, {
+      fullSupport: [],
+      partialSupport: [],
+    }),
+    await tokensV3Assets
+      .rule(mockServer)
       .always()
       .thenCallback((request) => {
         const url = new URL(request.url);

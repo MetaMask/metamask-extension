@@ -20,7 +20,12 @@ type ManifestType = {
    */
   key?: string;
 };
-let manifest: ManifestType;
+const manifests = new Map<string, ManifestType>();
+
+// The A/B pilot loads each build from its own directory, picked per session.
+function getActiveFolder(): string {
+  return process.env.BENCHMARK_EXTENSION_DIR || folder;
+}
 
 function parseIntOrUndefined(value: string | undefined): number | undefined {
   return value ? parseInt(value, 10) : undefined;
@@ -41,12 +46,13 @@ export async function setManifestFlags(flags: ManifestFlags = {}) {
     const additionalManifestFlags = await fetchManifestFlagsFromPRAndGit();
     merge(flags, additionalManifestFlags);
 
-    // Set `flags.sentry.forceEnable` to true by default
+    // Forks might not receive `SENTRY_DSN_PERFORMANCE`, so skip
+    // performance tracing unless the CI DSN is actually present.
     if (flags.sentry === undefined) {
       flags.sentry = {};
     }
     if (flags.sentry.forceEnable === undefined) {
-      flags.sentry.forceEnable = true;
+      flags.sentry.forceEnable = Boolean(process.env.SENTRY_DSN_PERFORMANCE);
     }
   }
 
@@ -55,7 +61,8 @@ export async function setManifestFlags(flags: ManifestFlags = {}) {
     ...flags.testing,
   };
 
-  readManifest();
+  const activeFolder = getActiveFolder();
+  const manifest = readManifest(activeFolder);
 
   manifest._flags = flags;
 
@@ -72,21 +79,22 @@ export async function setManifestFlags(flags: ManifestFlags = {}) {
   }
 
   fs.writeFileSync(
-    `${folder}/manifest.json`,
+    `${activeFolder}/manifest.json`,
     JSON.stringify(manifest, null, 2),
   );
 }
 
 export function getManifestVersion(): number {
-  readManifest();
-
-  return parseInt(manifest.manifest_version, 10);
+  return parseInt(readManifest(getActiveFolder()).manifest_version, 10);
 }
 
-function readManifest() {
+function readManifest(manifestFolder: string): ManifestType {
+  let manifest = manifests.get(manifestFolder);
   if (!manifest) {
     manifest = JSON.parse(
-      fs.readFileSync(`${folder}/manifest.json`).toString(),
-    );
+      fs.readFileSync(`${manifestFolder}/manifest.json`).toString(),
+    ) as ManifestType;
+    manifests.set(manifestFolder, manifest);
   }
+  return manifest;
 }

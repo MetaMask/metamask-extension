@@ -7,8 +7,9 @@ module.exports = {
     '<rootDir>/ui/**/*.(js|ts|tsx)',
   ],
   coverageDirectory: './coverage/integration',
-  coveragePathIgnorePatterns: ['.stories.*', '.snap', '.test.(js|ts|tsx)'],
+  coveragePathIgnorePatterns: ['.snap', '.test.(js|ts|tsx)'],
   coverageReporters: ['html', 'json'],
+  modulePathIgnorePatterns: ['<rootDir>/development/.webpack/'],
   maxWorkers: '50%',
   moduleNameMapper: {
     // Stub @metamask/perps-controller so integration suites can resolve it

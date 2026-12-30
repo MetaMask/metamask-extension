@@ -8,6 +8,8 @@ import {
   permitNFTSignatureMsg,
   permitSignatureMsg,
   permitSignatureMsgWithUnsignedFields,
+  permitWitnessTransferFromSignatureMsg,
+  permitWitnessTransferFromWithTokenIdSignatureMsg,
 } from '../../../../../../../../../test/data/confirmations/typed_sign';
 import { memoizedGetTokenStandardAndDetails } from '../../../../../../utils/token';
 import { enLocale as messages } from '../../../../../../../../../test/lib/i18n-helpers';
@@ -87,5 +89,40 @@ describe('PermitSimulation', () => {
       expect(screen.getByText('#3606393')).toBeInTheDocument();
     });
     expect(container).toMatchSnapshot();
+  });
+
+  it('renders the permitted token amount for a PermitWitnessTransferFrom', async () => {
+    const state = getMockTypedSignConfirmStateForRequest(
+      permitWitnessTransferFromSignatureMsg,
+    );
+    const mockStore = configureMockStore([])(state);
+
+    renderWithConfirmContextProvider(<PermitSimulation />, mockStore);
+
+    // `permitted.amount` is 3000 raw units, shown with the 2 decimals the
+    // mocked token lookup returns. The message has no top-level `value`.
+    await waitFor(() => {
+      expect(screen.getByText('30')).toBeInTheDocument();
+    });
+  });
+
+  it('labels a Permit2 transfer with a tokenId field as a spending cap, not an NFT approval', async () => {
+    const state = getMockTypedSignConfirmStateForRequest(
+      permitWitnessTransferFromWithTokenIdSignatureMsg,
+    );
+    const mockStore = configureMockStore([])(state);
+
+    renderWithConfirmContextProvider(<PermitSimulation />, mockStore);
+
+    await waitFor(() => {
+      expect(screen.getByText('30')).toBeInTheDocument();
+    });
+    expect(screen.getByText(messages.spendingCap.message)).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.permitSimulationDetailInfo.message),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(messages.simulationApproveHeading.message),
+    ).not.toBeInTheDocument();
   });
 });

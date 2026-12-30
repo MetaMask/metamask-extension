@@ -88,6 +88,7 @@ export type MfaKitErrorCode =
   | 'flow_in_progress'
   | 'passkey_unsupported'
   | 'passkey_ceremony_cancelled'
+  | 'passkey_already_exists'
   | 'invalid_request'
   | 'email_already_enrolled'
   | 'totp_already_enrolled';
@@ -260,12 +261,19 @@ export interface MfaFlowState {
   busy: boolean;
   /** Code of an error to show on the current screen. */
   error?: MfaFlowErrorCode;
-  /** A new code was sent without the user asking (expired flow). */
+  /** A new email code was sent after the user asked for one. */
   codeResent?: boolean;
   /** When the next code may be requested. */
   resendAvailableAt?: number;
   /** Setup progress: the method being set up, out of all set up in the flow. */
   progress: { current: number; total: number };
+  /**
+   * A screen of this flow is behind the current one, so `back` returns to it:
+   * a setup code's setup, or the picker a verification code was chosen from.
+   * Otherwise, or when absent as in a state built outside the engine,
+   * leaving the screen cancels the flow.
+   */
+  canGoBack?: boolean;
 }
 
 export type MfaFlowAction =
@@ -273,7 +281,7 @@ export type MfaFlowAction =
   | { type: 'choose'; method: MfaMethod }
   | { type: 'submitEmail'; email: string }
   | { type: 'submitCode'; code: string }
-  | { type: 'resend'; trigger?: 'user' | 'auto' }
+  | { type: 'resend' }
   | { type: 'retry' }
   | { type: 'errorCtaClicked'; cta: MfaErrorCta }
   | { type: 'dismiss' }

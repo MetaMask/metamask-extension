@@ -1,5 +1,8 @@
 import { act } from '@testing-library/react';
-import type { MultichainNetworkConfiguration } from '@metamask/multichain-network-controller';
+import {
+  NON_EVM_TESTNET_IDS,
+  type MultichainNetworkConfiguration,
+} from '@metamask/multichain-network-controller';
 import { renderHookWithProvider } from '../../../../../../test/lib/render-helpers-navigate';
 import mockState from '../../../../../../test/data/mock-state.json';
 import * as actions from '../../../../../store/actions';
@@ -56,6 +59,49 @@ describe('useHomeNetworkFilter', () => {
 
       expect(setEnabledAllPopularNetworksSpy).toHaveBeenCalledTimes(1);
       expect(setActiveNetworkSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('defaultNetworks for an EVM-only account group', () => {
+    const LEDGER_GROUP =
+      'keyring:Ledger Hardware/0xc42edfcc21ed14dda456aa0756c153f7985d8813';
+
+    it('lists non-EVM mainnets as disabled and omits non-EVM testnets', () => {
+      const buildNetwork = (chainId: string) =>
+        ({
+          chainId,
+          name: chainId,
+          isEvm: false,
+          nativeCurrency: `${chainId}/slip44:0`,
+        }) as unknown as MultichainNetworkConfiguration;
+      const state = {
+        ...mockState,
+        metamask: {
+          ...mockState.metamask,
+          useExternalServices: true,
+          accountTree: {
+            ...mockState.metamask.accountTree,
+            selectedAccountGroup: LEDGER_GROUP,
+          },
+          multichainNetworkConfigurationsByChainId: {
+            ...mockState.metamask.multichainNetworkConfigurationsByChainId,
+            ...Object.fromEntries(
+              NON_EVM_TESTNET_IDS.map((id) => [id, buildNetwork(id)]),
+            ),
+          },
+        },
+      };
+
+      const { result } = renderHookWithProvider(
+        () => useHomeNetworkFilter(),
+        state,
+      );
+
+      const chainIds = result.current.defaultNetworks.map(getSelectableChainId);
+      expect(chainIds).toContain('solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp');
+      for (const testnetId of NON_EVM_TESTNET_IDS) {
+        expect(chainIds).not.toContain(testnetId);
+      }
     });
   });
 

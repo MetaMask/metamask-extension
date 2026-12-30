@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"
   },
-  "about": {
-    "message": "ಕುರಿತು"
-  },
   "accessingYourCamera": {
     "message": "ನಿಮ್ಮ ಕ್ಯಾಮರಾವನ್ನು ಪ್ರವೇಶಿಸಲಾಗುತ್ತಿದೆ..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "ಸ್ವಯಂ-ಲಾಗ್ಔಟ್‌ ಟೈಮರ್ (ನಿಮಿಷಗಳು)"
-  },
-  "average": {
-    "message": "ಸರಾಸರಿ"
   },
   "back": {
     "message": "ಹಿಂದೆ"
@@ -220,9 +214,6 @@
   "gasLimit": {
     "message": "ಗ್ಯಾಸ್ ಮಿತಿ"
   },
-  "gasUsed": {
-    "message": "ಗ್ಯಾಸ್ ಬಳಸಲಾಗಿದೆ"
-  },
   "general": {
     "message": "ಸಾಮಾನ್ಯ"
   },
@@ -346,9 +337,6 @@
   "newContract": {
     "message": "ಹೊಸ ಒಪ್ಪಂದ"
   },
-  "newPassword": {
-    "message": "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ (ಕನಿಷ್ಟ 8 ಅಕ್ಷರಗಳು)"
-  },
   "next": {
     "message": "ಮುಂದೆ"
   },
@@ -403,9 +391,6 @@
   "privateKey": {
     "message": "ಖಾಸಗಿ ಕೀ",
     "description": "select this type of file to use to import an account"
-  },
-  "privateNetwork": {
-    "message": "ಖಾಸಗಿ ನೆಟ್‌ವರ್ಕ್"
   },
   "readdToken": {
     "message": "ನಿಮ್ಮ ಖಾತೆಗಳ ಆಯ್ಕೆಗಳ ಮೆನುವಿನಲ್ಲಿ \"ಟೋಕನ್ ಸೇರಿಸು\" ಗೆ ಹೋಗುವ ಮೂಲಕ ನೀವು ಈ ಟೋಕನ್ ಅನ್ನು ಭವಿಷ್ಯದಲ್ಲಿ ಮರಳಿ ಸೇರಿಸಬಹುದು."
@@ -560,9 +545,6 @@
   },
   "unapproved": {
     "message": "ಅನುಮೋದಿಸದಿರುವುದು"
-  },
-  "units": {
-    "message": "ಘಟಕಗಳು"
   },
   "unknown": {
     "message": "ಅಪರಿಚಿತ"

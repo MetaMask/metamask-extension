@@ -3,7 +3,7 @@ import {
   MultichainRoutingServiceMessenger,
 } from '@metamask/snaps-controllers';
 import { isSnapKeyring } from '@metamask/eth-snap-keyring/v2';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { MultichainRoutingServiceInitMessenger } from '../messengers/snaps';
 import { MessengerClientInitFunction } from '../types';
 

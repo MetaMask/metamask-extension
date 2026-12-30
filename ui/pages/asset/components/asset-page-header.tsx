@@ -14,6 +14,8 @@ import {
   TextColor,
   TextVariant,
   HeaderSubpage,
+  toast,
+  ToastSeverity,
 } from '@metamask/design-system-react';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard';
 import { useI18nContext } from '../../../hooks/useI18nContext';
@@ -88,6 +90,23 @@ const AssetPageHeaderSubtitle = ({
   // useCopyToClipboard analysis: Copies a public token contract address
   const [copied, handleCopy] = useCopyToClipboard();
 
+  const copyAddress = async () => {
+    if (!address) {
+      return;
+    }
+    const copiedToClipboard = await handleCopy(address);
+    if (copiedToClipboard) {
+      toast({
+        title: t('tokenContractAddressCopiedToastTitle'),
+        description: t('tokenContractAddressCopiedToastDescription'),
+        severity: ToastSeverity.Success,
+        hasNoTimeout: false,
+        showCloseButton: false,
+        'data-testid': 'copy-address-guard-toast',
+      });
+    }
+  };
+
   return (
     <div
       className="flex w-full min-w-0 items-center gap-1"
@@ -108,7 +127,7 @@ const AssetPageHeaderSubtitle = ({
       {address ? (
         <button
           type="button"
-          onClick={() => handleCopy(address)}
+          onClick={copyAddress}
           aria-label={
             copied ? t('tokenContractAddressCopied') : t('copyToClipboard')
           }
@@ -117,7 +136,7 @@ const AssetPageHeaderSubtitle = ({
             // in every state, so hover and copy don't move the row.
             'inline-flex h-6 items-center gap-1 rounded-lg border-0 px-2 py-1',
             copied
-              ? 'max-w-full min-w-0 bg-success-muted'
+              ? 'min-w-0 max-w-full bg-success-muted'
               : 'shrink-0 bg-transparent hover:bg-hover active:bg-pressed',
           )}
           data-testid="asset-page-header-address"

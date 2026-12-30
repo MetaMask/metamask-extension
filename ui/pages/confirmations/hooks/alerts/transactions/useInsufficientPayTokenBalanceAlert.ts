@@ -4,7 +4,7 @@ import { BigNumber } from 'bignumber.js';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
 import type { TransactionMeta } from '@metamask/transaction-controller';
 import { PaymentOverride } from '@metamask/transaction-pay-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { Alert } from '../../../../../ducks/confirm-alerts/confirm-alerts';
 import { Severity } from '../../../../../helpers/constants/design-system';
 import { RowAlertKey } from '../../../../../components/app/confirm/info/row/constants';
@@ -23,6 +23,7 @@ import { getInternalAccountByAddress } from '../../../../../selectors/accounts';
 import { isHardwareAccount } from '../../../../../components/app/rewards/utils/isHardwareAccount';
 import { useTransactionPayingAccount } from '../../transactions/useTransactionPayingAccount';
 import { useTransactionPayToken } from '../../pay/useTransactionPayToken';
+import { decodePaymentTokenAssetId } from '../../../../../../shared/lib/transaction/pay-token';
 import { usePayTokenAccountBalance } from '../../pay/usePayTokenAccountBalance';
 import { useIsFundingAccountBalanceSettling } from '../../pay/useIsFundingAccountBalanceSettling';
 import { useTransactionPayWithdraw } from '../../pay/useTransactionPayWithdraw';
@@ -45,6 +46,10 @@ export function useInsufficientPayTokenBalanceAlert({
   const t = useI18nContext();
   const { currentConfirmation } = useConfirmContext<TransactionMeta>();
   const { payToken } = useTransactionPayToken();
+  const payTokenAsset = useMemo(
+    () => decodePaymentTokenAssetId(payToken),
+    [payToken],
+  );
   const requiredTokens = useTransactionPayRequiredTokens();
   const totals = useTransactionPayTotals();
   const isLoading = useIsTransactionPayLoading();
@@ -72,7 +77,7 @@ export function useInsufficientPayTokenBalanceAlert({
   const sourceChainId = (
     isPostQuote
       ? (currentConfirmation?.chainId ?? '0x0')
-      : (payToken?.chainId ?? '0x0')
+      : (payTokenAsset?.chainId ?? '0x0')
   ) as Hex;
 
   const networkConfigurationsByChainId = useSelector(
@@ -117,9 +122,10 @@ export function useInsufficientPayTokenBalanceAlert({
   const isPayTokenNative =
     !isPostQuote &&
     Boolean(
-      payToken &&
-      payToken.address.toLowerCase() === nativeTokenAddress.toLowerCase() &&
-      payToken.chainId === sourceChainId,
+      payTokenAsset &&
+      payTokenAsset.address.toLowerCase() ===
+        nativeTokenAddress.toLowerCase() &&
+      payTokenAsset.chainId === sourceChainId,
     );
 
   // Live funding-account balance (USD already reconciles snapshot vs live

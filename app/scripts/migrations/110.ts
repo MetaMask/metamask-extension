@@ -1,6 +1,6 @@
 import { cloneDeep, isObject } from 'lodash';
 import { NetworkType } from '@metamask/controller-utils';
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { NetworkStatus } from '@metamask/network-controller';
 import {
   CHAIN_IDS,

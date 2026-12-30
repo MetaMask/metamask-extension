@@ -170,24 +170,6 @@ export const getIsChainlistV2Enabled = createSelector(
 );
 
 /**
- * Get the state of the `extensionUxFullscreenRedesign` remote feature flag.
- * LaunchDarkly key: `extension-ux-fullscreen-redesign`.
- *
- * When enabled, wide viewports use the fullscreen design (side nav).
- *
- * @param _state - The MetaMask state object
- * @returns boolean - True if the feature is enabled, false otherwise.
- */
-export const getIsFullscreenRedesignEnabled = createSelector(
-  getRemoteFeatureFlags,
-  (remoteFeatureFlags) =>
-    getBooleanFeatureFlag(
-      remoteFeatureFlags.extensionUxFullscreenRedesign,
-      false,
-    ),
-);
-
-/**
  * Get the state of the `extensionTrustAndSecurityTdp` remote feature flag.
  * LD key: `extension-trust-and-security-tdp` (camelCased in extension state).
  *
@@ -251,4 +233,23 @@ export const getIsAdvancedChartsThemingEnabled = createSelector(
       remoteFeatureFlags[TOKEN_DETAILS_ADVANCED_CHARTS_THEMING_FLAG];
     return getBooleanFeatureFlag(rawFlagValue, false);
   },
+);
+
+export const CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME = 'coreUxBalanceBreakdown';
+
+/**
+ * Selects whether the homepage balance breakdown is enabled: the hero total
+ * and 24h change across products, the per-product rows under the coin
+ * buttons, and the removal of the standalone Money card.
+ *
+ * @param state - The MetaMask state object.
+ * @returns Whether the homepage balance breakdown is enabled.
+ */
+export const selectCoreUxBalanceBreakdownEnabled = createSelector(
+  getRemoteFeatureFlags,
+  (remoteFeatureFlags) =>
+    getBooleanFeatureFlag(
+      remoteFeatureFlags?.[CORE_UX_BALANCE_BREAKDOWN_FLAG_NAME],
+      false,
+    ),
 );

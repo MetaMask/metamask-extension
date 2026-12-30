@@ -17,6 +17,7 @@ import {
   getDefaultHomeActiveTabName,
   getEnabledChainIds,
   getIsDefiPositionsEnabled,
+  getUseExternalServices,
 } from '../../../selectors';
 import {
   detectNfts,
@@ -36,6 +37,8 @@ export type AccountOverviewTabsProps = AccountOverviewCommonProps & {
   showNfts?: boolean;
   showDefi?: boolean;
 };
+
+export const ACCOUNT_OVERVIEW_TOKENS_TAB_ID = 'account-overview-tokens-tab';
 
 export const AccountOverviewTabs = ({
   showTokens = true,
@@ -63,6 +66,7 @@ export const AccountOverviewTabs = ({
   const dispatch = useDispatch();
   const selectedChainIds = useSelector(getEnabledChainIds);
   const defiPositionsEnabled = useSelector(getIsDefiPositionsEnabled);
+  const useExternalServices = useSelector(getUseExternalServices);
   const { isWideLayout } = useAppLayout();
 
   useEffect(() => {
@@ -130,6 +134,7 @@ export const AccountOverviewTabs = ({
       >
         {showTokens && (
           <Tab
+            id={ACCOUNT_OVERVIEW_TOKENS_TAB_ID}
             name={t('tokens')}
             tabKey={AccountOverviewTabKey.Tokens}
             data-testid="account-overview__asset-tab"
@@ -145,7 +150,7 @@ export const AccountOverviewTabs = ({
           </Tab>
         )}
 
-        {showDefi && defiPositionsEnabled && (
+        {showDefi && defiPositionsEnabled && useExternalServices && (
           <Tab
             name={t('defi')}
             tabKey={AccountOverviewTabKey.DeFi}

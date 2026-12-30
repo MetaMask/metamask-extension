@@ -13,6 +13,10 @@ import {
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { formatUnits } from '../../../../shared/lib/unit';
 import {
+  priceV1ExchangeRates,
+  priceV3Spot,
+} from '../../mock-response-data/api-responses';
+import {
   MOCK_ETH_OPEN_LONG_FILL,
   MOCK_ETH_LIMIT_ORDER,
   MOCK_ETH_FUNDING,
@@ -340,8 +344,8 @@ async function mockArbitrumGasData(server: Mockttp): Promise<void> {
 }
 
 async function mockArbitrumUsdcPriceData(server: Mockttp): Promise<void> {
-  await server
-    .forGet(`${PRICE_API_BASE_URL}/v1/exchange-rates`)
+  await priceV1ExchangeRates
+    .rule(server)
     .always()
     .thenCallback(() => ({
       statusCode: 200,
@@ -361,8 +365,8 @@ async function mockArbitrumUsdcPriceData(server: Mockttp): Promise<void> {
       },
     }));
 
-  await server
-    .forGet(`${PRICE_API_BASE_URL}/v3/spot-prices`)
+  await priceV3Spot
+    .rule(server)
     .always()
     .thenCallback((request) => {
       const url = new URL(request.url);
@@ -681,36 +685,6 @@ export function getPerpsConfigEligibleWithArbitrumUsdc(title?: string) {
       })
       .withRemoteFeatureFlagController({
         remoteFeatureFlags: PERPS_WITHDRAW_CONFIRMATION_FLAG.remoteFeatureFlags,
-      })
-      .withTokensController({
-        allTokens: {
-          [CHAIN_IDS.MAINNET]: {
-            [DEFAULT_FIXTURE_ACCOUNT_LOWERCASE]: [
-              {
-                address: MAINNET_MUSD_ADDRESS,
-                symbol: 'mUSD',
-                image: `https://static.cx.metamask.io/api/v1/tokenIcons/1/${MAINNET_MUSD_ADDRESS.toLowerCase()}.png`,
-                isERC721: false,
-                decimals: MAINNET_MUSD_DECIMALS,
-                aggregators: ['metamask'],
-                name: 'MetaMask USD',
-              },
-            ],
-          },
-          [CHAIN_IDS.ARBITRUM]: {
-            [DEFAULT_FIXTURE_ACCOUNT_LOWERCASE]: [
-              {
-                address: ARBITRUM_USDC_ADDRESS,
-                symbol: 'USDC',
-                image: `https://static.cx.metamask.io/api/v1/tokenIcons/42161/${ARBITRUM_USDC_ADDRESS.toLowerCase()}.png`,
-                isERC721: false,
-                decimals: 6,
-                aggregators: ['metamask'],
-                name: 'USD Coin',
-              },
-            ],
-          },
-        },
       })
       .withAssetsController({
         customAssets: {

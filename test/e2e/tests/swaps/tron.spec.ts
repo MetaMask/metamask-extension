@@ -1,6 +1,10 @@
 import { Suite } from 'mocha';
 import FixtureBuilderV2 from '../../fixtures/fixture-builder-v2';
 import { Driver } from '../../webdriver/driver';
+import {
+  createSwap,
+  selectDestinationToken,
+} from '../../page-objects/flows/bridge.flow';
 import { login } from '../../page-objects/flows/login.flow';
 import { switchToNetworkFromNetworkSelect } from '../../page-objects/flows/network.flow';
 import HomePage from '../../page-objects/pages/home/homepage';
@@ -31,9 +35,10 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
-        await swapPage.createSwap({
+        await createSwap(driver, {
           amount: 1,
           swapTo: 'USDT',
           swapFrom: 'TRX',
@@ -67,9 +72,10 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
-        await swapPage.createSwap({
+        await createSwap(driver, {
           amount: 1,
           swapTo: 'USDT',
           swapFrom: 'TRX',
@@ -97,9 +103,10 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
-        await swapPage.createSwap({
+        await createSwap(driver, {
           amount: 1,
           swapTo: 'USDT',
           swapFrom: 'TRX',
@@ -107,7 +114,7 @@ describe('Swap on Tron', function (this: Suite) {
         });
 
         // Verify no quotes available message
-        await swapPage.checkNoQuotesAvailable();
+        await swapPage.checkNoTradeRouteMessageIsDisplayed();
       },
     );
   });
@@ -127,16 +134,17 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
-        await swapPage.createSwap({
+        await createSwap(driver, {
           amount: 1,
           swapTo: 'TRX',
           swapFrom: 'USDT',
           network: 'Tron',
         });
 
-        await swapPage.waitForQuote();
+        await swapPage.waitForSwapQuote();
         await swapPage.checkQuoteIsDisplayed();
         await swapPage.checkSourceToken('USDT');
         await swapPage.checkDestinationToken('TRX');
@@ -160,9 +168,10 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
-        await swapPage.createSwap({
+        await createSwap(driver, {
           amount: 999999,
           swapTo: 'USDT',
           swapFrom: 'TRX',
@@ -189,20 +198,21 @@ describe('Swap on Tron', function (this: Suite) {
 
         const homePage = new HomePage(driver);
         await homePage.checkPageIsLoaded();
+        await homePage.checkExpectedBalanceIsDisplayed('106.072', 'TRX');
         const swapPage = new SwapPage(driver);
         await homePage.clickOnSwapButton();
-        await swapPage.createSwap({
+        await createSwap(driver, {
           amount: 10,
           swapTo: 'USDT',
           swapFrom: 'TRX',
           network: 'Tron',
         });
 
-        await swapPage.waitForQuote();
+        await swapPage.waitForSwapQuote();
         await swapPage.checkQuoteIsDisplayed();
 
-        await swapPage.selectDestinationToken('USDC');
-        await swapPage.waitForQuote();
+        await selectDestinationToken(driver, 'USDC');
+        await swapPage.waitForSwapQuote();
         await swapPage.checkQuoteIsDisplayed();
         await swapPage.checkDestinationToken('USDC');
         await swapPage.checkSourceToken('TRX');

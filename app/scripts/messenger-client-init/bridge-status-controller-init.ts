@@ -87,7 +87,9 @@ export const BridgeStatusControllerInit: MessengerClientInitFunction<
       error: QuoteStatusUpdateError | QuoteStatusGetError,
     ) => {
       if (error instanceof QuoteStatusUpdateError) {
-        captureException(error);
+        captureException(error, {
+          level: 'log',
+        });
       }
     },
     isQuoteStatusManagerEnabled: () => {

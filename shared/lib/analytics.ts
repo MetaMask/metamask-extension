@@ -1,4 +1,4 @@
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 
 /**
  * Checks whether persisted analytics state records explicit consent.

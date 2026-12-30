@@ -1,5 +1,6 @@
 import { ApprovalRequest } from '@metamask/approval-controller';
-import { Hex, Json } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json } from '@metamask/type-utils';
 import { QuoteResponseV1 } from '@metamask/bridge-controller';
 
 import { createSelector } from 'reselect';

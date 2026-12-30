@@ -9,6 +9,11 @@ import TokensTab from '../../page-objects/pages/home/tokens-tab';
 import { Driver } from '../../webdriver/driver';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { DEFAULT_FIXTURE_ACCOUNT_ID, NETWORK_CLIENT_ID } from '../../constants';
+import {
+  accountsBalancesV5,
+  tokenOccurrenceFloors,
+  tokensV3Assets,
+} from '../../mock-response-data/api-responses';
 
 /**
  * Live `GET token.api.cx.metamask.io/v1/suggestedOccurrenceFloors` payload.
@@ -213,16 +218,16 @@ async function mockOccurrenceApis(
   { failOccurrenceFloors = false }: { failOccurrenceFloors?: boolean } = {},
 ) {
   return [
-    await mockServer
-      .forGet(`https://token.api.cx.metamask.io/v1/suggestedOccurrenceFloors`)
+    await tokenOccurrenceFloors
+      .rule(mockServer)
       .always()
       .thenCallback(() =>
         failOccurrenceFloors
           ? { statusCode: 500, json: { message: 'Internal server error' } }
           : { statusCode: 200, json: SUGGESTED_OCCURRENCE_FLOORS },
       ),
-    await mockServer
-      .forGet(`https://tokens.api.cx.metamask.io/v3/assets`)
+    await tokensV3Assets
+      .rule(mockServer)
       .withQuery({ includeOccurrences: 'true' })
       .always()
       .thenCallback((request) => {
@@ -258,10 +263,12 @@ async function mockOccurrenceApis(
     // Mock balances as so it doesn't impact the original cleanup unlock logic.
     ...(await Promise.all(
       (['v5', 'v6'] as const).map((version) =>
-        mockServer
-          .forGet(
-            `https://accounts.api.cx.metamask.io/${version}/multiaccount/balances`,
-          )
+        (version === 'v5'
+          ? accountsBalancesV5.rule(mockServer)
+          : mockServer.forGet(
+              'https://accounts.api.cx.metamask.io/v6/multiaccount/balances',
+            )
+        )
           .always()
           .thenCallback((request) => {
             const accountIds = (

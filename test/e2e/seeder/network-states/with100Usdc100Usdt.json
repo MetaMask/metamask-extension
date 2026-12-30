@@ -24,6 +24,6 @@
       }
     }
   },
-  "blocks": [],
-  "transactions": []
+  "best_block_number": null,
+  "block": null
 }

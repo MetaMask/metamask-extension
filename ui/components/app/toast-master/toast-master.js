@@ -27,7 +27,7 @@ import { toggleDefaultView } from '../../../store/actions';
 import { Icon, IconName, IconSize } from '../../component-library';
 import { Toast, ToastContainer } from '../../multichain';
 import { SurveyToast } from '../../ui/survey-toast/survey-toast';
-import { StorageWriteErrorType } from '../../../../shared/constants/app-state';
+import { StorageWriteErrorType } from '../../../../shared/constants/errors';
 import { BasicFunctionalityMigrationToast } from '../basic-functionality-migration-toast';
 import { PerpsWithdrawToast } from '../perps/perps-withdraw-toast';
 import { ArcUsageNoticeToast } from '../arc-usage-notice-toast';
@@ -235,11 +235,11 @@ function ShieldPausedToast() {
   const isCryptoPaymentWithError =
     shieldSubscription &&
     isCryptoPaymentMethod(shieldSubscription.paymentMethod) &&
-    Boolean(shieldSubscription.paymentMethod.crypto.error);
+    Boolean(shieldSubscription.paymentMethod.crypto?.error);
   const isInsufficientFundsCrypto =
     shieldSubscription &&
     isCryptoPaymentMethod(shieldSubscription.paymentMethod) &&
-    shieldSubscription.paymentMethod.crypto.error ===
+    shieldSubscription.paymentMethod.crypto?.error ===
       CRYPTO_PAYMENT_METHOD_ERRORS.INSUFFICIENT_BALANCE;
 
   // default text to unexpected error case

@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { type Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { TransactionType } from '@metamask/transaction-controller';
 import log from 'loglevel';
 import {
@@ -37,6 +37,7 @@ import {
   MetaMetricsEventName,
 } from '../../../../shared/constants/metametrics';
 import { getSelectedInternalAccount } from '../../../../shared/lib/selectors/accounts';
+import { encodeEvmAssetId } from '../../../../shared/lib/transaction/pay-token';
 import {
   CONFIRM_TRANSACTION_ROUTE,
   PERPS_HOME_PAGE_ROUTE,
@@ -296,8 +297,10 @@ export const HyperliquidDepositPrompt: React.FC<
       try {
         await updateTransactionPaymentToken({
           transactionId,
-          tokenAddress: displayToken.address as Hex,
-          chainId: displayToken.chainId as Hex,
+          assetId: encodeEvmAssetId({
+            address: displayToken.address as Hex,
+            chainId: displayToken.chainId as Hex,
+          }),
         });
       } catch (error) {
         // The confirmation falls back to its automatic pay token selection,

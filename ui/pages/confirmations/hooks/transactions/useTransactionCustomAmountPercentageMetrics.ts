@@ -3,17 +3,22 @@ import { upsertTransactionUIMetricsFragment } from '../../../../store/actions';
 
 export type PercentageAmountMetricsRequest = {
   amountFiat: string;
+  /** Overrides the metric value for a non-prefill amount. */
+  inputType?: string;
   isPrefill?: boolean;
   /** Undefined for a fixed prefill amount, such as a deposit-limit cap. */
   percentage?: number;
+  /** Elapsed milliseconds between the amount change and quote request. */
+  timeToRequestQuoteMs?: number;
 };
 
-function getAmountInputType({
+export function getAmountInputType({
+  inputType,
   isPrefill,
   percentage,
 }: PercentageAmountMetricsRequest): string {
   if (!isPrefill) {
-    return `${percentage}%`;
+    return inputType ?? `${percentage}%`;
   }
 
   return percentage === undefined || percentage === 100
@@ -43,6 +48,12 @@ export function useTransactionCustomAmountPercentageMetrics(
           mm_pay_amount_input_type: getAmountInputType(request),
           // eslint-disable-next-line @typescript-eslint/naming-convention
           mm_pay_quote_requested: true,
+          ...(request.timeToRequestQuoteMs === undefined
+            ? {}
+            : {
+                // eslint-disable-next-line @typescript-eslint/naming-convention
+                mm_pay_time_to_request_quote_ms: request.timeToRequestQuoteMs,
+              }),
           // Record the USD amount prefilled at load so the controller metrics
           // builder can attach it to the executed transaction events.
           ...(request.isPrefill

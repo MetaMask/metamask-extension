@@ -135,6 +135,7 @@ describe('useMoneyAccountApiActivity', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: ADDR_A },
+      isGeoIneligible: false,
     });
     mockGetQueryOptions.mockReturnValue(
       QUERY_OPTIONS_MOCK as unknown as ReturnType<typeof mockGetQueryOptions>,
@@ -172,6 +173,7 @@ describe('useMoneyAccountApiActivity', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
 
     renderHook(() => useMoneyAccountApiActivity());

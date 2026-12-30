@@ -8,13 +8,14 @@ import {
 import { EthAccountType } from '@metamask/keyring-api';
 import { KeyringTypes } from '@metamask/keyring-controller';
 import { RequestSourceFlow } from '@metamask/phishing-controller';
-import { stringToBytes } from '@metamask/utils';
+import { stringToBytes } from '@metamask/byte-utils';
 import { TransactionStatus } from '@metamask/transaction-controller';
 import { NotificationServicesController } from '@metamask/notification-services-controller';
 import { BACKUPANDSYNC_FEATURES } from '@metamask/profile-sync-controller/user-storage';
 import { SubscriptionUserEvent } from '@metamask/subscription-controller';
 import * as Sentry from '@sentry/browser';
 import { SUBSCRIPTIONS_POLLING_INPUT } from '../../shared/constants/subscriptions';
+import * as sentry from '../../shared/lib/sentry';
 // TODO: Remove restricted import
 // eslint-disable-next-line import-x/no-restricted-paths
 import enLocale from '../../app/_locales/en/messages.json';
@@ -290,6 +291,38 @@ describe('Actions', () => {
         ),
       ).toBe(true);
     });
+
+    it('reports to Sentry instead of rejecting when NFT detection fails (e.g. network error)', async () => {
+      const error = new TypeError('Failed to fetch');
+      background.messengerCall
+        .withArgs('NftDetectionController:detectNfts')
+        .rejects(error);
+      setBackgroundConnection(background);
+      const store = mockStore();
+      const captureExceptionSpy = jest
+        .spyOn(sentry, 'captureException')
+        .mockImplementation(() => undefined);
+
+      await expect(
+        store.dispatch(actions.detectNfts(['0x1'])),
+      ).resolves.toBeUndefined();
+
+      expect(captureExceptionSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Failed to fetch' }),
+        {
+          level: 'warning',
+          tags: { feature: 'nfts', operation: 'detectNfts' },
+        },
+      );
+      captureExceptionSpy.mockRestore();
+
+      expect(store.getActions()).toStrictEqual(
+        expect.arrayContaining([
+          { type: 'SHOW_NFT_STILL_FETCHING_INDICATION' },
+          { type: 'HIDE_NFT_STILL_FETCHING_INDICATION' },
+        ]),
+      );
+    });
   });
 
   describe('gas fee polling messenger actions', () => {
@@ -360,70 +393,6 @@ describe('Actions', () => {
     });
   });
 
-  describe('token detection polling messenger actions', () => {
-    it('starts polling through the token detection controller', async () => {
-      background.messengerCall.resolves('token-detection-token');
-      setBackgroundConnection(background);
-
-      const pollingToken = await actions.tokenDetectionStartPolling(['0x1']);
-
-      expect(pollingToken).toBe('token-detection-token');
-      expect(
-        background.messengerCall.calledWithExactly(
-          'TokenDetectionController:startPolling',
-          [{ chainIds: ['0x1'] }],
-        ),
-      ).toBe(true);
-    });
-
-    it('stops polling through the token detection controller', async () => {
-      setBackgroundConnection(background);
-
-      await actions.tokenDetectionStopPollingByPollingToken(
-        'token-detection-token',
-      );
-
-      expect(
-        background.messengerCall.calledWithExactly(
-          'TokenDetectionController:stopPollingByPollingToken',
-          ['token-detection-token'],
-        ),
-      ).toBe(true);
-    });
-  });
-
-  describe('currency rate polling messenger actions', () => {
-    it('starts polling through the currency rate controller', async () => {
-      background.messengerCall.resolves('currency-rate-token');
-      setBackgroundConnection(background);
-
-      const pollingToken = await actions.currencyRateStartPolling(['ETH']);
-
-      expect(pollingToken).toBe('currency-rate-token');
-      expect(
-        background.messengerCall.calledWithExactly(
-          'CurrencyRateController:startPolling',
-          [{ nativeCurrencies: ['ETH'] }],
-        ),
-      ).toBe(true);
-    });
-
-    it('stops polling through the currency rate controller', async () => {
-      setBackgroundConnection(background);
-
-      await actions.currencyRateStopPollingByPollingToken(
-        'currency-rate-token',
-      );
-
-      expect(
-        background.messengerCall.calledWithExactly(
-          'CurrencyRateController:stopPollingByPollingToken',
-          ['currency-rate-token'],
-        ),
-      ).toBe(true);
-    });
-  });
-
   describe('subscription polling messenger actions', () => {
     it('starts polling through the subscription controller from the Redux action', async () => {
       background.messengerCall.resolves('subscription-token');
@@ -439,6 +408,24 @@ describe('Actions', () => {
         background.messengerCall.calledWithExactly(
           'SubscriptionController:startPolling',
           [SUBSCRIPTIONS_POLLING_INPUT],
+        ),
+      ).toBe(true);
+    });
+  });
+
+  describe('checkFirstTimeInteraction', () => {
+    it('requests the interaction check through the legacy service messenger', async () => {
+      const request = { chainId: 1, from: '0x123', to: '0x456' };
+      background.messengerCall.resolves(true);
+      setBackgroundConnection(background);
+
+      const result = await actions.checkFirstTimeInteraction(request);
+
+      expect(result).toBe(true);
+      expect(
+        background.messengerCall.calledOnceWithExactly(
+          'LegacyBackgroundApiService:checkFirstTimeInteraction',
+          [request],
         ),
       ).toBe(true);
     });
@@ -462,7 +449,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon.stub();
       messengerCallStub
         .withArgs(
-          'LegacyBackgroundApiService:createSeedPhraseBackup',
+          'SeedlessOnboardingService:createSeedPhraseBackup',
           sinon.match.array,
         )
         .resolves();
@@ -483,7 +470,7 @@ describe('Actions', () => {
       expect(createNewVaultAndGetSeedPhraseStub.callCount).toStrictEqual(1);
       expect(
         messengerCallStub.calledWithExactly(
-          'LegacyBackgroundApiService:createSeedPhraseBackup',
+          'SeedlessOnboardingService:createSeedPhraseBackup',
           ['password', mockSerializedSeedPhrase.data, mockUlid],
         ),
       ).toBe(true);
@@ -501,7 +488,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon.stub();
       messengerCallStub
         .withArgs(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         )
         .resolves(mnemonic);
@@ -518,7 +505,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(mnemonic);
       expect(
         messengerCallStub.firstCall.calledWithExactly(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         ),
       ).toBe(true);
@@ -540,7 +527,7 @@ describe('Actions', () => {
       const messengerCallStub = sinon
         .stub()
         .withArgs(
-          'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+          'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
           ['password'],
         )
         .rejects(new Error('error'));
@@ -572,7 +559,7 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:changePassword', [
+        .withArgs('SeedlessOnboardingService:changePassword', [
           newPassword,
           oldPassword,
         ])
@@ -602,10 +589,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: true, captureSentryError: true }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: true, captureSentryError: true },
+        ])
         .resolves(true);
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -615,7 +601,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(true);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: true, captureSentryError: true }],
         ),
       ).toBe(true);
@@ -632,10 +618,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: true, captureSentryError: true }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: true, captureSentryError: true },
+        ])
         .resolves(false);
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -645,7 +630,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(false);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: true, captureSentryError: true }],
         ),
       ).toBe(true);
@@ -662,10 +647,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: false, captureSentryError: false }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: false, captureSentryError: false },
+        ])
         .resolves(true);
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -676,7 +660,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(true);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: false, captureSentryError: false }],
         ),
       ).toBe(true);
@@ -693,10 +677,9 @@ describe('Actions', () => {
 
       const messengerCallStub = sinon
         .stub()
-        .withArgs(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
-          [{ skipCache: true, captureSentryError: true }],
-        )
+        .withArgs('SeedlessOnboardingService:checkIsSeedlessPasswordOutdated', [
+          { skipCache: true, captureSentryError: true },
+        ])
         .rejects(new Error('error'));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -706,7 +689,7 @@ describe('Actions', () => {
       expect(result).toStrictEqual(false);
       expect(
         messengerCallStub.calledOnceWithExactly(
-          'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+          'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
           [{ skipCache: true, captureSentryError: true }],
         ),
       ).toBe(true);
@@ -723,7 +706,7 @@ describe('Actions', () => {
 
       background.messengerCall
         .withArgs(
-          'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+          'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
           sinon.match.array,
         )
         .resolves(true);
@@ -740,7 +723,7 @@ describe('Actions', () => {
 
       expect(
         background.messengerCall.withArgs(
-          'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+          'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
           sinon.match.array,
         ).callCount,
       ).toStrictEqual(1);
@@ -753,7 +736,7 @@ describe('Actions', () => {
 
       background.messengerCall
         .withArgs(
-          'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+          'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
           sinon.match.array,
         )
         .rejects(new Error('error'));
@@ -2254,6 +2237,24 @@ describe('Actions', () => {
     });
   });
 
+  describe('backupUserData', () => {
+    it('requests the backup from LegacyBackgroundApiService', async () => {
+      const backup = { fileName: 'MetaMaskUserData.json', data: '{}' };
+      background.messengerCall.resolves(backup);
+      setBackgroundConnection(background);
+
+      const result = await actions.backupUserData();
+
+      expect(result).toStrictEqual(backup);
+      expect(
+        background.messengerCall.calledOnceWithExactly(
+          'LegacyBackgroundApiService:backupUserData',
+          [],
+        ),
+      ).toBe(true);
+    });
+  });
+
   describe('#updateTransaction', () => {
     const txParams = {
       from: '0x1',
@@ -2689,57 +2690,6 @@ describe('Actions', () => {
           decimals: 18,
           networkClientId: 'networkClientId1',
         }),
-      );
-
-      expect(store.getActions()).toStrictEqual(expectedActions);
-    });
-  });
-
-  describe('#ignoreTokens', () => {
-    afterEach(() => {
-      sinon.restore();
-    });
-
-    it('calls ignoreTokens in background', async () => {
-      const store = mockStore();
-
-      const messengerCallStub = sinon
-        .stub()
-        .withArgs('TokensController:ignoreTokens', [
-          { tokensToIgnore: '0x0000001' },
-          undefined,
-        ])
-        .resolves();
-      setBackgroundConnection({
-        messengerCall: messengerCallStub,
-        getStatePatches: sinon.stub().resolves([]),
-      });
-
-      await store.dispatch(
-        actions.ignoreTokens({ tokensToIgnore: '0x0000001' }),
-      );
-      expect(messengerCallStub.calledOnce).toBe(true);
-    });
-
-    it('hides loading indicator when ignoreTokens in background fails', async () => {
-      const store = mockStore();
-
-      const messengerCallStub = sinon
-        .stub()
-        .withArgs('TokensController:ignoreTokens', sinon.match.array)
-        .rejects(new Error('error'));
-      setBackgroundConnection({
-        messengerCall: messengerCallStub,
-        getStatePatches: sinon.stub().resolves([]),
-      });
-
-      const expectedActions = [
-        { type: 'SHOW_LOADING_INDICATION', payload: undefined },
-        { type: 'HIDE_LOADING_INDICATION' },
-      ];
-
-      await store.dispatch(
-        actions.ignoreTokens({ tokensToIgnore: '0x0000001' }),
       );
 
       expect(store.getActions()).toStrictEqual(expectedActions);
@@ -6343,7 +6293,7 @@ describe('Actions', () => {
       const store = mockStore();
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .resolves();
       setBackgroundConnection({
         messengerCall: messengerCallStub,
@@ -6360,7 +6310,7 @@ describe('Actions', () => {
       const errorMessage = 'Failed to sync seed phrases';
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .rejects(new Error(errorMessage));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -6376,7 +6326,7 @@ describe('Actions', () => {
       const errorMessage = 'Network error';
       const messengerCallStub = sinon
         .stub()
-        .withArgs('LegacyBackgroundApiService:syncSeedPhrases', [])
+        .withArgs('SeedlessOnboardingService:syncSeedPhrases', [])
         .rejects(new Error(errorMessage));
       setBackgroundConnection({ messengerCall: messengerCallStub });
 
@@ -6750,28 +6700,6 @@ describe('Actions', () => {
           'NotificationServicesController:disableNotificationServices',
           [],
         ),
-      ).toBe(true);
-    });
-  });
-
-  describe('addImportedTokens', () => {
-    it('forwards imported tokens through the messenger', async () => {
-      const store = mockStore();
-      const messengerCallStub = sinon.stub().resolves();
-      setBackgroundConnection({
-        messengerCall: messengerCallStub,
-        getStatePatches: sinon.stub().resolves([]),
-      });
-
-      await store.dispatch(
-        actions.addImportedTokens([{ address: '0x123' }], 'mainnet'),
-      );
-
-      expect(
-        messengerCallStub.calledOnceWithExactly('TokensController:addTokens', [
-          [{ address: '0x123' }],
-          'mainnet',
-        ]),
       ).toBe(true);
     });
   });

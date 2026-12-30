@@ -16,6 +16,7 @@ import { MOCK_ACCOUNT_SOLANA_MAINNET } from '../../test/data/mock-accounts';
 import type { MultichainAccountsState } from './multichain-accounts/account-tree.types';
 import {
   selectLocalTransactions,
+  selectLocalActivityItems,
   selectNonEvmActivityItems,
   selectNonEvmTransactionsForActivity,
   selectEvmAddress,
@@ -557,7 +558,7 @@ describe('selectLocalTransactions', () => {
           transactionData: Record<string, { accountOverride: string }>;
         }
       ).transactionData = {
-        'money-account-tx': { accountOverride: LEDGER_ADDRESS },
+        'money-account-tx': { accountOverride: LEDGER_ACCOUNT_ID },
       };
 
       const ledgerState = structuredClone(state);
@@ -586,22 +587,154 @@ describe('selectLocalTransactions', () => {
       expect(getGroupIds(state)).toStrictEqual(['money-account-tx']);
     });
 
-    it('keeps withdrawals in the money account SRP account activity', () => {
-      const state = buildFundedDepositState(MONEY_ACCOUNT_ADDRESS, {
-        nestedTransactions: [{ type: EvmTransactionType.moneyAccountWithdraw }],
-      });
-      (
-        state.metamask as unknown as {
-          transactionData: Record<string, { accountOverride: string }>;
-        }
-      ).transactionData = {
-        'money-account-tx': { accountOverride: LEDGER_ADDRESS },
-      };
+    it('does not route deposits by the persisted Pay account override', () => {
+      const state = buildStateWithMoneyAccount(
+        buildMoneyAccountTransaction({
+          metamaskPay: { accountOverride: LEDGER_ACCOUNT_ID },
+        }),
+      );
       const ledgerState = structuredClone(state);
       selectLedger(ledgerState);
 
       expect(getGroupIds(state)).toStrictEqual(['money-account-tx']);
       expect(getGroupIds(ledgerState)).toStrictEqual([]);
     });
+
+    describe('withdrawals', () => {
+      // transfer(to, 5 mUSD)
+      const encodeTransfer = (to: string) =>
+        `0xa9059cbb${to.slice(2).padStart(64, '0')}${'4c4b40'.padStart(64, '0')}`;
+
+      function buildWithdrawState(
+        transferTo: string,
+        overrides: Partial<TransactionMeta> = {},
+      ) {
+        return buildStateWithMoneyAccount(
+          buildMoneyAccountTransaction({
+            nestedTransactions: [
+              { type: EvmTransactionType.moneyAccountWithdraw },
+              {
+                type: EvmTransactionType.tokenMethodTransfer,
+                data: encodeTransfer(transferTo),
+              },
+            ] as TransactionMeta['nestedTransactions'],
+            ...overrides,
+          }),
+        );
+      }
+
+      function expectOnlyInLedgerActivity(
+        state: ReturnType<typeof buildWithdrawState>,
+      ) {
+        const ledgerState = structuredClone(state);
+        selectLedger(ledgerState);
+
+        expect(getGroupIds(state)).toStrictEqual([]);
+        expect(getGroupIds(ledgerState)).toStrictEqual(['money-account-tx']);
+      }
+
+      it('shows a pending withdrawal only in the recipient hardware account activity', () => {
+        const state = buildWithdrawState(MONEY_ACCOUNT_ADDRESS, {
+          status: EvmTransactionStatus.approved,
+        });
+        (
+          state.metamask as unknown as {
+            transactionData: Record<string, { accountOverride: string }>;
+          }
+        ).transactionData = {
+          'money-account-tx': { accountOverride: LEDGER_ACCOUNT_ID },
+        };
+
+        expectOnlyInLedgerActivity(state);
+      });
+
+      it('shows a finalized withdrawal only in the recipient hardware account activity', () => {
+        const state = buildWithdrawState(MONEY_ACCOUNT_ADDRESS, {
+          metamaskPay: { accountOverride: LEDGER_ACCOUNT_ID },
+        });
+
+        expectOnlyInLedgerActivity(state);
+      });
+
+      it('falls back to the nested transfer recipient without an account override', () => {
+        expectOnlyInLedgerActivity(buildWithdrawState(LEDGER_ADDRESS));
+      });
+
+      it('keeps the SRP rule when the recipient is unknown', () => {
+        const state = buildWithdrawState(MONEY_ACCOUNT_ADDRESS);
+        const ledgerState = structuredClone(state);
+        selectLedger(ledgerState);
+
+        expect(getGroupIds(state)).toStrictEqual(['money-account-tx']);
+        expect(getGroupIds(ledgerState)).toStrictEqual([]);
+      });
+    });
+  });
+
+  it('filters out legacy transactions with no top-level chainId', () => {
+    const selectedAddress =
+      typedMockState.metamask.internalAccounts.accounts[
+        typedMockState.metamask.internalAccounts.selectedAccount
+      ].address.toLowerCase();
+
+    function buildLegacyTransaction(): TransactionMeta {
+      const { chainId: _omitted, ...txWithoutChainId } = {
+        id: 'legacy-tx',
+        chainId: '0x1',
+        networkClientId: 'mainnet',
+        status: EvmTransactionStatus.failed,
+        time: 1,
+        type: EvmTransactionType.simpleSend,
+        txParams: {
+          from: selectedAddress,
+          to: selectedAddress,
+          nonce: '0x1',
+          value: '0x1',
+          chainId: '0x1',
+          gas: '0x5208',
+          gasPrice: '0x3b9aca00',
+        },
+        metamaskNetworkId: '1',
+      };
+      // @ts-expect-error Legacy transaction missing required chainId field
+      return txWithoutChainId;
+    }
+
+    const normalTx: TransactionMeta = {
+      id: 'normal-tx',
+      chainId: '0x1',
+      networkClientId: 'mainnet',
+      status: EvmTransactionStatus.confirmed,
+      time: 2,
+      type: EvmTransactionType.simpleSend,
+      txParams: {
+        from: selectedAddress,
+        to: selectedAddress,
+        nonce: '0x2',
+        value: '0x2',
+        chainId: '0x1',
+      },
+    };
+
+    function buildStateWithTransactions(
+      transactions: TransactionMeta[],
+    ): Parameters<typeof selectLocalActivityItems>[0] {
+      const state = structuredClone(typedMockState);
+      // @ts-expect-error Adding transactions property to mock state for test
+      state.metamask.transactions = transactions;
+      // @ts-expect-error Mock state structure differs from full selector state
+      return state;
+    }
+
+    const state = buildStateWithTransactions([
+      buildLegacyTransaction(),
+      normalTx,
+    ]);
+
+    expect(() => selectLocalActivityItems(state)).not.toThrow();
+
+    const groups = selectLocalTransactions(state);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].initialTransaction.id).toBe('normal-tx');
   });
 });

@@ -7,6 +7,7 @@ import {
 import type { CaipChainId } from '@metamask/utils';
 import { TOKEN_SEARCH_SERVICE_PROFILE } from '#shared/lib/token-search/token-search-api';
 import { MultichainNetworks } from '../../../shared/constants/multichain/networks';
+import { filterArcExcludedSearchAssets } from '../../components/app/assets/enablement/arc';
 import { getIsStellarSupportEnabled } from '../../selectors/multichain/feature-flags';
 import {
   DISCOVER_SEARCH_CHAIN_IDS,
@@ -59,6 +60,12 @@ const mapSearchResultToTrendingAsset = (
   securityData: item.securityData,
 });
 
+const filterRiskyTokens = (tokens: TrendingAsset[]): TrendingAsset[] =>
+  tokens.filter(({ securityData }) => {
+    const { resultType } = securityData ?? {};
+    return !resultType || resultType === 'Verified' || resultType === 'Benign';
+  });
+
 /**
  * Crypto Discover feed: trending when query is empty, market-data search otherwise.
  * @param options0
@@ -81,13 +88,17 @@ export const useDiscoverCryptoSearch = ({
       chainIds,
     ] as const,
     queryFn: async (): Promise<TrendingAsset[]> =>
-      getTrendingTokens({
-        chainIds,
-        sort: 'h24_trending',
-        minLiquidity: 200_000,
-        minVolume24hUsd: 1_000_000,
-        includeTokenSecurityData: true,
-      }),
+      filterArcExcludedSearchAssets(
+        filterRiskyTokens(
+          await getTrendingTokens({
+            chainIds,
+            sort: 'h24_trending',
+            minLiquidity: 200_000,
+            minVolume24hUsd: 1_000_000,
+            includeTokenSecurityData: true,
+          }),
+        ),
+      ),
     enabled,
     staleTime: DISCOVER_SEARCH_STALE_TIME_MS,
     gcTime: DISCOVER_SEARCH_GC_TIME_MS,
@@ -115,7 +126,7 @@ export const useDiscoverCryptoSearch = ({
       }
 
       const searchResults = response.data as TokenSearchMarketResult[];
-      const data = searchResults
+      const data = filterArcExcludedSearchAssets(searchResults)
         .filter((item) => !item.rwaData)
         .map(mapSearchResultToTrendingAsset);
 

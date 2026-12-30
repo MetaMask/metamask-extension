@@ -1,15 +1,31 @@
+import React from 'react';
+import { it } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { priceApiBaseUrl } from '../../../../../shared/constants/price-api';
 import {
-  fetchOHLCV,
   fetchOHLCVPage,
   useOHLCVChart,
   FETCH_TIMEOUT_MS,
-  INTERVAL_TO_TIME_PERIOD,
   OHLCV_BASE_URL,
+  type FetchOlderBarsResult,
 } from './useOHLCVChart';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
+
+/** Creates a fresh QueryClient + Provider wrapper for each test. */
+const createWrapper = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  return function wrapperElement({ children }: { children: React.ReactNode }) {
+    return React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      children,
+    );
+  };
+};
 
 const MOCK_API_CANDLES = [
   {
@@ -48,7 +64,7 @@ const mockFetchFailure = (status: number) => {
 
 // ─── Tests ──────────────────────────────────────────────────────────────────
 
-describe('useOHLCVChart – fetchOHLCV', () => {
+describe('useOHLCVChart – fetchOHLCVPage (first page)', () => {
   beforeEach(() => {
     jest.useFakeTimers();
   });
@@ -61,7 +77,7 @@ describe('useOHLCVChart – fetchOHLCV', () => {
   it('returns mapped OHLCVBar array on success', async () => {
     mockFetchSuccess();
 
-    const bars = await fetchOHLCV('ethereum', '1h');
+    const { bars } = await fetchOHLCVPage('ethereum', '1h');
 
     expect(bars).toHaveLength(2);
     expect(bars[0]).toEqual({
@@ -89,14 +105,14 @@ describe('useOHLCVChart – fetchOHLCV', () => {
       json: jest.fn().mockResolvedValue({ data: null }),
     } as unknown as Response);
 
-    const bars = await fetchOHLCV('ethereum', '1h');
+    const { bars } = await fetchOHLCVPage('ethereum', '1h');
     expect(bars).toEqual([]);
   });
 
   it('throws on non-200 response', async () => {
     mockFetchFailure(500);
 
-    await expect(fetchOHLCV('ethereum', '1h')).rejects.toThrow(
+    await expect(fetchOHLCVPage('ethereum', '1h')).rejects.toThrow(
       'OHLCV API error: 500',
     );
   });
@@ -104,7 +120,7 @@ describe('useOHLCVChart – fetchOHLCV', () => {
   it('throws on 404 response', async () => {
     mockFetchFailure(404);
 
-    await expect(fetchOHLCV('ethereum', '1h')).rejects.toThrow(
+    await expect(fetchOHLCVPage('ethereum', '1h')).rejects.toThrow(
       'OHLCV API error: 404',
     );
   });
@@ -122,7 +138,7 @@ describe('useOHLCVChart – fetchOHLCV', () => {
         }),
     );
 
-    const promise = fetchOHLCV('ethereum', '1h');
+    const promise = fetchOHLCVPage('ethereum', '1h');
 
     jest.advanceTimersByTime(FETCH_TIMEOUT_MS);
 
@@ -133,7 +149,7 @@ describe('useOHLCVChart – fetchOHLCV', () => {
   it('does not leave the timeout timer pending after a successful fetch', async () => {
     mockFetchSuccess();
 
-    await fetchOHLCV('ethereum', '1h');
+    await fetchOHLCVPage('ethereum', '1h');
 
     expect(jest.getTimerCount()).toBe(0);
   });
@@ -147,7 +163,7 @@ describe('useOHLCVChart – fetchOHLCV', () => {
   it('constructs URL correctly with all params', async () => {
     mockFetchSuccess();
 
-    await fetchOHLCV('ethereum', '4h', 'eur');
+    await fetchOHLCVPage('ethereum', '4h', 'eur');
 
     const calledUrl = (global.fetch as jest.Mock).mock.calls[0][0] as string;
     const url = new URL(calledUrl);
@@ -161,7 +177,7 @@ describe('useOHLCVChart – fetchOHLCV', () => {
   it('defaults vsCurrency to "usd"', async () => {
     mockFetchSuccess();
 
-    await fetchOHLCV('bitcoin', '1d');
+    await fetchOHLCVPage('bitcoin', '1d');
 
     const calledUrl = (global.fetch as jest.Mock).mock.calls[0][0] as string;
     const url = new URL(calledUrl);
@@ -172,7 +188,7 @@ describe('useOHLCVChart – fetchOHLCV', () => {
   it('falls back to "1d" timePeriod for unknown interval', async () => {
     mockFetchSuccess();
 
-    await fetchOHLCV('ethereum', 'unknown_interval');
+    await fetchOHLCVPage('ethereum', 'unknown_interval');
 
     const calledUrl = (global.fetch as jest.Mock).mock.calls[0][0] as string;
     const url = new URL(calledUrl);
@@ -193,7 +209,9 @@ describe('useOHLCVChart – fetchOHLCV', () => {
     const controller = new AbortController();
 
     // eslint-disable-next-line no-void -- asserting on the signal, not the result
-    void fetchOHLCV('ethereum', '1h', 'usd', controller.signal);
+    void fetchOHLCVPage('ethereum', '1h', 'usd', {
+      signal: controller.signal,
+    });
     expect(seen?.aborted).toBe(false);
 
     controller.abort();
@@ -210,8 +228,14 @@ describe('useOHLCVChart', () => {
   it('requests the display currency rather than always USD', async () => {
     mockFetchSuccess();
 
-    renderHook(() =>
-      useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'EUR' }),
+    renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'EUR',
+        }),
+      { wrapper: createWrapper() },
     );
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
@@ -229,8 +253,14 @@ describe('useOHLCVChart', () => {
         json: jest.fn().mockResolvedValue({ data: MOCK_API_CANDLES }),
       });
 
-    const { result } = renderHook(() =>
-      useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'sek' }),
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'sek',
+        }),
+      { wrapper: createWrapper() },
     );
 
     await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
@@ -246,8 +276,14 @@ describe('useOHLCVChart', () => {
   it('surfaces the error instead of retrying when USD itself fails', async () => {
     mockFetchFailure(500);
 
-    const { result } = renderHook(() =>
-      useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'usd' }),
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'usd',
+        }),
+      { wrapper: createWrapper() },
     );
 
     await waitFor(() =>
@@ -259,8 +295,14 @@ describe('useOHLCVChart', () => {
   it('makes no request when the asset id is undefined', () => {
     mockFetchSuccess();
 
-    const { result } = renderHook(() =>
-      useOHLCVChart({ assetId: undefined, interval: '1h', currency: 'usd' }),
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: undefined,
+          interval: '1h',
+          currency: 'usd',
+        }),
+      { wrapper: createWrapper() },
     );
 
     expect(global.fetch).not.toHaveBeenCalled();
@@ -270,13 +312,15 @@ describe('useOHLCVChart', () => {
   it('makes no request while disabled, as in line chart mode', () => {
     mockFetchSuccess();
 
-    renderHook(() =>
-      useOHLCVChart({
-        assetId: 'ethereum',
-        interval: '1h',
-        currency: 'usd',
-        enabled: false,
-      }),
+    renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'usd',
+          enabled: false,
+        }),
+      { wrapper: createWrapper() },
     );
 
     expect(global.fetch).not.toHaveBeenCalled();
@@ -294,17 +338,17 @@ describe('useOHLCVChart', () => {
       } as unknown as Response)
       .mockReturnValueOnce(new Promise(() => undefined));
 
+    const wrapper = createWrapper();
     const { result, rerender } = renderHook(
       ({ assetId }) =>
         useOHLCVChart({ assetId, interval: '1h', currency: 'usd' }),
-      { initialProps: { assetId: 'ethereum' } },
+      { initialProps: { assetId: 'ethereum' }, wrapper },
     );
 
     await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
 
-    // Switching the asset resets during render, so the next committed state has
-    // no bars and is already loading — the previous series cannot be painted
-    // under the new key while the fetch is in flight.
+    // Switching the asset triggers a new queryKey with no cached data.
+    // React Query sets `isLoading` and returns no data for the uncached key.
     rerender({ assetId: 'bitcoin' });
 
     expect(result.current.ohlcvData).toEqual([]);
@@ -315,6 +359,7 @@ describe('useOHLCVChart', () => {
   it('keeps the loaded candles when toggling to line mode and back, so the iframe does not blank', async () => {
     mockFetchSuccess();
 
+    const wrapper = createWrapper();
     const { result, rerender } = renderHook(
       ({ enabled }) =>
         useOHLCVChart({
@@ -323,23 +368,18 @@ describe('useOHLCVChart', () => {
           currency: 'usd',
           enabled,
         }),
-      { initialProps: { enabled: true } },
+      { initialProps: { enabled: true }, wrapper },
     );
 
     await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
 
-    // Line mode disables the hook; the bars must survive so the still-mounted
-    // chart keeps showing them.
+    // Line mode disables the hook; React Query keeps the cached data so bars
+    // survive even though the query is no longer active.
     rerender({ enabled: false });
     expect(result.current.ohlcvData).toHaveLength(2);
 
-    // Back to candle mode: still the same bars (refreshed in the background),
-    // never cleared to an empty series.
+    // Back to candle mode: still the same bars from cache, never cleared.
     rerender({ enabled: true });
-    expect(result.current.ohlcvData).toHaveLength(2);
-
-    // Let the background refresh settle so its state updates run inside `act`.
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
     expect(result.current.ohlcvData).toHaveLength(2);
   });
 
@@ -347,6 +387,7 @@ describe('useOHLCVChart', () => {
     // Fetch hangs so the state right after enabling is observable.
     global.fetch = jest.fn().mockReturnValue(new Promise(() => undefined));
 
+    const wrapper = createWrapper();
     const { result, rerender } = renderHook(
       ({ enabled }) =>
         useOHLCVChart({
@@ -355,15 +396,14 @@ describe('useOHLCVChart', () => {
           currency: 'usd',
           enabled,
         }),
-      { initialProps: { enabled: false } },
+      { initialProps: { enabled: false }, wrapper },
     );
 
     // Starts idle in line mode: no request, no bars, not loading.
     expect(result.current.isLoading).toBe(false);
     expect(result.current.ohlcvData).toEqual([]);
 
-    // Entering candle mode with no bars yet shows loading immediately, avoiding
-    // the empty "no data" flash before the fetch resolves.
+    // Entering candle mode with no cached data shows loading immediately.
     rerender({ enabled: true });
     expect(result.current.isLoading).toBe(true);
     expect(result.current.ohlcvData).toEqual([]);
@@ -445,10 +485,18 @@ describe('useOHLCVChart – fetchOlderBars', () => {
       .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, null, false));
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const { result } = renderHook(() =>
-      useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'usd' }),
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'usd',
+        }),
+      { wrapper: createWrapper() },
     );
     await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
+    // The iframe anchors the cursor when it posts the full SET_OHLCV_DATA.
+    act(() => result.current.resetPagination());
 
     let older;
     await act(async () => {
@@ -471,10 +519,18 @@ describe('useOHLCVChart – fetchOlderBars', () => {
       .mockResolvedValue(mockPage(MOCK_API_CANDLES, null, false));
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const { result } = renderHook(() =>
-      useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'usd' }),
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'usd',
+        }),
+      { wrapper: createWrapper() },
     );
     await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
+    // The iframe anchors the cursor when it posts the full SET_OHLCV_DATA.
+    act(() => result.current.resetPagination());
 
     let older;
     await act(async () => {
@@ -484,11 +540,199 @@ describe('useOHLCVChart – fetchOlderBars', () => {
     // Only the initial load fetched; the exhausted cursor short-circuits.
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('accumulates successive pages in one call until countBack is met', async () => {
+    // Initial load + three older pages, two bars each. countBack 5 should pull
+    // pages until >= 5 bars are gathered (3 pages = 6 bars) and return them as
+    // a single batch, advancing the cursor through each page.
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'cursor-1', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'cursor-2', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'cursor-3', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'cursor-4', true));
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'usd',
+        }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
+    // The iframe anchors the cursor when it posts the full SET_OHLCV_DATA.
+    act(() => result.current.resetPagination());
+
+    let older;
+    await act(async () => {
+      older = await result.current.fetchOlderBars(5);
+    });
+
+    // One initial load + three older-page fetches, all in the single call.
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(older).toEqual({ bars: expect.any(Array), noData: false });
+    expect((older as unknown as FetchOlderBarsResult).bars).toHaveLength(6);
+    // The cursor walked page by page: last older fetch used cursor-3.
+    const lastUrl = new URL(fetchMock.mock.calls[3][0] as string);
+    expect(lastUrl.searchParams.get('nextCursor')).toBe('cursor-3');
+  });
+
+  it('stops accumulating when history runs out before countBack is met', async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'cursor-1', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, null, false));
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({
+          assetId: 'ethereum',
+          interval: '1h',
+          currency: 'usd',
+        }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
+    // The iframe anchors the cursor when it posts the full SET_OHLCV_DATA.
+    act(() => result.current.resetPagination());
+
+    let older;
+    await act(async () => {
+      older = await result.current.fetchOlderBars(100);
+    });
+
+    // Asked for 100 but history ends after the first older page; returns what
+    // exists rather than looping forever.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect((older as unknown as FetchOlderBarsResult).bars).toHaveLength(2);
+    expect((older as unknown as FetchOlderBarsResult).noData).toBe(false);
+  });
+
+  it('keeps the advanced cursor when a refetch delivers new data (no rewind)', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      React.createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        children,
+      );
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-2', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-3', true))
+      // background refetch of page 1
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-2-fresh', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-4', true));
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'usd' }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
+    act(() => result.current.resetPagination());
+
+    await act(async () => {
+      await result.current.fetchOlderBars();
+    });
+
+    await act(async () => {
+      await queryClient.refetchQueries({ queryKey: ['ohlcv'] });
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    await act(async () => {
+      await result.current.fetchOlderBars();
+    });
+    const url = new URL(fetchMock.mock.calls[3][0] as string);
+    expect(url.searchParams.get('nextCursor')).toBe('page-3');
+  });
+
+  it('re-anchors to the cached page cursor on resetPagination', async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-2', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-3', true))
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-3', true));
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'usd' }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
+    act(() => result.current.resetPagination());
+    await act(async () => {
+      await result.current.fetchOlderBars();
+    });
+
+    act(() => result.current.resetPagination());
+    await act(async () => {
+      await result.current.fetchOlderBars();
+    });
+    const url = new URL(fetchMock.mock.calls[2][0] as string);
+    expect(url.searchParams.get('nextCursor')).toBe('page-2');
+  });
+
+  it('drops an in-flight page and keeps the new cursor when a reset lands mid-flight', async () => {
+    let resolveOlder: (r: Response) => void = () => undefined;
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-2', true))
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveOlder = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(mockPage(MOCK_API_CANDLES, 'page-3', true));
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const { result } = renderHook(
+      () =>
+        useOHLCVChart({ assetId: 'ethereum', interval: '1h', currency: 'usd' }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.ohlcvData).toHaveLength(2));
+    act(() => result.current.resetPagination());
+
+    let pending: Promise<FetchOlderBarsResult> | undefined;
+    act(() => {
+      pending = result.current.fetchOlderBars();
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    act(() => result.current.resetPagination());
+    let stale: FetchOlderBarsResult | undefined;
+    await act(async () => {
+      resolveOlder(mockPage(MOCK_API_CANDLES, 'stale-cursor', true));
+      stale = await pending;
+    });
+    expect(stale).toEqual({ bars: [], noData: true });
+
+    // The stale call neither advanced the cursor nor kept the lock.
+    await act(async () => {
+      await result.current.fetchOlderBars();
+    });
+    const url = new URL(fetchMock.mock.calls[2][0] as string);
+    expect(url.searchParams.get('nextCursor')).toBe('page-2');
+  });
 });
 
-describe('useOHLCVChart – INTERVAL_TO_TIME_PERIOD mapping', () => {
-  // @ts-expect-error This is missing from the Mocha type definitions
-  test.each<[string, string]>([
+describe('useOHLCVChart – timePeriod query param', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each<[string, string]>([
     ['1m', '1d'],
     ['5m', '1d'],
     ['15m', '1d'],
@@ -497,13 +741,16 @@ describe('useOHLCVChart – INTERVAL_TO_TIME_PERIOD mapping', () => {
     ['1d', '1m'],
     ['1w', '1y'],
   ])(
-    'maps interval "%s" → timePeriod "%s"',
-    (interval: string, expected: string) => {
-      expect(INTERVAL_TO_TIME_PERIOD[interval]).toBe(expected);
+    'requests interval "%s" with timePeriod "%s"',
+    async (interval, expected) => {
+      mockFetchSuccess();
+
+      await fetchOHLCVPage('ethereum', interval);
+
+      const url = new URL(
+        (global.fetch as jest.Mock).mock.calls[0][0] as string,
+      );
+      expect(url.searchParams.get('timePeriod')).toBe(expected);
     },
   );
-
-  it('has exactly 7 entries', () => {
-    expect(Object.keys(INTERVAL_TO_TIME_PERIOD)).toHaveLength(7);
-  });
 });

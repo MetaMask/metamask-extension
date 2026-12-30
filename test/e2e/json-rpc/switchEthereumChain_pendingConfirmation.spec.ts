@@ -1,4 +1,4 @@
-import { WINDOW_TITLES } from '../constants';
+import { DEFAULT_FIXTURE_ACCOUNT, WINDOW_TITLES } from '../constants';
 import { withFixtures } from '../helpers';
 import FixtureBuilderV2 from '../fixtures/fixture-builder-v2';
 import Confirmation from '../page-objects/pages/confirmations/confirmation';
@@ -25,7 +25,6 @@ describe('Switch Ethereum Chain for two dapps with pending confirmation in the o
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,
@@ -83,6 +82,8 @@ describe('Switch Ethereum Chain for two dapps with pending confirmation in the o
 
         // Wait for chain id element to change, there's a page reload.
         await testDapp.checkNetworkIsConnected('0x53a');
+
+        await testDapp.checkConnectedAccounts(DEFAULT_FIXTURE_ACCOUNT);
       },
     );
   });
@@ -105,7 +106,6 @@ describe('Switch Ethereum Chain for two dapps with pending confirmation in the o
             type: 'anvil',
             options: {
               blockTime: 2,
-              vmErrorsOnRPCResponse: false,
               mnemonic:
                 'phrase upgrade clock rough situate wedding elder clever doctor stamp excess tent',
               port: 8546,
@@ -162,6 +162,8 @@ describe('Switch Ethereum Chain for two dapps with pending confirmation in the o
 
         // Wait for chain id element to change, there's a page reload.
         await testDapp.checkNetworkIsConnected('0x53a');
+
+        await testDapp.checkConnectedAccounts(DEFAULT_FIXTURE_ACCOUNT);
       },
     );
   });

@@ -31,9 +31,6 @@ class PrivacySettings {
   private readonly basicFunctionalityToggleOff =
     '[data-testid="basic-functionality-toggle"][value="false"]';
 
-  private readonly blockaidAlertsToggle =
-    '[data-testid="securityAlert"] .toggle-button';
-
   private readonly confirmDeleteMetaMetricsDataButton =
     '[data-testid="clear-metametrics-data"]';
 
@@ -80,10 +77,6 @@ class PrivacySettings {
     testId: 'parent-selector-settings-page',
   };
 
-  /** Security alerts (Blockaid) live under Transactions in Settings, not Privacy. */
-  private readonly settingsTransactionsTab =
-    '[data-testid="settings-tab-item-transactions"]';
-
   private readonly thirdPartyApisSubpageLink = `a[href="#${THIRD_PARTY_APIS_ROUTE}"]`;
 
   constructor(driver: Driver) {
@@ -93,6 +86,23 @@ class PrivacySettings {
   async checkBasicFunctionalityIsOff(): Promise<void> {
     console.log('Check basic functionality is off on privacy settings page');
     await this.driver.waitForSelector(this.basicFunctionalityToggleOff);
+  }
+
+  /**
+   * Asserts the data collection for marketing toggle is in the expected state
+   * without toggling it.
+   *
+   * @param expectedState - The expected toggle state, 'on' or 'off'.
+   */
+  async checkDataCollectionForMarketingState(
+    expectedState: 'on' | 'off',
+  ): Promise<void> {
+    console.log(
+      `Check data collection for marketing toggle is ${expectedState} on privacy settings page`,
+    );
+    await this.driver.waitForSelector(
+      `${this.dataCollectionForMarketingToggle}.toggle-button--${expectedState}`,
+    );
   }
 
   async checkPageIsLoaded(): Promise<void> {
@@ -169,13 +179,6 @@ class PrivacySettings {
     await this.toggleBasicFunctionality();
     await this.driver.clickElement(this.basicConfigurationCheckbox);
     await this.driver.clickElement(this.basicConfigurationModalToggleButton);
-  }
-
-  async toggleBlockaidAlerts(): Promise<void> {
-    console.log('Toggle blockaid alerts on privacy settings page');
-    await this.driver.clickElement(this.settingsTransactionsTab);
-    await this.driver.waitForSelector(this.blockaidAlertsToggle);
-    await this.driver.clickElement(this.blockaidAlertsToggle);
   }
 
   async toggleDataCollectionForMarketing({

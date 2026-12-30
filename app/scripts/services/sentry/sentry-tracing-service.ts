@@ -1,6 +1,6 @@
 import type { AnalyticsControllerGetStateAction } from '@metamask/analytics-controller';
 import type { Messenger } from '@metamask/messenger';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   endTrace,
   getPerformanceTimestamp,

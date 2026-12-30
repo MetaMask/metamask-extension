@@ -9,7 +9,6 @@ const babelParser = require('@babel/eslint-parser');
 const reactPackageJson = require('react/package.json');
 const reactPlugin = require('eslint-plugin-react');
 const reactHooksPlugin = require('eslint-plugin-react-hooks');
-const storybookPlugin = require('eslint-plugin-storybook');
 const tailwindCssPlugin = require('eslint-plugin-tailwindcss');
 const pageObjectMemberOrderRule = require('./development/eslint-rules/page-object-member-order');
 const {
@@ -146,12 +145,6 @@ module.exports = defineConfig([
    */
   {
     files: ['**/*.{cts,mts,ts,tsx}'],
-    ignores: [
-      // Stories currently excluded from tsconfig due to type errors.
-      // Ignore TypeScript lint rules for these until types are fixed.
-      '**/*.stories.tsx',
-      '**/*.stories.ts',
-    ],
     languageOptions: {
       parserOptions: {
         // https://github.com/typescript-eslint/typescript-eslint/issues/251#issuecomment-463943250
@@ -512,14 +505,13 @@ module.exports = defineConfig([
   },
   /**
    * Tailwind CSS
+   *
+   * Applies the full tailwindcss rule set to all UI source that renders
+   * Tailwind classes. Tests and mocks are excluded.
    */
   {
-    files: [
-      'ui/pages/design-system/**/*.{ts,tsx}',
-      // Add your workspace if you'd like to start using tailwind css,
-      // for example:
-      // 'ui/pages/your-page/**/*.{ts,tsx}',
-    ],
+    files: ['ui/**/*.{js,jsx,ts,tsx}'],
+    ignores: ['**/*.test.{js,jsx,ts,tsx}', '**/__mocks__/**/*'],
     plugins: {
       tailwindcss: tailwindCssPlugin,
     },
@@ -535,7 +527,9 @@ module.exports = defineConfig([
     },
     settings: {
       tailwindcss: {
-        callees: ['twMerge'],
+        // Local aliases of the `clsx` helper, plus `twMerge` re-exported by
+        // `@metamask/design-system-react`.
+        callees: ['classnames', 'classNames', 'clsx', 'cn', 'twMerge'],
         config: 'tailwind.config.js',
         classRegex: ['^(class(Name)?)$'],
       },
@@ -679,39 +673,6 @@ module.exports = defineConfig([
     rules: {
       'n/no-process-exit': 'off',
       'n/hashbang': 'off',
-    },
-  },
-  /**
-   * Storybook
-   */
-  {
-    files: ['**/*.stories.js', '**/*.stories.ts', '**/*.stories.tsx'],
-    // Suggested addition from the storybook 6.5 update
-    extends: [storybookPlugin.configs['flat/recommended']],
-    rules: {
-      // Static hex values are only discouraged in application code, using them in stories is OK.
-      '@metamask/design-tokens/color-no-hex': 'off',
-      'storybook/no-redundant-story-name': 'error',
-    },
-  },
-  /**
-   * Storybook (JavaScript only)
-   *
-   * This block is for overriding settings from the base config. It's JavaScript-only because the
-   * Storybook TypeScript files don't have the base config applied.
-   *
-   * TODO: Apply base config to all Storybook files, and combine these two blocks.
-   */
-  {
-    files: ['**/*.stories.js'],
-    rules: {
-      // Anonymous object exports are conventional for Storybook files
-      'import-x/no-anonymous-default-export': [
-        'error',
-        {
-          allowObject: true,
-        },
-      ],
     },
   },
   /**
@@ -882,7 +843,27 @@ module.exports = defineConfig([
    * Webpack
    */
   {
-    files: ['./development/webpack/**/*.ts'],
+    files: [
+      './development/webpack/**/*.ts',
+      './development/lib/**/*.ts',
+      './development/build/set-environment-variables.ts',
+    ],
+    rules: {
+      // Build tooling dependencies belong to the root project.
+      'import-x/no-extraneous-dependencies': [
+        'error',
+        { packageDir: __dirname, devDependencies: true, includeTypes: true },
+      ],
+      'import-x/extensions': 'off',
+      // Native Node requires the explicit index filename in directory imports.
+      'import-x/no-useless-path-segments': ['error', { noUselessIndex: false }],
+    },
+  },
+  {
+    files: [
+      './development/webpack/**/*.ts',
+      './development/lib/build-paths.test.ts',
+    ],
     rules: {
       '@typescript-eslint/no-shadow': [
         'error',

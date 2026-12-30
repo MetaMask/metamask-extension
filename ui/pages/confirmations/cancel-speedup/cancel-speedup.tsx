@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import {
@@ -293,6 +293,8 @@ const CancelSpeedupModal = ({
 }: CancelSpeedupModalProps) => {
   const t = useI18nContext();
   const isCancel = mode === EditGasModes.cancel;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const selectedAccount = useSelector(getSelectedAccount);
 
@@ -310,9 +312,20 @@ const CancelSpeedupModal = ({
       })
     : true;
 
-  const handleSubmit = () => {
-    const action = isCancel ? cancelTransaction : speedUpTransaction;
-    submitTransaction(action, isCancel);
+  const handleSubmit = async () => {
+    // The ref guards against a second click before the disabled state lands.
+    if (isSubmittingRef.current) {
+      return;
+    }
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+    try {
+      const action = isCancel ? cancelTransaction : speedUpTransaction;
+      await submitTransaction(action, isCancel);
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -340,7 +353,7 @@ const CancelSpeedupModal = ({
         <ModalFooter>
           <ConfirmButton
             onClick={handleSubmit}
-            disabled={!isInitialGasReady || !hasEnoughBalance}
+            disabled={!isInitialGasReady || !hasEnoughBalance || isSubmitting}
             hasInsufficientBalance={isInitialGasReady && !hasEnoughBalance}
           />
         </ModalFooter>
@@ -423,8 +436,11 @@ export const CancelSpeedup = ({
   const onClose = useCallback(() => {
     closeModal(['cancelSpeedUpTransaction']);
   }, [closeModal]);
-  const { error, clearError, submitTransaction } =
-    useCancelSpeedupActions(onClose);
+  const { error, clearError, submitTransaction } = useCancelSpeedupActions(
+    onClose,
+    transaction,
+    currentModal === 'cancelSpeedUpTransaction',
+  );
 
   if (currentModal !== 'cancelSpeedUpTransaction') {
     if (error) {
