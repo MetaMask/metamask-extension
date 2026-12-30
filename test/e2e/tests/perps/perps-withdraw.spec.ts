@@ -144,7 +144,7 @@ describe('Perps Withdraw', function (this: Suite) {
         await withdrawConfirmation.checkPageIsLoaded();
         await withdrawConfirmation.checkAvailableBalance('$10,000.00');
         await withdrawConfirmation.fillAmount('50');
-        await withdrawConfirmation.checkDestinationToken('mUSD');
+        await withdrawConfirmation.checkMoneyAccountDestination();
         await withdrawConfirmation.checkWithdrawButtonEnabled();
         await withdrawConfirmation.clickWithdraw();
         await withdrawConfirmation.waitForSuccessToast();
