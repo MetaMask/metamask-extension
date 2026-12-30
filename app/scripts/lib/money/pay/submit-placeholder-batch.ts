@@ -2,7 +2,7 @@ import type {
   TransactionControllerAddTransactionBatchAction,
   TransactionMeta,
 } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { MoneyPayMessenger } from './pay-context';
 
 const UNAPPROVED_TRANSACTION_ADDED =

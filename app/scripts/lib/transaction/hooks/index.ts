@@ -13,7 +13,7 @@ import {
   TransactionPayPublishHook,
   TransactionPayStrategy,
 } from '@metamask/transaction-pay-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 
 import { getEip7702SupportedChains } from '../../../../../shared/lib/eip7702-support-utils';
 import {

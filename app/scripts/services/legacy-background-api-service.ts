@@ -35,13 +35,12 @@ import {
 import {
   CaipAccountId,
   CaipChainId,
-  Hex,
-  Json,
-  NonEmptyArray,
   parseCaipAccountId,
   parseCaipChainId,
   toCaipAccountId,
 } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
+import { Json, NonEmptyArray } from '@metamask/type-utils';
 import { Mutex } from 'async-mutex';
 import {
   BtcAccountType,

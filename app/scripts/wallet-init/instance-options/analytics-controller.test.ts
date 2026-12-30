@@ -1,4 +1,4 @@
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   AB_TEST_ANALYTICS_MAPPINGS,
   clearABTestAnalyticsMappings,

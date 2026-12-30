@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { CHAIN_SPEC_URL } from '../../../shared/constants/network';
 import fetchWithCache from '../../../shared/lib/fetch-with-cache';
 import { DAY } from '../../../shared/constants/time';

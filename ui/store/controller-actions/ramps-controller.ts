@@ -29,6 +29,25 @@ export async function setRampsSelectedToken(assetId: string): Promise<void> {
   ]);
 }
 
+/**
+ * Resolves a raw CAIP-19 asset id to the ramps catalog's canonical spelling.
+ *
+ * Pure read on the controller: it never throws and returns `undefined` for a
+ * structurally malformed id, when the token catalog is not loaded, or when the
+ * id does not resolve to a catalog token. Resolution covers exact matches,
+ * case-insensitive `eip155` ERC-20, and the native `slip44:.` placeholder.
+ *
+ * @param assetId - The raw asset id from a URL or intent.
+ * @returns The canonical catalog asset id, or `undefined`.
+ */
+export async function getRampsCanonicalAssetId(
+  assetId: string,
+): Promise<string | undefined> {
+  return submitRequestToBackground('RampsController:getCanonicalAssetId', [
+    assetId,
+  ]);
+}
+
 export async function setRampsSelectedProvider(
   provider: Provider | string | null,
   options?: { autoSelected?: boolean; userSelected?: boolean },

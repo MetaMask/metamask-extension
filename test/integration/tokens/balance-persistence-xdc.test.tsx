@@ -1,4 +1,5 @@
-import type { CaipAssetType, Hex } from '@metamask/utils';
+import type { CaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { act, cleanup, screen, within } from '@testing-library/react';
 import nock from 'nock';
 import { AccountOverviewTabKey } from '../../../shared/constants/app-state';

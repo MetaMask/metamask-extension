@@ -4,7 +4,7 @@ import {
   MUSD_TOKEN,
   MUSD_TOKEN_ADDRESS,
 } from '@metamask/money-account-utils';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import BigNumber from 'bignumber.js';
 import { isMoneyWithdrawTx } from '../../../helpers/money/money-transaction-guards';
 import { moneyFormatUsd } from '../../../helpers/money/format';

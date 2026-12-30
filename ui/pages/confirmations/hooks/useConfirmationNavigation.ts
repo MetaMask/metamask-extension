@@ -8,7 +8,8 @@ import {
 } from 'react-router-dom';
 import { ApprovalType } from '@metamask/controller-utils';
 import { ApprovalRequest } from '@metamask/approval-controller';
-import { isStrictHexString, Json } from '@metamask/utils';
+import { isStrictHexString } from '@metamask/byte-utils';
+import { Json } from '@metamask/type-utils';
 
 import { TEMPLATED_CONFIRMATION_APPROVAL_TYPES } from '../confirmation/templates/approval-types';
 import {

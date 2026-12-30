@@ -1,4 +1,6 @@
-import type { CaipAssetType, Hex, Json } from '@metamask/utils';
+import type { CaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import { parseAbi } from 'viem';
 import { CHAIN_IDS } from '../../../../../shared/constants/network';
 import {

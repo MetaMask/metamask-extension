@@ -1,5 +1,5 @@
 import { TransactionStatus } from '@metamask/transaction-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 /**
  * With this list we can detect if a transaction is still in progress.

@@ -3,7 +3,8 @@ import type {
   NestedTransactionMetadata,
   SimulationData,
 } from '@metamask/transaction-controller';
-import { Hex, add0x, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Hex, add0x } from '@metamask/byte-utils';
 import type { BigNumber } from 'bignumber.js';
 import { parseApprovalTransactionData } from '../transaction.utils';
 import {

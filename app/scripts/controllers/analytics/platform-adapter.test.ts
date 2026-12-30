@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { segment as sharedExtensionSegment } from '../../lib/segment';
 import {
   METAMETRICS_ANONYMOUS_ID,

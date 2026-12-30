@@ -1,4 +1,4 @@
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { GMX_REFERRAL_STORAGE_ADDRESS } from '../../../../shared/constants/defi-referrals';
 import { toFunctionSelector } from '../../../../shared/lib/delegation/utils';
 

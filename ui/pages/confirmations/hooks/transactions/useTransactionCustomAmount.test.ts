@@ -7,7 +7,7 @@ import {
   PaymentOverride,
   type TransactionPayTotals,
 } from '@metamask/transaction-pay-controller';
-import { hexToNumber, type Hex } from '@metamask/utils';
+import { hexToNumber, type Hex } from '@metamask/byte-utils';
 import { act } from '@testing-library/react';
 import { genUnapprovedContractInteractionConfirmation } from '../../../../../test/data/confirmations/contract-interaction';
 import { getMockConfirmStateForTransaction } from '../../../../../test/data/confirmations/helper';

@@ -13,11 +13,8 @@ import {
   Caip25EndowmentPermissionName,
   getPermittedEthChainIds,
 } from '@metamask/chain-agnostic-permission';
-import type {
-  Json,
-  JsonRpcRequest,
-  PendingJsonRpcResponse,
-} from '@metamask/utils';
+import type { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import type {
   JsonRpcEngineEndCallback,
   JsonRpcEngineNextCallback,

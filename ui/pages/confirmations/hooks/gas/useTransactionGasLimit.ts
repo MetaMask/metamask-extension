@@ -1,6 +1,6 @@
 import { TxData } from '@metamask/bridge-controller';
 import { TransactionMeta } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 
 import { toHex } from '../../../../../shared/lib/delegation/utils';
 import { useDappSwapContextOptional } from '../../context/dapp-swap';

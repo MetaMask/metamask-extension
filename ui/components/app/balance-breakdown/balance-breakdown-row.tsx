@@ -43,6 +43,7 @@ import {
   MoneyComponentName,
   MoneyScreenName,
 } from '../../../pages/money/constants/money-events';
+import { MoneyGeoBlockModal } from './money-geo-block-modal';
 
 export const BALANCE_BREAKDOWN_ROW_TEST_ID = (key: BalanceSliceKey) =>
   `balance-breakdown-row-${key}`;
@@ -311,11 +312,13 @@ export const BalanceBreakdownRow = ({
   const { privacyMode } = useSelector(getPreferences);
   const { formatCurrencyWithMinThreshold, formatNumber } = useFormatters();
   const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
+  const [isGeoBlockModalOpen, setIsGeoBlockModalOpen] = useState(false);
 
   const label = t(SLICE_LABEL_KEYS[slice.key]);
   const isLoading = slice.status === 'loading';
   const hasError = slice.status === 'error';
   const isMoneyRow = slice.key === 'money';
+  const isGeoIneligible = slice.isGeoIneligible === true;
 
   if (!hasError && isErrorModalOpen) {
     setIsErrorModalOpen(false);
@@ -358,6 +361,17 @@ export const BalanceBreakdownRow = ({
   const handleErrorModalClose = useCallback(() => {
     setIsErrorModalOpen(false);
   }, []);
+  const handleGeoBlockModalClose = useCallback(() => {
+    setIsGeoBlockModalOpen(false);
+  }, []);
+
+  const handleRowClick = useCallback(() => {
+    if (isGeoIneligible) {
+      setIsGeoBlockModalOpen(true);
+    } else {
+      onClick();
+    }
+  }, [isGeoIneligible, onClick]);
 
   return (
     <>
@@ -378,7 +392,7 @@ export const BalanceBreakdownRow = ({
           type="button"
           className="absolute inset-0 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
           aria-label={rowAccessibilityLabel}
-          onClick={onClick}
+          onClick={handleRowClick}
           data-testid={BALANCE_BREAKDOWN_ROW_BUTTON_TEST_ID(slice.key)}
         />
         <BalanceBreakdownRowLabel
@@ -393,7 +407,7 @@ export const BalanceBreakdownRow = ({
           alignItems={BoxAlignItems.Center}
           gap={2}
         >
-          {isMoneyRow || hasError ? (
+          {(isMoneyRow && !isGeoIneligible) || hasError ? (
             // Positioned so the controls sit above the row button.
             <Box
               flexDirection={BoxFlexDirection.Row}
@@ -401,7 +415,7 @@ export const BalanceBreakdownRow = ({
               gap={2}
               className="relative"
             >
-              {isMoneyRow ? <MoneyAddButton /> : null}
+              {isMoneyRow && !isGeoIneligible ? <MoneyAddButton /> : null}
               {hasError ? (
                 <ButtonIcon
                   iconName={IconName.Danger}
@@ -443,6 +457,9 @@ export const BalanceBreakdownRow = ({
           label={label}
           onClose={handleErrorModalClose}
         />
+      ) : null}
+      {isGeoIneligible && isGeoBlockModalOpen ? (
+        <MoneyGeoBlockModal onClose={handleGeoBlockModalClose} />
       ) : null}
     </>
   );

@@ -2,7 +2,8 @@ import { isEvmAccountType } from '@metamask/keyring-api';
 import { Messenger } from '@metamask/messenger';
 import { AccountsControllerGetSelectedAccountAction } from '@metamask/accounts-controller';
 import { JsonRpcMiddleware } from '@metamask/json-rpc-engine';
-import type { Json, JsonRpcParams } from '@metamask/utils';
+import type { JsonRpcParams } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { RestrictedEthMethods } from '../../../shared/constants/permissions';
 import { unrestrictedEthSigningMethods } from '../controllers/permissions';
 

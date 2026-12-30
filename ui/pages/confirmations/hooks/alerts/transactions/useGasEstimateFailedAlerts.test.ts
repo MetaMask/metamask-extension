@@ -3,7 +3,7 @@ import {
   UserFeeLevel,
 } from '@metamask/transaction-controller';
 import { toHex } from '@metamask/controller-utils';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { screen } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 

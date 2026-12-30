@@ -7,7 +7,8 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import { Hex, createProjectLogger } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { ExecutionStruct } from '../../../../../shared/lib/delegation';
 import {
   findAtomicBatchSupportForChain,

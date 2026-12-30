@@ -1,5 +1,7 @@
-import { isHexAddress, isObject, isStrictHexString } from '@metamask/utils';
-import type { Hex } from '@metamask/utils';
+import { isHexAddress } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
+import { isStrictHexString } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   getBooleanFeatureFlag,
   validatedVersionGatedFeatureFlag,

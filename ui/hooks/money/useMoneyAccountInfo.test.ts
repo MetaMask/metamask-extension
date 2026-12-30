@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
 import { MONEY_ENABLE_MONEY_ACCOUNT_FLAG_NAME } from '../../../shared/lib/money/feature-flags';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
@@ -53,6 +53,7 @@ describe('useMoneyAccountInfo', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: MONEY_ADDRESS },
+      isGeoIneligible: false,
     });
     expect(mockGetMoneyAccountAvailability).toHaveBeenCalledWith(
       'MoneyAccountAvailabilityService:getAvailability',
@@ -149,6 +150,7 @@ describe('useMoneyAccountInfo', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
   });
 
@@ -162,6 +164,7 @@ describe('useMoneyAccountInfo', () => {
       isMoneyAccountFeatureEnabled: false,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
     expect(mockGetMoneyAccountAvailability).not.toHaveBeenCalled();
   });
@@ -176,6 +179,7 @@ describe('useMoneyAccountInfo', () => {
       isMoneyAccountFeatureEnabled: false,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
     expect(mockGetMoneyAccountAvailability).not.toHaveBeenCalled();
   });
@@ -189,6 +193,7 @@ describe('useMoneyAccountInfo', () => {
       isMoneyAccountFeatureEnabled: false,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
     expect(mockGetMoneyAccountAvailability).not.toHaveBeenCalled();
   });
@@ -215,6 +220,7 @@ describe('useMoneyAccountInfo', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
 
     resolveGate({ isAvailable: true, address: MONEY_ADDRESS });
@@ -240,6 +246,32 @@ describe('useMoneyAccountInfo', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
+    });
+  });
+
+  it('reports geo-ineligible with address but hasMoneyAccount=false', async () => {
+    mockGetMoneyAccountAvailability.mockResolvedValue({
+      isAvailable: false,
+      address: MONEY_ADDRESS,
+    });
+
+    const { result } = renderHookWithProvider(
+      () => useMoneyAccountInfo(),
+      FLAG_ON,
+    );
+
+    await waitFor(() => {
+      expect(result.current.isGeoIneligible).toBe(true);
+    });
+
+    // hasMoneyAccount is false so CTAs are hidden, but primaryMoneyAccount
+    // is still returned so the balance can be fetched.
+    expect(result.current).toStrictEqual({
+      isMoneyAccountFeatureEnabled: true,
+      hasMoneyAccount: false,
+      primaryMoneyAccount: { address: MONEY_ADDRESS },
+      isGeoIneligible: true,
     });
   });
 });

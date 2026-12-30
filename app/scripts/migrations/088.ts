@@ -1,4 +1,5 @@
-import { hasProperty, Hex, isObject, isStrictHexString } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
+import { Hex, isStrictHexString } from '@metamask/byte-utils';
 import { cloneDeep, mapKeys } from 'lodash';
 import log from 'loglevel';
 

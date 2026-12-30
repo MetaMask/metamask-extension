@@ -1,6 +1,6 @@
 import { NameOrigin, NameType } from '@metamask/name-controller';
 import { CHAIN_IDS } from '@metamask/transaction-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { cloneDeep } from 'lodash';
 import {
   EXPERIENCES_TYPE,

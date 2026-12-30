@@ -1,5 +1,5 @@
 import React from 'react';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 
 import {
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,

@@ -6,7 +6,7 @@ import {
   TransactionType,
 } from '@metamask/transaction-controller';
 import { Interface } from '@ethersproject/abi';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 import { NATIVE_TOKEN_ADDRESS } from '../../../../../../../shared/constants/transaction';
 

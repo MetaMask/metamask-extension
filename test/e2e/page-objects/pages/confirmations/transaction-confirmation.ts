@@ -317,6 +317,12 @@ class TransactionConfirmation extends Confirmation {
     await this.driver.waitForSelector(this.networkFeeInlineAlert);
   }
 
+  async checkNetworkFeeAlertIsNotDisplayed(): Promise<void> {
+    await this.driver.assertElementNotPresent(this.networkFeeInlineAlert, {
+      waitAtLeastGuard: 1000,
+    });
+  }
+
   async checkNetworkIsDisplayed(network: string): Promise<void> {
     console.log(
       `Checking network ${network} is displayed on transaction confirmation page.`,

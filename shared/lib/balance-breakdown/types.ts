@@ -28,6 +28,8 @@ export type BalanceSlice = {
   apyPercent?: number;
   apyLoading?: boolean;
   value1dAgoFiat?: number;
+  // Currently only used for Money to show non-zero balances even when geo-blocked
+  isGeoIneligible?: boolean;
 };
 
 export type BalanceSliceData = BalanceSlice & {

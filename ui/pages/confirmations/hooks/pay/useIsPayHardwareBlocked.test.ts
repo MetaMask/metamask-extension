@@ -1,4 +1,4 @@
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { TransactionType } from '@metamask/transaction-controller';
 import { waitFor } from '@testing-library/react';
 import {

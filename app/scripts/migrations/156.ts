@@ -1,5 +1,7 @@
 import { Nft } from '@metamask/assets-controllers';
-import { getErrorMessage, hasProperty, Hex, isObject } from '@metamask/utils';
+import { getErrorMessage } from '@metamask/error-utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
+import { Hex } from '@metamask/byte-utils';
 import { cloneDeep } from 'lodash';
 
 export const version = 156;

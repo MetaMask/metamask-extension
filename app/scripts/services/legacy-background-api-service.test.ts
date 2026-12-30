@@ -21,7 +21,8 @@ import {
   TransactionContainerType,
   TransactionMeta,
 } from '@metamask/transaction-controller';
-import { parseCaipChainId, toCaipAccountId, type Hex } from '@metamask/utils';
+import { parseCaipChainId, toCaipAccountId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   AddNetworkFields,
   NetworkConfiguration,

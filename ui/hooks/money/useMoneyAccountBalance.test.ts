@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { useQuery } from '@metamask/react-data-query';
 import type { CanonicalMoneyAccountBalanceResponse } from '@metamask/money-account-balance-service';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
@@ -127,6 +127,7 @@ describe('useMoneyAccountBalance', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: MONEY_ADDRESS },
+      isGeoIneligible: false,
     });
     stubQueries();
   });
@@ -409,6 +410,7 @@ describe('useMoneyAccountBalance', () => {
         isMoneyAccountFeatureEnabled: false,
         hasMoneyAccount: false,
         primaryMoneyAccount: undefined,
+        isGeoIneligible: false,
       });
 
       renderBalanceHook();
@@ -448,6 +450,7 @@ describe('useMoneyAccountBalance', () => {
         isMoneyAccountFeatureEnabled: true,
         hasMoneyAccount: false,
         primaryMoneyAccount: undefined,
+        isGeoIneligible: false,
       });
 
       const { result } = renderBalanceHook();

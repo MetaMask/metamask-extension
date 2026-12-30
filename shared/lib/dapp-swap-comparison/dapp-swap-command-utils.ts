@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { GenericQuoteRequest } from '@metamask/bridge-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { Interface, Result } from '@ethersproject/abi';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
 

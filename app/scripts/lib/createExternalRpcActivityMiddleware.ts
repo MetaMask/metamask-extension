@@ -1,5 +1,6 @@
 import { SubjectType } from '@metamask/permission-controller';
-import { Json, JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { JsonRpcRequest, PendingJsonRpcResponse } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import {
   recordConnectedDappRpc,
   recordDappRpc,

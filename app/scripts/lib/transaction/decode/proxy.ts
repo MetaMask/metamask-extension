@@ -1,5 +1,6 @@
 import type { Provider } from '@metamask/network-controller';
-import type { Hex, JsonRpcParams } from '@metamask/utils';
+import type { JsonRpcParams } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { addHexPrefix, stripHexPrefix } from 'ethereumjs-util';
 
 const IMPLEMENTATION_STORAGE_SLOTS = [

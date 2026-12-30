@@ -3,14 +3,14 @@ import {
   SimulationTokenStandard,
   TransactionMeta,
 } from '@metamask/transaction-controller';
+import { createProjectLogger } from '@metamask/utils';
 import {
   Hex,
   bytesToHex,
   concatBytes,
-  createProjectLogger,
   hexToBytes,
   hexToNumber,
-} from '@metamask/utils';
+} from '@metamask/byte-utils';
 import { BigNumber } from 'bignumber.js';
 import {
   createERC1155BalanceChangeTerms,

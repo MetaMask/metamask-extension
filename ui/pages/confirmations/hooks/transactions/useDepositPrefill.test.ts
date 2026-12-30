@@ -3,12 +3,8 @@ import {
   TransactionMeta,
   TransactionType,
 } from '@metamask/transaction-controller';
-import {
-  hexToNumber,
-  parseCaipAssetType,
-  toCaipAssetType,
-  type Hex,
-} from '@metamask/utils';
+import { parseCaipAssetType, toCaipAssetType } from '@metamask/utils';
+import { hexToNumber, type Hex } from '@metamask/byte-utils';
 import type { TransactionPaymentToken } from '@metamask/transaction-pay-controller';
 import { useSelector } from 'react-redux';
 import { getMarketData } from '../../../../selectors';

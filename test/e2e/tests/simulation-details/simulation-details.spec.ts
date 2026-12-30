@@ -1,4 +1,4 @@
-import { hexToNumber } from '@metamask/utils';
+import { hexToNumber } from '@metamask/byte-utils';
 import { Mockttp, MockttpServer } from 'mockttp';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import { TX_SENTINEL_URL } from '../../../../shared/constants/transaction';

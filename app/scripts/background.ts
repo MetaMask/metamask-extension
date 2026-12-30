@@ -15,7 +15,7 @@ import '../../shared/constants/infura-project-id';
 import log from 'loglevel';
 import browser from 'webextension-polyfill';
 import type { Runtime, Tabs } from 'webextension-polyfill';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { ExtensionPortStream } from 'extension-port-stream';
 import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
@@ -39,7 +39,9 @@ import {
 } from '../../shared/constants/metametrics';
 import {
   asChromeRuntimePort,
+  checkForLastError,
   checkForLastErrorAndLog,
+  isBfcachePortDisconnect,
 } from '../../shared/lib/browser-runtime.utils';
 import { isManifestV3 } from '../../shared/lib/mv3.utils';
 import { maskObject } from '../../shared/lib/object.utils';
@@ -414,6 +416,10 @@ const trackPortUntilInitialized = (
   try {
     port.onDisconnect.addListener(() => {
       portDisconnected = true;
+      const error = checkForLastError();
+      if (error && !isBfcachePortDisconnect(error)) {
+        log.warn(`MetaMask - ${caller}: Port disconnected`, error);
+      }
     });
   } catch (e) {
     log.error(

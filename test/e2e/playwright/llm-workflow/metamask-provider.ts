@@ -628,6 +628,15 @@ export class MetaMaskSessionManager implements ISessionManager {
     this.setActivePage(extensionPage);
   }
 
+  async navigateToRoute(route: string): Promise<void> {
+    if (!this.activeSession) {
+      throw new Error(ErrorCodes.MM_NO_ACTIVE_SESSION);
+    }
+    await this.activeSession.launcher.navigateToRoute(route);
+    const extensionPage = this.activeSession.launcher.getPage();
+    this.setActivePage(extensionPage);
+  }
+
   async navigateToUrl(url: string): Promise<Page> {
     if (!this.activeSession) {
       throw new Error(ErrorCodes.MM_NO_ACTIVE_SESSION);

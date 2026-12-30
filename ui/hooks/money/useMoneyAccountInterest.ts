@@ -40,12 +40,13 @@ export type UseMoneyAccountInterestResult = {
 export function useMoneyAccountInterest({
   enabled = true,
 }: UseMoneyAccountInterestOptions = {}): UseMoneyAccountInterestResult {
-  const { primaryMoneyAccount } = useMoneyAccountInfo();
+  const { primaryMoneyAccount, hasMoneyAccount } = useMoneyAccountInfo();
   const vaultConfig = useSelector(selectMoneyAccountVaultConfig);
   const address = primaryMoneyAccount?.address;
   const vaultAddress = vaultConfig?.boringVault;
   const chainId = vaultConfig ? Number(vaultConfig.chainId) : undefined;
   const hasValidInputs = Boolean(
+    hasMoneyAccount &&
     address &&
     vaultAddress &&
     chainId !== undefined &&

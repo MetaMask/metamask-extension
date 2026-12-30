@@ -1,12 +1,11 @@
 import log from 'loglevel';
 import {
   getErrorMessage as _getErrorMessage,
-  hasProperty,
-  isObject,
   isErrorWithMessage,
-} from '@metamask/utils';
+} from '@metamask/error-utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 
-export { isErrorWithMessage } from '@metamask/utils';
+export { isErrorWithMessage } from '@metamask/error-utils';
 
 /**
  * Attempts to obtain the message from a possible error object, defaulting to an

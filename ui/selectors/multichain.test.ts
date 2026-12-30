@@ -1,7 +1,7 @@
 import type { AssetsControllerState } from '@metamask/assets-controller';
 import { Cryptocurrency } from '@metamask/assets-controllers';
 import { RpcEndpointType } from '@metamask/network-controller';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { InternalAccount } from '@metamask/keyring-internal-api';
 import { BtcScope, SolScope, TrxScope, XlmScope } from '@metamask/keyring-api';
 import {
