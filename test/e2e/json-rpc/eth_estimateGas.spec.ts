@@ -35,7 +35,7 @@ describe('eth_estimateGas', function () {
           `return window.ethereum.request(${estimateGas})`,
         )) as string;
 
-        assert.strictEqual(estimateGasRequest, '0x5208');
+        assert.strictEqual(estimateGasRequest, '0x2ee0');
       },
     );
   });

@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { CHAIN_IDS } from '../constants/chain-ids';
 
 export const MONAD_RESERVE_BALANCE_MON = '10';

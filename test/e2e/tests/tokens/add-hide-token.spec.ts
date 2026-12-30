@@ -19,6 +19,8 @@ import { WEBSOCKET_SERVICES } from '../../websocket/constants';
 import {
   accountsBalancesV5,
   accountsSupportedNetworksV2,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
   tokensV3Assets,
 } from '../../mock-response-data/api-responses';
 
@@ -45,14 +47,8 @@ function mockCommonApis(mockServer: Mockttp) {
         ],
         partialSupport: [],
       }),
-    mockServer
-      .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, supportedNetworks),
-    mockServer
-      .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, supportedNetworks),
+    tokenSupportedNetworks.mock(mockServer, supportedNetworks),
+    tokensSupportedNetworks.mock(mockServer, supportedNetworks),
     tokensV3Assets
       .rule(mockServer)
       .always()
@@ -125,21 +121,7 @@ describe('Add hide token', function () {
     const account = DEFAULT_FIXTURE_ACCOUNT_LOWERCASE;
     const fixture = new FixtureBuilderV2()
       .withEnabledNetworks({ eip155: { [chainIdHex]: true } })
-      .withTokensController({
-        allTokens: {
-          [chainIdHex]: {
-            [account]: [
-              {
-                address: tokenAddress,
-                decimals: 4,
-                image: undefined,
-                isERC721: false,
-                symbol: 'TST',
-              },
-            ],
-          },
-        },
-      })
+
       .withAssetsController({
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {
@@ -195,21 +177,7 @@ describe('Add hide token', function () {
     const tstBalanceHolder = { value: '10' };
     const fixture = new FixtureBuilderV2()
       .withEnabledNetworks({ eip155: { [chainIdHex]: true } })
-      .withTokensController({
-        allTokens: {
-          [chainIdHex]: {
-            [account]: [
-              {
-                address: tokenAddress,
-                decimals: 4,
-                image: undefined,
-                isERC721: false,
-                symbol: 'TST',
-              },
-            ],
-          },
-        },
-      })
+
       .withAssetsController({
         assetsBalance: {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: {

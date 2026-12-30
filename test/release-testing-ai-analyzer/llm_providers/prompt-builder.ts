@@ -112,7 +112,7 @@ Focus ONLY on user-facing and functional changes. EXCLUDE build/configuration ch
 
 Consider: Wallet Operations, Transaction Signing, Token Management, Network Management, State Migrations, Security, UI/UX, Performance, State Management.
 
-**EXCLUDE**: Build system, config files, linting, CI/CD, documentation, Storybook, Changelog.
+**EXCLUDE**: Build system, config files, linting, CI/CD, documentation, Changelog.
 
 ## Settings UI — do not invent removed toggles
 

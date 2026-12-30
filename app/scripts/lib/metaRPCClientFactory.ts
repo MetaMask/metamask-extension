@@ -1,14 +1,12 @@
 import type { Duplex } from 'stream';
 import SafeEventEmitter from '@metamask/safe-event-emitter';
 import {
-  Json,
   JsonRpcFailure,
   JsonRpcRequest,
   JsonRpcNotification,
-  isObject,
-  hasProperty,
   JsonRpcParams,
 } from '@metamask/utils';
+import { Json, isObject, hasProperty } from '@metamask/type-utils';
 import { JsonRpcError } from '@metamask/rpc-errors';
 import getNextId from '../../../shared/lib/random-id';
 import type MetamaskController from '../metamask-controller';

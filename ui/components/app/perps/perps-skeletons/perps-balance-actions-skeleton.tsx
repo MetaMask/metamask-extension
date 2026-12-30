@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Box,
-  BoxAlignItems,
-  BoxFlexDirection,
-  BoxJustifyContent,
-  Skeleton,
-} from '@metamask/design-system-react';
+import { Box, BoxFlexDirection, Skeleton } from '@metamask/design-system-react';
 
 type PerpsBalanceActionsSkeletonProps = {
   variant?: 'default' | 'compact';
@@ -24,22 +18,15 @@ export const PerpsBalanceActionsSkeleton = ({
   if (variant === 'compact') {
     return (
       <Box
-        flexDirection={BoxFlexDirection.Row}
-        alignItems={BoxAlignItems.End}
-        justifyContent={BoxJustifyContent.Between}
-        gap={4}
-        className="w-full"
+        flexDirection={BoxFlexDirection.Column}
+        gap={2}
+        className="sm:max-w-sm w-full"
         data-testid="perps-balance-actions-skeleton"
       >
-        <Skeleton className="h-10 w-24" />
-        <Box
-          flexDirection={BoxFlexDirection.Row}
-          alignItems={BoxAlignItems.Center}
-          gap={2}
-          className="shrink-0"
-        >
-          <Skeleton className="h-8 w-20 rounded-full" />
-          <Skeleton className="h-8 w-20 rounded-full" />
+        <Skeleton className="h-10 w-40" />
+        <Box flexDirection={BoxFlexDirection.Row} gap={3} className="w-full">
+          <Skeleton className="h-8 flex-1 rounded-full sm:w-24 sm:flex-none" />
+          <Skeleton className="h-8 flex-1 rounded-full sm:w-24 sm:flex-none" />
         </Box>
       </Box>
     );

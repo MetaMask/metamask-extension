@@ -6,6 +6,7 @@ import {
   ButtonVariant,
 } from '@metamask/design-system-react';
 import { useI18nContext } from '../../../hooks/useI18nContext';
+import { useMoneyDepositApy } from '../../../hooks/money/useMoneyDepositApy';
 import type { MoneyDepositToken } from '../../../hooks/money/money-deposit-token-utils';
 import { MoneyPotentialEarningsSummary } from './money-potential-earnings-summary';
 import { MoneyPotentialEarningsTokenRow } from './money-potential-earnings-token-row';
@@ -14,8 +15,6 @@ export const MONEY_POTENTIAL_EARNINGS_VISIBLE_TOKEN_COUNT = 5;
 
 type MoneyPotentialEarningsProps = {
   tokens: MoneyDepositToken[];
-  apyDecimal: number | undefined;
-  apyPercent: number | undefined;
   isNoFeeToken: (token: MoneyDepositToken) => boolean;
   privacyMode: boolean;
   onAddToken: (
@@ -30,8 +29,6 @@ type MoneyPotentialEarningsProps = {
 
 export function MoneyPotentialEarnings({
   tokens,
-  apyDecimal,
-  apyPercent,
   isNoFeeToken,
   privacyMode,
   onAddToken,
@@ -44,6 +41,9 @@ export function MoneyPotentialEarnings({
     () => tokens.filter((token) => token.moneyFiatAmountUsd > 0),
     [tokens],
   );
+  const { apyDecimal, apyPercent } = useMoneyDepositApy({
+    enabled: eligibleTokens.length > 0,
+  });
   const visibleTokens = useMemo(
     () => eligibleTokens.slice(0, MONEY_POTENTIAL_EARNINGS_VISIBLE_TOKEN_COUNT),
     [eligibleTokens],

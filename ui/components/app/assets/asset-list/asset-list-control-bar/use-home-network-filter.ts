@@ -11,6 +11,7 @@ import {
   sortNetworks,
 } from '../../../../../../shared/lib/network.utils';
 import { isEvmChainId } from '../../../../../../shared/lib/asset-utils';
+import { isTestNetwork } from '../../../../../helpers/utils/network-helper';
 import { getFeaturedEvmNetworks } from '../../../../../selectors/config-registry/config-registry';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import {
@@ -114,7 +115,13 @@ export const useHomeNetworkFilter = ({
     () =>
       isEvmOnlySelectedAccountGroup
         ? {
-            ...rawMultichainNetworkConfigurationsByChainId,
+            // Include the non-EVM networks this account can't use (they are
+            // shown greyed out), but leave out their testnets.
+            ...Object.fromEntries(
+              Object.entries(
+                rawMultichainNetworkConfigurationsByChainId,
+              ).filter(([chainId]) => !isTestNetwork(chainId as CaipChainId)),
+            ),
             ...allDefaultNetworkMap,
           }
         : allDefaultNetworkMap,

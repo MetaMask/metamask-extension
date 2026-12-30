@@ -275,7 +275,7 @@ class TokensTab extends HomePage {
     expectedTokenBalance: string,
     symbol: string,
   ): Promise<void> {
-    await this.expandLowValueAssetsIfPresent();
+    // checkTokenAmountIsDisplayed expands the low-value assets section itself.
     await this.checkTokenAmountIsDisplayed(`${expectedTokenBalance} ${symbol}`);
   }
 

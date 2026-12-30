@@ -28,6 +28,15 @@ export async function updateBatchTransactions(
   );
 }
 
+export async function getGasFeeTokens(
+  ...args: Parameters<TransactionController['getGasFeeTokens']>
+) {
+  return await submitRequestToBackground(
+    'TransactionController:getGasFeeTokens',
+    args,
+  );
+}
+
 export async function updateSelectedGasFeeToken(
   ...args: Parameters<TransactionController['updateSelectedGasFeeToken']>
 ) {

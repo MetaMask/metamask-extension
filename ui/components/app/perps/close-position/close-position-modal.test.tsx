@@ -8,6 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { FeeCalculationResult } from '@metamask/perps-controller';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { tEn } from '../../../../../test/lib/i18n-helpers';
 import configureStore from '../../../../store/store';
@@ -190,8 +191,8 @@ jest.mock('../../../../providers/perps', () => ({
   getPerpsStreamManager: () => ({ refreshPositions: mockRefreshPositions }),
 }));
 
-jest.mock('../../rewards/RewardsVipBadge', () => ({
-  RewardsVipBadge: () => null,
+jest.mock('../../rewards/MembershipVipBadge', () => ({
+  MembershipVipBadge: () => null,
 }));
 
 const mockUsePerpsEligibility = jest.fn(() => ({ isEligible: true }));
@@ -204,6 +205,7 @@ type MockedUsePerpsOrderFeesReturn = {
   undiscountedFeeRate: number | undefined;
   isLoading: boolean;
   metamaskFeeRateDiscountPercentage: number | undefined;
+  feeResult?: FeeCalculationResult;
 };
 const mockUsePerpsOrderFees = jest.fn<
   MockedUsePerpsOrderFeesReturn,
@@ -219,9 +221,14 @@ jest.mock('../../../../hooks/perps/usePerpsOrderFees', () => ({
     mockUsePerpsOrderFees(options),
 }));
 
+const mockBuildTrackingData = jest.fn(
+  (input: Record<string, unknown>) => input,
+);
+
 jest.mock('../../../../hooks/perps/usePerpsAttribution', () => ({
   usePerpsAttribution: () => ({
-    buildTrackingData: (input: Record<string, unknown>) => input,
+    buildTrackingData: (input: Record<string, unknown>) =>
+      mockBuildTrackingData(input),
   }),
 }));
 
@@ -595,6 +602,38 @@ describe('ClosePositionModal', () => {
               }),
             }),
           ],
+        );
+      });
+    });
+
+    it('passes the subscription fee source to tracking data', async () => {
+      mockUsePerpsOrderFees.mockReturnValue({
+        feeRate: 0.00045 + 0.0005,
+        undiscountedFeeRate: 0.00145,
+        isLoading: false,
+        metamaskFeeRateDiscountPercentage: 50,
+        feeResult: { feeSource: 'subscription' },
+      });
+
+      renderWithProvider(
+        <ClosePositionModal
+          isOpen
+          onClose={jest.fn()}
+          position={basePosition}
+          currentPrice={2900}
+        />,
+        mockStore,
+      );
+
+      fireEvent.click(screen.getByTestId('perps-close-position-modal-submit'));
+
+      await waitFor(() => {
+        expect(mockBuildTrackingData).toHaveBeenCalledWith(
+          expect.objectContaining({
+            marketPrice: 2900,
+            vipDiscount: 50,
+            feeSource: 'subscription',
+          }),
         );
       });
     });

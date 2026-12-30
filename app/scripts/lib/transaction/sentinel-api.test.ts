@@ -2,7 +2,7 @@ import {
   SentinelChainNotSupportedError,
   type SentinelNetwork,
 } from '@metamask/sentinel-api-service';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
 import {
   SentinelApiMessenger,

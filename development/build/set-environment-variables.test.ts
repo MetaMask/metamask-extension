@@ -32,6 +32,10 @@ const SET_ENVIRONMENT_VARIABLES_DECLARED_VARIABLES = [
   'MM_MONEY_MPC_ADDRESS',
   'MM_MONEY_MPC_KEYRING_ENABLED',
   'COMPLIANCE_API_URL',
+  'BRAZE_WEB_API_KEY',
+  'BRAZE_DEV_WEB_API_KEY',
+  'BRAZE_PROD_WEB_API_KEY',
+  'BRAZE_SDK_ENDPOINT',
 ];
 
 function getVariablesForSetEnvironmentVariables() {
@@ -59,6 +63,9 @@ function getVariablesForSetEnvironmentVariables() {
     MM_MONEY_MPC_ADDRESS: '0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B',
     MM_MONEY_MPC_KEYRING_ENABLED: 'false',
     COMPLIANCE_API_URL: 'https://compliance.example.test',
+    BRAZE_DEV_WEB_API_KEY: 'dev-braze-web-api-key',
+    BRAZE_PROD_WEB_API_KEY: 'prod-braze-web-api-key',
+    BRAZE_SDK_ENDPOINT: 'sdk.iad-07.braze.com',
   });
 
   return variables;
@@ -122,5 +129,104 @@ describe('setEnvironmentVariables', () => {
     });
 
     expect(variables.get('QR_SYNC_ENABLED')).toBe('true');
+  });
+
+  for (const environment of [
+    ENVIRONMENT.PRODUCTION,
+    ENVIRONMENT.RELEASE_CANDIDATE,
+  ]) {
+    it(`uses the prod Braze key for main builds in ${environment}`, () => {
+      const variables = getVariablesForSetEnvironmentVariables();
+
+      setEnvironmentVariables({
+        buildName: 'MetaMask',
+        isDevBuild: false,
+        isTestBuild: false,
+        buildType: 'main',
+        environment,
+        variables,
+        version: '1.0.0',
+      });
+
+      expect(variables.get('BRAZE_WEB_API_KEY')).toBe('prod-braze-web-api-key');
+      expect(variables.get('BRAZE_SDK_ENDPOINT')).toBe('sdk.iad-07.braze.com');
+    });
+  }
+
+  for (const { buildType, environment } of [
+    { buildType: 'main', environment: ENVIRONMENT.DEVELOPMENT },
+    { buildType: 'main', environment: ENVIRONMENT.PULL_REQUEST },
+    { buildType: 'main', environment: ENVIRONMENT.STAGING },
+    { buildType: 'main', environment: ENVIRONMENT.OTHER },
+    { buildType: 'beta', environment: ENVIRONMENT.PRODUCTION },
+    { buildType: 'flask', environment: ENVIRONMENT.PRODUCTION },
+    { buildType: 'experimental', environment: ENVIRONMENT.PRODUCTION },
+  ]) {
+    it(`uses the dev Braze key for ${buildType} builds in ${environment}`, () => {
+      const variables = getVariablesForSetEnvironmentVariables();
+
+      setEnvironmentVariables({
+        buildName: 'MetaMask',
+        isDevBuild: environment === ENVIRONMENT.DEVELOPMENT,
+        isTestBuild: false,
+        buildType,
+        environment,
+        variables,
+        version: '1.0.0',
+      });
+
+      expect(variables.get('BRAZE_WEB_API_KEY')).toBe('dev-braze-web-api-key');
+      expect(variables.get('BRAZE_SDK_ENDPOINT')).toBe('sdk.iad-07.braze.com');
+    });
+  }
+
+  it('disables Braze in test builds even if BRAZE_WEB_API_KEY is set', () => {
+    const variables = getVariablesForSetEnvironmentVariables();
+    variables.set('BRAZE_WEB_API_KEY', 'custom-braze-key');
+
+    setEnvironmentVariables({
+      buildName: 'MetaMask',
+      isDevBuild: false,
+      isTestBuild: true,
+      buildType: 'main',
+      environment: ENVIRONMENT.TESTING,
+      variables,
+      version: '1.0.0',
+    });
+
+    expect(variables.get('BRAZE_WEB_API_KEY')).toBeNull();
+    expect(variables.get('BRAZE_SDK_ENDPOINT')).toBeNull();
+  });
+
+  it('respects an explicit BRAZE_WEB_API_KEY override in non-test builds', () => {
+    const variables = getVariablesForSetEnvironmentVariables();
+    variables.set('BRAZE_WEB_API_KEY', 'custom-braze-key');
+
+    setEnvironmentVariables({
+      buildName: 'MetaMask',
+      isDevBuild: true,
+      isTestBuild: false,
+      buildType: 'main',
+      environment: ENVIRONMENT.DEVELOPMENT,
+      variables,
+      version: '1.0.0',
+    });
+
+    expect(variables.get('BRAZE_WEB_API_KEY')).toBe('custom-braze-key');
+
+    const disabledVariables = getVariablesForSetEnvironmentVariables();
+    disabledVariables.set('BRAZE_WEB_API_KEY', null);
+
+    setEnvironmentVariables({
+      buildName: 'MetaMask',
+      isDevBuild: true,
+      isTestBuild: false,
+      buildType: 'main',
+      environment: ENVIRONMENT.DEVELOPMENT,
+      variables: disabledVariables,
+      version: '1.0.0',
+    });
+
+    expect(disabledVariables.get('BRAZE_WEB_API_KEY')).toBeNull();
   });
 });

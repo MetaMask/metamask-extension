@@ -7,6 +7,7 @@ import {
 import { Route, SWAP_ROUTE } from './route';
 
 export const LIMIT_ORDER_TAB = 'limit';
+export const RECURRING_SWAPS_TAB = 'recurring';
 
 export enum BridgeQueryParams {
   /**
@@ -35,14 +36,17 @@ export const swap = new Route({
   pathname: '/swap',
   getTitle: (_: URLSearchParams) => 'deepLink_theSwapsPage',
   handler: function handler(params: URLSearchParams) {
-    if (params.get(BridgeQueryParams.Tab) === LIMIT_ORDER_TAB) {
+    const tab = params.get(BridgeQueryParams.Tab);
+    if (tab === LIMIT_ORDER_TAB || tab === RECURRING_SWAPS_TAB) {
       const deeplinkUrl = new URL('/swap', DEEP_LINK_ORIGIN);
       params.forEach((value, key) =>
         deeplinkUrl.searchParams.append(key, value),
       );
 
       return createHomeQrCodeDestination(
-        HomeQueryParams.LimitOrderDeeplinkUrl,
+        tab === LIMIT_ORDER_TAB
+          ? HomeQueryParams.LimitOrderDeeplinkUrl
+          : HomeQueryParams.RecurringSwapsDeeplinkUrl,
         deeplinkUrl.toString(),
       );
     }

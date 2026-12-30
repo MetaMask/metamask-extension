@@ -1,6 +1,6 @@
 import { InputElement, NumberInputProps } from '@metamask/snaps-sdk/jsx';
 
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { UIComponentFactory } from './types';
 
 export const constructInputProps = (props: InputElement['props']) => {

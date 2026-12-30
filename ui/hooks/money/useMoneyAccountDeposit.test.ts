@@ -21,7 +21,7 @@ import {
 } from '../../pages/confirmations/hooks/useConfirmationNavigation';
 import {
   MoneyComponentName,
-  MoneyFtueEntryPoint,
+  MoneyScreenName,
 } from '../../pages/money/constants/money-events';
 import { createMoneyAccountDepositTransaction } from '../../store/controller-actions/transaction-pay-controller';
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
@@ -321,7 +321,7 @@ describe('useMoneyAccountDeposit', () => {
     expect(store.getState().moneyFtue).toStrictEqual({
       isOpen: true,
       source: 'deposit',
-      origin: { entryPoint: MoneyFtueEntryPoint.Unknown },
+      origin: { kind: 'unknown' },
       pendingDeposit: { preferredPaymentToken, intent: 'addMusd' },
       acknowledged: false,
     });
@@ -330,7 +330,8 @@ describe('useMoneyAccountDeposit', () => {
   it('forwards the FTUE origin when the splash opens', async () => {
     selectHasSeenMoneyFtueMock.mockReturnValue(false);
     const ftueOrigin = {
-      entryPoint: MoneyFtueEntryPoint.WalletHome,
+      kind: 'surface',
+      screenName: MoneyScreenName.WalletHome,
       componentName: MoneyComponentName.TokenListItemCta,
     };
 
@@ -362,7 +363,7 @@ describe('useMoneyAccountDeposit', () => {
     expect(store.getState().moneyFtue).toStrictEqual({
       isOpen: true,
       source: 'deposit',
-      origin: { entryPoint: MoneyFtueEntryPoint.Unknown },
+      origin: { kind: 'unknown' },
       pendingDeposit: {},
       acknowledged: false,
     });

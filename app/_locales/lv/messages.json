@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Ieskenēt QR kodu"
   },
-  "about": {
-    "message": "Par"
-  },
   "accessingYourCamera": {
     "message": "Piekļūst kamerai..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Automātiskās izrakstīšanās taimeris (minūtes)"
-  },
-  "average": {
-    "message": "Vidēji"
   },
   "back": {
     "message": "Atpakaļ"

@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { UnsignedDelegation } from '../../../shared/lib/delegation';
 import { submitRequestToBackground } from '../background-connection';
 

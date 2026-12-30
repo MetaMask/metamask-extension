@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Hex, isHexString } from '@metamask/utils';
+import { Hex, isHexString } from '@metamask/byte-utils';
 import { useSelector } from 'react-redux';
 
 import {

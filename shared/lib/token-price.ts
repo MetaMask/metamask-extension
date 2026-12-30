@@ -4,7 +4,8 @@ import {
   type MultichainAssetsRatesControllerState,
   type TokenRatesControllerState,
 } from '@metamask/assets-controllers';
-import type { CaipAssetType, CaipChainId, Hex } from '@metamask/utils';
+import type { CaipAssetType, CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { getNativeAssetId, isEvmChainId } from './asset-utils';
 import { toChecksumHexAddress } from './hexstring-utils';
 
@@ -129,4 +130,33 @@ export function getCachedPercentChange({
     conversionRates?.[tokenAddress as CaipAssetType]?.marketData
       ?.pricePercentChange?.P1D ?? undefined
   );
+}
+
+type AssetsPricePercentEntry = {
+  assetPriceType?: string;
+  pricePercentChange1d?: number;
+};
+
+/**
+ * The fungible assets-price 1d change for one CAIP asset id.
+ *
+ * @param assetsPrice - Assets-price map keyed by CAIP-19 asset id.
+ * @param assetId - The asset to read.
+ * @returns The percent change, or `undefined` when this asset has none.
+ */
+export function readAssetsPricePercentChange1d(
+  assetsPrice: Record<string, AssetsPricePercentEntry | undefined> | undefined,
+  assetId: string | undefined,
+): number | undefined {
+  if (!assetId) {
+    return undefined;
+  }
+  const entry = assetsPrice?.[assetId];
+  if (!entry || entry.assetPriceType !== 'fungible') {
+    return undefined;
+  }
+  const change = entry.pricePercentChange1d;
+  return typeof change === 'number' && Number.isFinite(change)
+    ? change
+    : undefined;
 }

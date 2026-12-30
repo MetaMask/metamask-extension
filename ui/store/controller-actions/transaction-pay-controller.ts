@@ -2,7 +2,7 @@ import type {
   PaymentOverride,
   UpdatePaymentTokenRequest,
 } from '@metamask/transaction-pay-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { MoneyAccountWithdrawAmountUpdate } from '../../../shared/lib/money/withdraw-amount-commit';
 import { submitRequestToBackground } from '../background-connection';
 

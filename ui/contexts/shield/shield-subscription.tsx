@@ -311,11 +311,7 @@ export const ShieldSubscriptionProvider = ({
     [],
   );
 
-  const shouldPoll =
-    isMetaMaskShieldFeatureEnabled &&
-    isBasicFunctionalityEnabled &&
-    isSignedIn &&
-    isUnlocked;
+  const shouldPoll = isBasicFunctionalityEnabled && isSignedIn && isUnlocked;
 
   usePolling({
     startPolling: subscriptionsStartPolling,

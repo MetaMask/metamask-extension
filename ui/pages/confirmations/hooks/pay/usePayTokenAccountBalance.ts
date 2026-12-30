@@ -3,12 +3,8 @@
 import { useMemo } from 'react';
 import { BigNumber } from 'bignumber.js';
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
-import {
-  isCaipChainId,
-  isStrictHexString,
-  parseCaipChainId,
-  type Hex,
-} from '@metamask/utils';
+import { isCaipChainId, parseCaipChainId } from '@metamask/utils';
+import { isStrictHexString, type Hex } from '@metamask/byte-utils';
 import { useSendTokens } from '../send/useSendTokens';
 import { decodePaymentTokenAssetId } from '../../../../../shared/lib/transaction/pay-token';
 import { useTokenFiatRate } from '../tokens/useTokenFiatRates';

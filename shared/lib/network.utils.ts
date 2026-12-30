@@ -1,11 +1,9 @@
 import {
-  type Hex,
   type CaipChainId,
   KnownCaipNamespace,
-  isStrictHexString,
   parseCaipChainId,
-  add0x,
 } from '@metamask/utils';
+import { type Hex, isStrictHexString, add0x } from '@metamask/byte-utils';
 import { convertHexToDecimal } from '@metamask/controller-utils';
 import type { MultichainNetworkConfiguration } from '@metamask/multichain-network-controller';
 import type {

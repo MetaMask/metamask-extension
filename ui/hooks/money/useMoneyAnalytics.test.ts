@@ -14,13 +14,13 @@ import { MoneyAccountBalanceServiceQueryKeys } from '../../../shared/lib/money/q
 import { CHAIN_IDS } from '../../../shared/constants/network';
 import { I18nProvider } from '../../contexts/i18n';
 import { queryClient } from '../../contexts/query-client';
+import { MoneyDeeplinkName } from '../../ducks/money-ftue';
 import {
   MONEY_URLS,
   MoneyBottomSheetName,
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyOnboardingStepAction,
   MoneyRedirectTargetType,
   MoneyScreenName,
@@ -178,16 +178,36 @@ describe('useMoneyAnalytics', () => {
       renderAnalytics({
         screenName: MoneyScreenName.MoneyFtue,
         componentName: MoneyComponentName.FtueSplash,
-        entryPoint: MoneyFtueEntryPoint.AssetDetail,
-        originatingComponentName: MoneyComponentName.EarnBanner,
+        origin: {
+          kind: 'surface',
+          screenName: MoneyScreenName.AssetDetail,
+          componentName: MoneyComponentName.EarnBanner,
+        },
       }).trackScreenViewed();
 
       expectEvent(MetaMetricsEventName.MoneySurfaceViewed, {
         ...FUNDED_BASE,
         screen_name: MoneyScreenName.MoneyFtue,
         component_name: MoneyComponentName.FtueSplash,
-        entry_point: MoneyFtueEntryPoint.AssetDetail,
+        entry_point: MoneyScreenName.AssetDetail,
         originating_component_name: MoneyComponentName.EarnBanner,
+        surface_type: MoneySurfaceType.Screen,
+      });
+    });
+
+    it('serializes the deposit deeplink origin without a component', () => {
+      renderAnalytics({
+        screenName: MoneyScreenName.MoneyFtue,
+        origin: {
+          kind: 'deeplink',
+          deeplinkName: MoneyDeeplinkName.Deposit,
+        },
+      }).trackScreenViewed();
+
+      expectEvent(MetaMetricsEventName.MoneySurfaceViewed, {
+        ...FUNDED_BASE,
+        screen_name: MoneyScreenName.MoneyFtue,
+        entry_point: MoneyDeeplinkName.Deposit,
         surface_type: MoneySurfaceType.Screen,
       });
     });

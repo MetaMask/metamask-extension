@@ -746,13 +746,13 @@ describe('Transaction.utils', function () {
       });
     });
 
-    it('returns parsed data with spender if legacy increaseApproval', () => {
+    it('returns parsed data with spender and amount if legacy increaseApproval', () => {
       expect(
         parseApprovalTransactionData(
           buildIncreaseApprovalTransactionData(ADDRESS_MOCK, AMOUNT_MOCK),
         ),
       ).toStrictEqual({
-        amountOrTokenId: undefined,
+        amountOrTokenId: new BigNumber(AMOUNT_MOCK),
         isApproveAll: false,
         isRevokeAll: false,
         name: 'increaseApproval',

@@ -88,6 +88,23 @@ class PrivacySettings {
     await this.driver.waitForSelector(this.basicFunctionalityToggleOff);
   }
 
+  /**
+   * Asserts the data collection for marketing toggle is in the expected state
+   * without toggling it.
+   *
+   * @param expectedState - The expected toggle state, 'on' or 'off'.
+   */
+  async checkDataCollectionForMarketingState(
+    expectedState: 'on' | 'off',
+  ): Promise<void> {
+    console.log(
+      `Check data collection for marketing toggle is ${expectedState} on privacy settings page`,
+    );
+    await this.driver.waitForSelector(
+      `${this.dataCollectionForMarketingToggle}.toggle-button--${expectedState}`,
+    );
+  }
+
   async checkPageIsLoaded(): Promise<void> {
     try {
       await this.driver.waitForMultipleSelectors([

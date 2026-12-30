@@ -9,8 +9,10 @@ import { getManifestFlags } from '../manifestFlags';
 import {
   BROWSER_SHUTTING_DOWN_ERROR,
   CORRUPTION_BLOCK_CHECKSUM_MISMATCH,
+  FILE_ERROR_NO_SPACE,
   INACCESSIBLE_DATABASE_ERROR,
   MISSING_VAULT_ERROR,
+  StorageWriteErrorType,
 } from '../../constants/errors';
 import { StateCorruptionErrorType } from '../../constants/critical-error';
 import { StartupPhase } from '../telemetry/startup-phase';
@@ -566,6 +568,49 @@ describe('PersistenceManager', () => {
       await secondSetPromise;
 
       expect(mockedCaptureException).toHaveBeenCalledTimes(1);
+    });
+
+    describe('when the device is out of disk space', () => {
+      it('does not report to Sentry but still notifies the UI', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+        const onSetFailed = jest.fn();
+        manager.setOnSetFailed(onSetFailed);
+
+        const noSpaceError = new Error(
+          `Error: IO error: ${FILE_ERROR_NO_SPACE} (ChromeMethodBFE: 3::WritableFileAppend::8)`,
+        );
+        mockStoreSet
+          .mockRejectedValueOnce(noSpaceError)
+          .mockRejectedValueOnce(noSpaceError);
+
+        const setPromise = manager.set({ appState: { broken: true } });
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        const [result, setError] = await setPromise;
+
+        expect(result).toBe(false);
+        expect(setError).toBe(noSpaceError);
+        expect(mockedCaptureException).not.toHaveBeenCalled();
+        expect(onSetFailed).toHaveBeenCalledWith(
+          StorageWriteErrorType.FileErrorNoSpace,
+        );
+      });
+
+      it('still reports other failures to Sentry', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+
+        const otherError = new Error('store.set error');
+        mockStoreSet
+          .mockRejectedValueOnce(otherError)
+          .mockRejectedValueOnce(otherError);
+
+        const setPromise = manager.set({ appState: { broken: true } });
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        await setPromise;
+
+        expectPersistenceErrorReport(otherError, 'set-failed');
+      });
     });
 
     describe('when the browser is shutting down', () => {
@@ -1998,6 +2043,55 @@ describe('PersistenceManager', () => {
       expect(retryMap.get('meta')).toEqual({ version: 10 });
       expect(retryMap.get('FooController')).toEqual({ foo: 'bar' });
       /* eslint-enable jest/prefer-strict-equal */
+    });
+
+    describe('when the device is out of disk space', () => {
+      it('does not report to Sentry but still notifies the UI', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+        manager.update('FooController', { foo: 'bar' });
+        const onSetFailed = jest.fn();
+        manager.setOnSetFailed(onSetFailed);
+
+        const noSpaceError = new Error(
+          `Error: IO error: ${FILE_ERROR_NO_SPACE} (ChromeMethodBFE: 3::WritableFileAppend::8)`,
+        );
+        mockStoreSetKeyValues
+          .mockRejectedValueOnce(noSpaceError)
+          .mockRejectedValueOnce(noSpaceError);
+
+        const persistPromise = manager.persist();
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        const [result, persistError] = await persistPromise;
+
+        expect(result).toBe(false);
+        expect(persistError).toBe(noSpaceError);
+        expect(mockedCaptureException).not.toHaveBeenCalled();
+        expect(onSetFailed).toHaveBeenCalledWith(
+          StorageWriteErrorType.FileErrorNoSpace,
+        );
+      });
+
+      it('does not track a recovery after a no-space failure', async () => {
+        prepareForWriteRetry();
+        manager.setMetadata({ version: 10 });
+        manager.update('FooController', { foo: 'bar' });
+
+        const noSpaceError = new Error(FILE_ERROR_NO_SPACE);
+        mockStoreSetKeyValues
+          .mockRejectedValueOnce(noSpaceError)
+          .mockRejectedValueOnce(noSpaceError);
+
+        const failedPersistPromise = manager.persist();
+        await jest.advanceTimersByTimeAsync(WRITE_RETRY_DELAY_MS);
+        await failedPersistPromise;
+
+        mockStoreSetKeyValues.mockResolvedValueOnce(undefined);
+        await manager.persist();
+
+        expect(mockedCaptureException).not.toHaveBeenCalled();
+        expect(mockedCaptureMessage).not.toHaveBeenCalled();
+      });
     });
 
     describe('when the browser is shutting down', () => {

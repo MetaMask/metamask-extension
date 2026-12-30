@@ -1,6 +1,8 @@
 import { merge, cloneDeep } from 'lodash';
 import { toHex } from '@metamask/controller-utils';
-import type { CaipAssetType, Hex, Json } from '@metamask/utils';
+import type { CaipAssetType } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import type { AccountsControllerState } from '@metamask/accounts-controller';
 import type { AccountTreeControllerState } from '@metamask/account-tree-controller';
 import type { AddressBookControllerState } from '@metamask/address-book-controller';
@@ -10,7 +12,6 @@ import type { MultichainTransactionsControllerState } from '@metamask/multichain
 import type {
   NftControllerState,
   RatesControllerState,
-  TokensControllerState,
 } from '@metamask/assets-controllers';
 import type { KeyringControllerState } from '@metamask/keyring-controller';
 import { type NameControllerState, NameType } from '@metamask/name-controller';
@@ -18,6 +19,7 @@ import type { PersistedSnapControllerState } from '@metamask/snaps-controllers';
 import type { NetworkEnablementControllerState } from '@metamask/network-enablement-controller';
 import type { NotificationServicesController } from '@metamask/notification-services-controller';
 import type { RemoteFeatureFlagControllerState } from '@metamask/remote-feature-flag-controller';
+import type { SeedlessOnboardingControllerState } from '@metamask/seedless-onboarding-controller';
 import type { SelectedNetworkControllerState } from '@metamask/selected-network-controller';
 import type {
   PermissionConstraint,
@@ -365,6 +367,13 @@ class FixtureBuilderV2 {
     return this;
   }
 
+  withSeedlessOnboardingController(
+    data: Partial<SeedlessOnboardingControllerState>,
+  ): this {
+    merge(this.fixture.data.SeedlessOnboardingController, data);
+    return this;
+  }
+
   withPasskeyController(data: Partial<PasskeyControllerState>): this {
     merge(this.fixture.data.PasskeyController, data);
     return this;
@@ -424,11 +433,6 @@ class FixtureBuilderV2 {
   withSnapController(data: Partial<PersistedSnapControllerState>): this {
     (this.fixture.data as Record<string, unknown>).SnapController ??= {};
     merge(this.fixture.data.SnapController, data);
-    return this;
-  }
-
-  withTokensController(data: Partial<TokensControllerState>): this {
-    merge(this.fixture.data.TokensController, data);
     return this;
   }
 

@@ -410,6 +410,66 @@ describe('useInsufficientBalanceAlerts', () => {
     expect(alerts).toEqual([]);
   });
 
+  it('returns alert if insufficient balance and selected gas fee token is not in gasFeeTokens', () => {
+    const transaction = {
+      ...TRANSACTION_MOCK,
+      gasFeeTokens: [
+        {
+          tokenAddress: '0x6b175474e89094c44da98b954eedeac495271d0f',
+          symbol: 'DAI',
+          decimals: 18,
+          amount: '0x10',
+          balance: '0x0',
+          gas: '0x0',
+          maxFeePerGas: '0x0',
+          maxPriorityFeePerGas: '0x0',
+        } as unknown as GasFeeToken,
+      ],
+      selectedGasFeeToken: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+    } as TransactionMeta;
+
+    const alerts = runHook({
+      balance: 7,
+      currentConfirmation: transaction,
+      transaction,
+    });
+
+    expect(alerts).toEqual(ALERT);
+  });
+
+  it('returns no alerts if selected gas fee token is not in gasFeeTokens but excludeNativeTokenForFee is set (Tempo)', () => {
+    const transaction = {
+      ...TRANSACTION_MOCK,
+      excludeNativeTokenForFee: true,
+      gasFeeTokens: [
+        {
+          tokenAddress: '0x6b175474e89094c44da98b954eedeac495271d0f',
+          symbol: 'DAI',
+          decimals: 18,
+          amount: '0x10',
+          balance: '0x0',
+          gas: '0x0',
+          maxFeePerGas: '0x0',
+          maxPriorityFeePerGas: '0x0',
+        } as unknown as GasFeeToken,
+      ],
+      selectedGasFeeToken: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+    } as TransactionMeta;
+    useIsGaslessSupportedMock.mockReturnValue({
+      isSmartTransaction: false,
+      isSupported: true,
+      pending: false,
+    });
+
+    const alerts = runHook({
+      balance: 7,
+      currentConfirmation: transaction,
+      transaction,
+    });
+
+    expect(alerts).toEqual([]);
+  });
+
   it('returns alerts if insufficient balance and gas fee token selected and ignoreGasFeeToken set', () => {
     const alerts = runHook(
       {

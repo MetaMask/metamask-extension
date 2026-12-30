@@ -1,5 +1,5 @@
 import { UserStorageControllerState } from '@metamask/profile-sync-controller/user-storage';
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import { cloneDeep } from 'lodash';
 
 export type VersionedData = {

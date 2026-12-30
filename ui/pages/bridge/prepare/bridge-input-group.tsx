@@ -302,6 +302,7 @@ export const BridgeInputGroup = ({
         )}
         {!isAmountReadOnly && balanceAmount && token && (
           <Text
+            data-testid="bridge-source-balance"
             variant={TextVariant.BodyMd}
             color={
               isInsufficientBalance

@@ -139,7 +139,7 @@ export default function App() {
             >
               &nbsp;
             </span>
-            are test or Storybook files.
+            are test files.
           </p>
 
           <p>

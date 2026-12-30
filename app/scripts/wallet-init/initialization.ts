@@ -1,7 +1,7 @@
 import type { AuthenticationControllerState } from '@metamask/profile-sync-controller/auth';
 import { Wallet } from '@metamask/wallet';
 import { RpcEndpointType } from '@metamask/network-controller';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { isInE2eTest } from '../../../shared/lib/environment';
 import {
   CHAIN_IDS,

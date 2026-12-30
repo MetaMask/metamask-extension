@@ -1,3 +1,4 @@
+import { ACCOUNT_LIST_PAGE_ROUTE } from '../../../../../ui/helpers/constants/routes';
 import { Driver } from '../../../webdriver/driver';
 import { largeDelayMs } from '../../../helpers';
 import { quoteXPathText } from '../../../../helpers/quoteXPathText';
@@ -493,6 +494,16 @@ class AccountListPage {
   }
 
   /**
+   * Check the account list is open in manage accounts mode. The manage button
+   * is hidden while managing, so its absence tells the two modes apart.
+   */
+  async checkManageAccountsModeIsDisplayed(): Promise<void> {
+    console.log(`Check account list is in manage accounts mode`);
+    await this.checkPageIsDisplayed();
+    await this.driver.assertElementNotPresent(this.manageAccountsButton);
+  }
+
+  /**
    * Checks that the account balance is displayed on the multichain account list page
    * for a specific account, optionally scoped under a specific wallet.
    *
@@ -866,6 +877,17 @@ class AccountListPage {
     console.log(`Hide account in account list`);
     await this.openAccountOptionsMenu();
     await this.driver.clickElement(this.hideAccountButton);
+  }
+
+  /**
+   * Open the plain account list through the app's hash router. The hash
+   * change is an in-app navigation, so the page keeps its history.
+   */
+  async navigateTo(): Promise<void> {
+    console.log(`Navigate to account list`);
+    await this.driver.executeScript(
+      `window.location.hash = '#${ACCOUNT_LIST_PAGE_ROUTE}';`,
+    );
   }
 
   /**

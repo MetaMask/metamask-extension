@@ -12,7 +12,7 @@ import {
   ConfirmInfoRowSize,
 } from '../../../../../components/app/confirm/info/row/row';
 import { useMoneyAnalytics } from '../../../../../hooks/money/useMoneyAnalytics';
-import { useMoneyVaultApy } from '../../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyDepositApy } from '../../../../../hooks/money/useMoneyDepositApy';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 
 /* eslint-disable import-x/no-restricted-paths -- TODO(ADR-0021): route-isolation backlog */
@@ -91,7 +91,7 @@ const INTRO_HERO_IMAGES = {
  */
 export function MoneyAccountToRow() {
   const t = useI18nContext();
-  const { apyPercentFormatted } = useMoneyVaultApy({ enabled: true });
+  const { apyPercentFormatted } = useMoneyDepositApy({ enabled: true });
   const { trackTooltipClicked } = useMoneyAnalytics({
     screenName: MoneyScreenName.MoneyDeposit,
   });

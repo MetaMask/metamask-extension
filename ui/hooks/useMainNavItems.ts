@@ -15,7 +15,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../pages/money/constants/money-events';
 import { getDefaultHomeActiveTabName } from '../selectors';
@@ -92,7 +91,8 @@ export function useMainNavItems(): MainNavItem[] {
         openMoneyFtue({
           source: 'moneyHome',
           origin: {
-            entryPoint: MoneyFtueEntryPoint.MoneyTab,
+            kind: 'surface',
+            screenName: MoneyScreenName.MoneyTab,
             componentName: MoneyComponentName.HomeTab,
           },
         }),

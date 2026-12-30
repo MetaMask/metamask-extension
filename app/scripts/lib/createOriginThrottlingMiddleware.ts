@@ -1,5 +1,6 @@
 import { providerErrors, errorCodes } from '@metamask/rpc-errors';
-import type { Json, JsonRpcError, JsonRpcResponse } from '@metamask/utils';
+import type { JsonRpcError, JsonRpcResponse } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import type {
   JsonRpcEngineEndCallback,
   JsonRpcEngineNextCallback,

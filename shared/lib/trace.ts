@@ -13,7 +13,8 @@ import type {
   StartSpanOptions,
   TraceparentData,
 } from '@sentry/types';
-import { createModuleLogger, hasProperty, isObject } from '@metamask/utils';
+import { createModuleLogger } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import type {
   TraceCallback as ControllerTraceCallback,
   TraceRequest as ControllerTraceRequest,
@@ -124,6 +125,8 @@ export enum TraceName {
   OnboardingOAuthProviderLoginError = 'Onboarding - OAuth Provider Login Error',
   OnboardingOAuthBYOAServerGetAuthTokensError = 'Onboarding - OAuth BYOA Server Get Auth Tokens Error',
   OnboardingOAuthSeedlessAuthenticateError = 'Onboarding - OAuth Seedless Authenticate Error',
+  OnboardingSocialLoginPasswordSync = 'Onboarding - Social Login Password Sync',
+  OnboardingSocialLoginPasswordSyncError = 'Onboarding - Social Login Password Sync Error',
   // Accounts
   ShowAccountList = 'Show Account List',
   ShowAccountAddressList = 'Show Account Address List',

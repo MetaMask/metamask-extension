@@ -9,6 +9,7 @@ module.exports = {
     '<rootDir>/ui/**/*.(js|ts|tsx)',
     '<rootDir>/development/build/transforms/**/*.js',
     '<rootDir>/development/eslint-rules/**/*.js',
+    '<rootDir>/development/fitness-functions/**/*.ts',
     '<rootDir>/test/e2e/mock-response-data/api-responses/define-api-mock.ts',
     '<rootDir>/test/e2e/mock-response-data/api-responses/index.ts',
     '<rootDir>/development/metamaskbot-build-announce/**/*.(js|ts|mts)',
@@ -19,7 +20,7 @@ module.exports = {
     '<rootDir>/test/unit-global/**/*.test.(js|ts|tsx)',
   ],
   coverageDirectory: './coverage/unit',
-  coveragePathIgnorePatterns: ['.stories.*', '.snap$'],
+  coveragePathIgnorePatterns: ['.snap$'],
   coverageReporters: ['html', 'json'],
   moduleNameMapper: {
     // Mock lightweight-charts since it requires browser/canvas APIs not available in Jest

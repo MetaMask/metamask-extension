@@ -18,7 +18,6 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../../../../pages/money/constants/money-events';
 import { setMoneyFtueSeen } from '../../../../store/actions';
@@ -88,10 +87,11 @@ const createState = (
     source: pendingDeposit ? 'deposit' : 'moneyHome',
     origin: pendingDeposit
       ? {
-          entryPoint: MoneyFtueEntryPoint.WalletHome,
+          kind: 'surface',
+          screenName: MoneyScreenName.WalletHome,
           componentName: MoneyComponentName.TokenListItemCta,
         }
-      : { entryPoint: MoneyFtueEntryPoint.MoneyHome },
+      : { kind: 'surface', screenName: MoneyScreenName.MoneyHome },
     pendingDeposit,
     acknowledged: false,
   },
@@ -161,7 +161,7 @@ describe('MoneyFtueSplash', () => {
     });
     expect(
       screen.getAllByTestId(/^money-ftue-splash-faq-.+-details$/u),
-    ).toHaveLength(10);
+    ).toHaveLength(12);
     expect(
       screen.getByTestId(MONEY_FTUE_SPLASH_START_EARNING_BUTTON_TEST_ID),
     ).toHaveTextContent(messages.moneyFtueStartEarning.message);
@@ -278,8 +278,11 @@ describe('MoneyFtueSplash', () => {
     expect(mockUseMoneyAnalytics).toHaveBeenCalledWith({
       screenName: MoneyScreenName.MoneyFtue,
       componentName: MoneyComponentName.FtueSplash,
-      entryPoint: MoneyFtueEntryPoint.WalletHome,
-      originatingComponentName: MoneyComponentName.TokenListItemCta,
+      origin: {
+        kind: 'surface',
+        screenName: MoneyScreenName.WalletHome,
+        componentName: MoneyComponentName.TokenListItemCta,
+      },
     });
     expect(mockMoneyAnalytics.trackScreenViewed).toHaveBeenCalledTimes(1);
   });

@@ -1,4 +1,5 @@
-import { type Hex, JsonRpcResponseStruct } from '@metamask/utils';
+import { JsonRpcResponseStruct } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { detectSIWE, SIWEMessage } from '@metamask/controller-utils';
 
 import { CHAIN_IDS } from '../../../../shared/constants/network';

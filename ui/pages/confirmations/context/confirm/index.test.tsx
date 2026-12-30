@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
@@ -14,12 +14,13 @@ const mockNavigate = jest.fn();
 
 let mockWindowSearch = '';
 let mockLocationKey = 'test';
+let mockRouteParams: { id?: string } = {};
 
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
   useSearchParams: () => [new URLSearchParams(mockWindowSearch), jest.fn()],
-  useParams: () => ({}),
+  useParams: () => mockRouteParams,
   useLocation: () => ({
     pathname: '/confirm-transaction',
     search: mockWindowSearch,
@@ -78,6 +79,7 @@ describe('ConfirmContextProvider', () => {
     jest.clearAllMocks();
     mockWindowSearch = '';
     mockLocationKey = 'test';
+    mockRouteParams = {};
     window.history.replaceState({}, '', '/');
     mockCurrentConfirmation = { id: 'test-id', type: 'transaction' };
   });
@@ -153,6 +155,66 @@ describe('ConfirmContextProvider', () => {
     });
   });
 
+  describe('goToAfterSubmit', () => {
+    const GO_TO_AFTER_SUBMIT = '/perps/trade/BTC';
+
+    beforeEach(() => {
+      mockWindowSearch = `?goToAfterSubmit=${GO_TO_AFTER_SUBMIT}`;
+      window.history.replaceState({}, '', `/${mockWindowSearch}`);
+      mockRouteParams = { id: 'confirmation-a' };
+      mockCurrentConfirmation = { id: 'confirmation-a', type: 'transaction' };
+    });
+
+    it('navigates to goToAfterSubmit when the owning confirmation is removed', () => {
+      const store = createStore();
+      const { rerender } = renderContextProvider(store);
+
+      mockCurrentConfirmation = undefined;
+      rerender();
+
+      expect(mockNavigate).toHaveBeenCalledWith(GO_TO_AFTER_SUBMIT, {
+        replace: true,
+      });
+    });
+
+    it('navigates to goToAfterSubmit when the confirmation loads after the provider mounts', () => {
+      mockCurrentConfirmation = undefined;
+      const store = createStore();
+      const { rerender } = renderContextProvider(store);
+
+      mockCurrentConfirmation = { id: 'confirmation-a', type: 'transaction' };
+      rerender();
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      mockCurrentConfirmation = undefined;
+      rerender();
+
+      expect(mockNavigate).toHaveBeenCalledWith(GO_TO_AFTER_SUBMIT, {
+        replace: true,
+      });
+    });
+
+    it('does not use goToAfterSubmit when a different confirmation is removed', () => {
+      const store = createStore();
+      const { rerender } = renderContextProvider(store);
+
+      mockRouteParams = { id: 'confirmation-b' };
+      mockCurrentConfirmation = { id: 'confirmation-b', type: 'transaction' };
+      mockWindowSearch = '';
+      window.history.replaceState({}, '', '/');
+      rerender();
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      mockCurrentConfirmation = undefined;
+      rerender();
+
+      expect(mockNavigate).toHaveBeenCalledTimes(1);
+      expect(mockNavigate).toHaveBeenCalledWith(DEFAULT_ROUTE, {
+        replace: true,
+      });
+    });
+  });
+
   it('does not navigate when confirmation is still present', () => {
     const store = createStore();
     const { rerender } = renderContextProvider(store);
@@ -215,5 +277,75 @@ describe('ConfirmContextProvider', () => {
     window.history.replaceState({}, '', '/');
     rerender();
     expect(result.current.goBackTo).toBe('/asset/keep');
+  });
+
+  describe('max token fee', () => {
+    const adjustment = { data: '0x1234', simulationKey: 'key' };
+
+    it('records the adjustment and keeps it when the transaction settles', () => {
+      const { result } = renderContextProvider(createStore());
+
+      expect(result.current.maxTokenFee).toBeUndefined();
+
+      act(() => {
+        result.current.setMaxTokenFeeAdjustment('test-id', adjustment);
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        adjustment,
+      });
+
+      act(() => {
+        result.current.setMaxTokenFeeSettled('test-id');
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        adjustment,
+        isSettled: true,
+      });
+    });
+
+    it('does not carry an adjustment over to another transaction', () => {
+      const { result } = renderContextProvider(createStore());
+
+      act(() => {
+        result.current.setMaxTokenFeeAdjustment('other-id', adjustment);
+        result.current.setMaxTokenFeeSettled('test-id');
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        isSettled: true,
+      });
+    });
+
+    it('does not reopen a settled transaction with a late adjustment', () => {
+      const { result } = renderContextProvider(createStore());
+
+      act(() => {
+        result.current.setMaxTokenFeeSettled('test-id');
+        result.current.setMaxTokenFeeAdjustment('test-id', adjustment);
+      });
+
+      expect(result.current.maxTokenFee).toStrictEqual({
+        transactionId: 'test-id',
+        isSettled: true,
+      });
+    });
+
+    it('ignores progress recorded for a previous confirmation', () => {
+      const { result, rerender } = renderContextProvider(createStore());
+
+      act(() => {
+        result.current.setMaxTokenFeeSettled('test-id');
+      });
+
+      mockCurrentConfirmation = { id: 'next-id', type: 'transaction' };
+      rerender();
+
+      expect(result.current.maxTokenFee).toBeUndefined();
+    });
   });
 });

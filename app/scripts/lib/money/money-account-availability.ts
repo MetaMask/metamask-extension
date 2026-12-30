@@ -7,7 +7,8 @@ import type {
 import type { Messenger } from '@metamask/messenger';
 import type { NetworkControllerGetStateAction } from '@metamask/network-controller';
 import type { RemoteFeatureFlagControllerGetStateAction } from '@metamask/remote-feature-flag-controller';
-import { createProjectLogger, type Hex } from '@metamask/utils';
+import { createProjectLogger } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { MoneyAccountAvailability } from '../../../../shared/lib/money/availability';
 import {
   getMoneyAccountGeoBlockedCountries,
@@ -112,7 +113,8 @@ export class MoneyAccountAvailabilityService {
   /**
    * Resolve whether the Money Account is available.
    *
-   * @returns The availability, with the money address when available.
+   * @returns The availability, with the money address. The address is always
+   * returned when derivable, so the UI can show an unavailable user's balance.
    */
   async getAvailability(): Promise<MoneyAccountAvailability> {
     try {
@@ -120,19 +122,21 @@ export class MoneyAccountAvailabilityService {
         'RemoteFeatureFlagController:getState',
       );
 
-      if (!(await this.#isGeoEligible(remoteFeatureFlags))) {
-        return UNAVAILABLE;
+      const isGeoEligible = await this.#isGeoEligible(remoteFeatureFlags);
+      const address = await this.#getAddress();
+
+      if (!isGeoEligible) {
+        return { isAvailable: false, address };
       }
 
-      const address = await this.#getAddress();
       await this.#configureChain(remoteFeatureFlags);
 
       return { isAvailable: true, address };
     } catch (error) {
-      // A locked wallet, unknown region, or a transient failure reading
-      // feature flags, geolocation, deriving the address, or configuring the
-      // chain lands here. None of these are evidence that the user has no
-      // money account, so the surface is hidden without caching the answer.
+      // A locked wallet or a transient failure reading feature flags,
+      // geolocation, deriving the address, or configuring the chain lands
+      // here. None of these are evidence that the user has no money account,
+      // so the surface is hidden without caching the answer.
       log('Failed to resolve money account availability', error);
       return UNAVAILABLE;
     }

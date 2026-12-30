@@ -8,15 +8,17 @@ import { useHistoricalPrices } from '../../hooks/useHistoricalPrices';
 import { computePercentChange } from '../../../../components/app/assets/util/percentChange';
 import AdvancedChartIframe from './advanced-chart-iframe';
 import IndicatorBar from './advanced-chart-indicator-bar';
-import IntervalBar, {
-  LINE_CHART_TIME_RANGES,
-  LINE_TIME_RANGE_TO_ISO8601,
-} from './advanced-chart-interval-bar';
+import IntervalBar from './advanced-chart-interval-bar';
 import { AssetChartBody, type HoveredPoint } from './asset-chart-body';
 import ChartErrorState from './chart-error-state';
+import {
+  DEFAULT_LINE_RANGE,
+  getLineRangeConfig,
+  LINE_RANGE_CONFIG,
+  LINE_RANGES,
+} from './chart-window-mapping';
 import TokenPriceHeader from './token-price-header';
 import { useAdvancedChartData } from './useAdvancedChartData';
-import { useCandle24hChange } from './useCandle24hChange';
 import { useAdvancedChartPreferences } from './useAdvancedChartPreferences';
 import { useAdvancedChartInteractions } from './useAdvancedChartInteractions';
 
@@ -66,7 +68,7 @@ const OFFSCREEN: CSSProperties = {
   pointerEvents: 'none',
 };
 
-const DEFAULT_LINE_ISO8601 = 'P1D';
+const DEFAULT_LINE_ISO8601 = LINE_RANGE_CONFIG[DEFAULT_LINE_RANGE].iso8601;
 
 export type AdvancedChartSectionProps = {
   chainId: Hex;
@@ -75,6 +77,11 @@ export type AdvancedChartSectionProps = {
   caipAssetId?: string;
   currency: string;
   currentPrice?: number;
+  /**
+   * 1d percent, shared with Your Balance. Market stats when the stream has
+   * one, otherwise the fungible assets-price change. Candle mode only.
+   */
+  percentChange1d?: number;
 };
 
 /**
@@ -84,10 +91,11 @@ export type AdvancedChartSectionProps = {
  * between them moves nothing on screen. What changes underneath is the chart
  * and where the header's numbers come from:
  *
- * - Line mode renders the legacy Chart.js chart on historical prices, with the
- *   header derived from those same prices so the two always agree on a range.
- * - Candle mode renders the TradingView iframe, with the header derived from
- *   the OHLCV candles that feed it.
+ * - Line mode renders the legacy Chart.js chart on historical prices. The
+ *   header price follows the hovered point, and the percent is the change over
+ *   the selected range, so the header matches the line.
+ * - Candle mode renders the TradingView iframe. The header price is the OHLCV
+ *   close, and the percent is the shared 1d change, labelled "Today".
  *
  * In both modes the live OHLCV bar drives the current price, mirroring mobile.
  */
@@ -97,6 +105,7 @@ export const AdvancedChartSection = ({
   caipAssetId,
   currency,
   currentPrice,
+  percentChange1d,
 }: AdvancedChartSectionProps) => {
   const t = useI18nContext();
   const {
@@ -171,33 +180,43 @@ export const AdvancedChartSection = ({
     needsHistory: !isLineChart,
   });
 
-  // Line mode's header and legacy chart body both read this series, so it uses
-  // the range the chart is showing. In candle mode the body is hidden and the
-  // candle header's 24H change comes from `useCandle24hChange` instead, so the
-  // range is pinned to P1D only to keep the hidden body warm for a fast toggle.
+  // Line mode's chart body reads this series, so it uses the range the chart is
+  // showing. In candle mode the body is hidden and the range is pinned to P1D
+  // only to keep that body warm for a fast toggle.
   const historical = useHistoricalPrices({
     chainId,
     address,
     currency,
     timeRange: isLineChart
-      ? (LINE_TIME_RANGE_TO_ISO8601[lineTimeRange] ?? DEFAULT_LINE_ISO8601)
+      ? (getLineRangeConfig(lineTimeRange)?.iso8601 ?? DEFAULT_LINE_ISO8601)
       : DEFAULT_LINE_ISO8601,
   });
 
   // Line mode anchors the header to the opening price of the range the chart
   // is actually showing, so the two can never disagree. Releasing a hover
   // falls back to the live price rather than a stale snapshot.
+  const lineRangeStart = historical.isPlaceholderData
+    ? undefined
+    : historical.data.prices?.[0]?.y;
   const linePrice = hovered?.price ?? realtimePrice ?? currentPrice;
   const lineHeader = {
     price: linePrice,
-    percentChange: computePercentChange(
-      linePrice,
-      historical.isPlaceholderData ? undefined : historical.data.prices?.[0]?.y,
-    ),
-    timestamp: hovered?.date ?? realtimeTimestamp,
+    // Range change at rest and on hover, so the header matches the line.
+    percentChange: computePercentChange(linePrice, lineRangeStart),
+    // The realtime bar's `time` is the candle's open time (the stream is keyed
+    // by the candle interval), not when the price was observed. At rest show
+    // the current time, like the legacy line chart did, so the header never
+    // shows midnight UTC for a 1d candle or goes blank before the first bar.
+    // eslint-disable-next-line react-hooks/purity -- Wall-clock time is the intent; it refreshes on the realtime price re-renders, as in the legacy chart.
+    timestamp: hovered?.date ?? Date.now(),
     // Line mode keeps rendering the formatted date, not a static label.
     periodLabel: undefined as string | undefined,
-    loading: historical.loading || historical.isPlaceholderData,
+    // The price does not come from the historical series, so a range change
+    // refetching it must not skeleton the header while there is a price to
+    // show.
+    loading:
+      (historical.loading || historical.isPlaceholderData) &&
+      linePrice === undefined,
     currency,
   };
 
@@ -227,23 +246,9 @@ export const AdvancedChartSection = ({
   const candlePrice =
     ohlcvPrice ?? (isOhlcvLoading ? undefined : candleFallbackPrice);
 
-  // The 24H change is owned by a dedicated hook so its source can change (e.g.
-  // a future `percentChange1D` WebSocket stream) without touching this
-  // component. Today it is derived from the interval-independent P1D series,
-  // which keeps the figure identical across candle intervals and a true 24H
-  // change, and keeps it available when the OHLCV API fails.
-  const candle24hChange = useCandle24hChange({
-    chainId,
-    address,
-    currency,
-    candlePrice,
-    candleCurrency: resolvedCurrency,
-    currentPrice,
-    enabled: !isLineChart,
-  });
   const candleHeader = {
     price: candlePrice,
-    percentChange: candle24hChange.percentChange,
+    percentChange: percentChange1d,
     // Candle mode shows the last-24H change, labelled "Today" to match mobile,
     // instead of the latest bar's date.
     timestamp: undefined as number | undefined,
@@ -342,7 +347,7 @@ export const AdvancedChartSection = ({
       />
 
       <IntervalBar
-        intervals={isLineChart ? LINE_CHART_TIME_RANGES : undefined}
+        intervals={isLineChart ? LINE_RANGES : undefined}
         selectedInterval={isLineChart ? lineTimeRange : displayInterval}
         onIntervalSelect={
           isLineChart ? handleLineTimeRangeSelect : handleCandleIntervalSelect

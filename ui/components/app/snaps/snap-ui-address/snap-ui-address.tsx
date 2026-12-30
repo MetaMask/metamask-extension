@@ -1,9 +1,6 @@
 import React, { useMemo } from 'react';
-import {
-  CaipAccountId,
-  isHexString,
-  parseCaipAccountId,
-} from '@metamask/utils';
+import { CaipAccountId, parseCaipAccountId } from '@metamask/utils';
+import { isHexString } from '@metamask/byte-utils';
 import { AvatarAccountSize } from '@metamask/design-system-react';
 import { Box, Text } from '../../../component-library';
 import {

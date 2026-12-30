@@ -1,4 +1,5 @@
-import type { Json, PendingJsonRpcResponse } from '@metamask/utils';
+import type { PendingJsonRpcResponse } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { HYPERLIQUID_ORIGIN } from '../../../../shared/constants/defi-referrals';
 import type { OriginAwareJsonRpcRequest } from '../rpc-request-utils';
 import {

@@ -33,7 +33,7 @@ import {
 } from '../../../hooks/pay/useTransactionPayData';
 import { useIsPaidByMetaMask } from '../../../hooks/pay/useIsPaidByMetaMask';
 import { useConfirmContext } from '../../../context/confirm';
-import { useMoneyVaultApy } from '../../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyDepositApy } from '../../../../../hooks/money/useMoneyDepositApy';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useFiatFormatter } from '../../../../../hooks/useFiatFormatter';
 
@@ -90,7 +90,7 @@ export function ReceiveRow({
   const totals = useTransactionPayTotals();
   const quotes = useTransactionPayQuotes();
   const isPaidByMetaMask = useIsPaidByMetaMask();
-  const { apyPercentFormatted } = useMoneyVaultApy({
+  const { apyPercentFormatted } = useMoneyDepositApy({
     enabled: hasReceiveInfoDialog,
   });
   const [isUsdDialogOpen, setIsUsdDialogOpen] = useState(false);

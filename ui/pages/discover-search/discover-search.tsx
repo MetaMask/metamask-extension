@@ -9,11 +9,8 @@ import { useSelector } from 'react-redux';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { TrendingAsset } from '@metamask/assets-controllers';
 import type { PerpsMarketData } from '@metamask/perps-controller';
-import {
-  isCaipAssetType,
-  type CaipAssetType,
-  type Json,
-} from '@metamask/utils';
+import { isCaipAssetType, type CaipAssetType } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   Box,
   BoxAlignItems,

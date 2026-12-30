@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { AccountsControllerMessenger } from '@metamask/accounts-controller';
 import {
   MOCK_ANY_NAMESPACE,

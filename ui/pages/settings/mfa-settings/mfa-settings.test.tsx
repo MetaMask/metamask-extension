@@ -311,6 +311,9 @@ describe('MfaSettings', () => {
   it('opens an authenticator app that is set up', async () => {
     renderSettings([{ id: 'totp', type: 'totp', status: 'active' }]);
 
+    expect(screen.getByTestId(MfaSettingsTestIds.TOTP_ROW)).toHaveTextContent(
+      messages.mfaSettingsOn.message,
+    );
     expect(
       screen.getByTestId(MfaSettingsTestIds.TOTP_ROW),
     ).not.toHaveTextContent(messages.mfaSettingsAdd.message);

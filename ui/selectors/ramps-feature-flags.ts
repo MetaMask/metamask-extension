@@ -1,5 +1,5 @@
 import { createSelector } from 'reselect';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { getRemoteFeatureFlags } from '../../shared/lib/selectors/remote-feature-flags';
 import {
   isProgressiveRolloutWrapper,
@@ -45,4 +45,21 @@ export const getRampsProvidersAheadOfHistory = createSelector(
     }
     return providerIds as string[];
   },
+);
+
+/**
+ * Selector to determine if the ramps Sell V2 experience is enabled.
+ *
+ * Version-gated flag shape: `{ enabled, minimumVersion }` (optionally wrapped in
+ * a progressive rollout). Fails closed to `false` when the flag is missing,
+ * invalid, disabled or below the minimum version. There is no Sell V2 UI yet
+ * (Wave 0), so this is the single gate that future surfaces will read.
+ *
+ * @param state - The root Redux state object.
+ * @returns Boolean indicating whether ramps Sell V2 is enabled.
+ */
+export const getIsRampsSellV2Enabled = createSelector(
+  getRemoteFeatureFlags,
+  (flags): boolean =>
+    validatedVersionGatedFeatureFlag(flags?.rampsSellV2Extension) ?? false,
 );

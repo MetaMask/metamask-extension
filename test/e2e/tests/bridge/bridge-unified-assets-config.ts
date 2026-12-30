@@ -6,7 +6,7 @@ const DEFAULT_FIXTURE_ACCOUNT_ID = 'd5e45e4a-3b04-4a09-a5e1-39762e5c6be4';
 export const BRIDGE_EXPECTED_FIAT_BALANCE_USD = 225_730.11;
 
 /** Mainnet native ETH after HST deploy gas on the local Anvil node. */
-export const BRIDGE_MAINNET_ETH_BALANCE_AFTER_HST = 24.998;
+export const BRIDGE_MAINNET_ETH_BALANCE_AFTER_HST = 24.996;
 
 export const BRIDGE_L2_ETH_BALANCE_PER_CHAIN = 25;
 

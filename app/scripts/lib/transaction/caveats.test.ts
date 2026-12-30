@@ -10,7 +10,8 @@ import type {
   RemoteFeatureFlagControllerGetStateAction,
 } from '@metamask/remote-feature-flag-controller';
 import type { TransactionMeta } from '@metamask/transaction-controller';
-import type { Hex, Json } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import {
   getDeleGatorEnvironment,
   type Caveat,

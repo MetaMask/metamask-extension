@@ -44,6 +44,7 @@ import {
   mapHardwareWalletTypeToMetricDeviceType,
 } from '../../../../../shared/lib/hardware-wallet-recovery-metrics';
 import {
+  type EnsureDeviceReadyOptions,
   HardwareWalletType,
   handleContinueWithPermissionCheck,
   getHardwareWalletErrorCode,
@@ -166,6 +167,16 @@ type HardwareWalletErrorModalProps = {
   onClose?: () => void;
   onRetry?: () => void;
   onRepairDevice?: (walletType: HardwareWalletType) => void;
+  /**
+   * Readiness check run on retry, for flows targeting a device other than the
+   * selected account's. Defaults to the selected account's device.
+   */
+  ensureDeviceReady?: () => Promise<boolean>;
+  /**
+   * Readiness options passed to the selected account's `ensureDeviceReady`
+   * when retrying (ignored when a target-device `ensureDeviceReady` is provided).
+   */
+  ensureDeviceReadyOptions?: EnsureDeviceReadyOptions;
 };
 
 const RECOVERY_SUCCESS_AUTO_DISMISS_MS = 3000;
@@ -223,6 +234,8 @@ export const HardwareWalletErrorModal = React.memo(
     onCancel: onCancelProp,
     onRetry: onRetryProp,
     onRepairDevice: onRepairDeviceProp,
+    ensureDeviceReady: ensureDeviceReadyProp,
+    ensureDeviceReadyOptions: ensureDeviceReadyOptionsProp,
   }: HardwareWalletErrorModalProps) => {
     const t = useI18nContext();
     const { trackEvent, createEventBuilder } = useAnalytics();
@@ -237,13 +250,24 @@ export const HardwareWalletErrorModal = React.memo(
     const lastTrackedErrorKeyRef = useRef<string | null>(null);
     const prevNonNullErrorIdentityKeyRef = useRef<string | null>(null);
     const successModalMetricSentRef = useRef(false);
-    const { error, onClose, onCancel, onRetry, onRepairDevice } = {
+    const {
+      error,
+      onClose,
+      onCancel,
+      onRetry,
+      onRepairDevice,
+      ensureDeviceReady: ensureTargetDeviceReady,
+      ensureDeviceReadyOptions,
+    } = {
       ...modalProps,
       error: errorProp ?? modalProps?.error,
       onClose: onCloseProp ?? modalProps?.onClose,
       onCancel: onCancelProp ?? modalProps?.onCancel,
       onRetry: onRetryProp ?? modalProps?.onRetry,
       onRepairDevice: onRepairDeviceProp ?? modalProps?.onRepairDevice,
+      ensureDeviceReady: ensureDeviceReadyProp ?? modalProps?.ensureDeviceReady,
+      ensureDeviceReadyOptions:
+        ensureDeviceReadyOptionsProp ?? modalProps?.ensureDeviceReadyOptions,
     };
 
     const { walletType: selectedAccountWalletType } = useHardwareWalletConfig();
@@ -370,9 +394,13 @@ export const HardwareWalletErrorModal = React.memo(
 
       setIsLoading(true);
       try {
-        const result = await ensureDeviceReady();
+        const result = await (ensureTargetDeviceReady
+          ? ensureTargetDeviceReady()
+          : ensureDeviceReady(ensureDeviceReadyOptions));
         if (result) {
-          setConnectionReady();
+          if (!ensureTargetDeviceReady) {
+            setConnectionReady();
+          }
           setRecovered(true);
         } else if (error && trackableMetricDeviceType) {
           errorTypeViewCountRef.current += 1;
@@ -393,9 +421,12 @@ export const HardwareWalletErrorModal = React.memo(
 
     const handleClose = useCallback(() => {
       onCancel?.();
-      clearError();
+      // A target device error is not the selected account's to clear.
+      if (!ensureTargetDeviceReady) {
+        clearError();
+      }
       hideModal();
-    }, [clearError, hideModal, onCancel]);
+    }, [clearError, ensureTargetDeviceReady, hideModal, onCancel]);
 
     const handleRepairDevice = useCallback(() => {
       if (error && trackableMetricDeviceType) {
@@ -430,10 +461,13 @@ export const HardwareWalletErrorModal = React.memo(
     ]);
 
     const handleRecoveredClose = useCallback(() => {
-      clearError();
-      setConnectionReady();
+      // A target device check says nothing about the selected account's device.
+      if (!ensureTargetDeviceReady) {
+        clearError();
+        setConnectionReady();
+      }
       hideModal();
-    }, [clearError, hideModal, setConnectionReady]);
+    }, [clearError, ensureTargetDeviceReady, hideModal, setConnectionReady]);
 
     useEffect(() => {
       if (!recovered) {

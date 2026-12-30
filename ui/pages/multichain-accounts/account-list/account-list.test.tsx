@@ -427,6 +427,66 @@ describe('AccountList', () => {
       });
     });
 
+    describe('when opened in manage mode via route state', () => {
+      beforeEach(() => {
+        mockLocationKey = 'abc123';
+        mockLocationState = { editMode: true };
+      });
+
+      it('starts in manage mode', () => {
+        renderComponent();
+
+        expect(
+          screen.getByText(messages.manageAccounts.message),
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByTestId(manageButtonTestId),
+        ).not.toBeInTheDocument();
+        expect(
+          screen.getAllByTestId(
+            'multichain-account-cell-edit-mode-visible-icon',
+          ),
+        ).not.toHaveLength(0);
+      });
+
+      it('tracks Manage Accounts Viewed once with the side nav source', () => {
+        const { rerender } = renderComponent();
+        rerender(<AccountList />);
+
+        const viewedEvents = mockTrackEvent.mock.calls.filter(
+          ([event]) => event.name === MetaMetricsEventName.ManageAccountsViewed,
+        );
+        expect(viewedEvents).toHaveLength(1);
+        expect(viewedEvents[0][0].properties.source).toBe(
+          MetaMetricsManageAccountsSource.SideNav,
+        );
+      });
+
+      it('leaves the page when back is clicked', () => {
+        renderComponent();
+
+        fireEvent.click(screen.getByTestId(backButtonTestId));
+
+        expect(mockUseNavigate).toHaveBeenCalledWith(-1);
+      });
+
+      it('goes home when back is clicked from a fresh tab', () => {
+        mockLocationState = { editMode: true, fromFreshTab: true };
+
+        renderComponent();
+
+        fireEvent.click(screen.getByTestId(backButtonTestId));
+
+        expect(mockUseNavigate).toHaveBeenCalledWith('/', { replace: true });
+      });
+    });
+
+    it('does not track a view on mount when not opened in manage mode', () => {
+      renderComponent();
+
+      expect(mockTrackEvent).not.toHaveBeenCalled();
+    });
+
     it('reports one account per rendered cell', () => {
       // Each account group is one cell and one account, whatever wallet backs
       // it — BIP-44, hardware or imported private key alike. The reported

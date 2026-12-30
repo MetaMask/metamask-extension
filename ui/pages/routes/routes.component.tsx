@@ -6,7 +6,8 @@ import { useLocation, Navigate, Outlet } from 'react-router-dom';
 import { useIdleTimer } from 'react-idle-timer';
 
 import type { ApprovalRequest } from '@metamask/approval-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
+import { Toaster as DesignSystemToaster } from '@metamask/design-system-react';
 import { MainLayout } from '#ui/layouts/main-layout';
 import { ContentLayout } from '#ui/layouts/content-layout';
 import { usePerpsPreload } from '../../hooks/perps/usePerpsPreload';
@@ -111,7 +112,6 @@ import { useIsRedesignedConfirmationType } from '../../hooks/useIsRedesignedTran
 
 import {
   hideIpfsModal,
-  setCurrentCurrency,
   setLastActiveTime,
   hideDeprecatedNetworkModal,
   hideKeyringRemovalResultModal,
@@ -158,7 +158,6 @@ import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import { RequireOnboarded } from '../../layouts/require-onboarded';
 import { contactsRoutes } from '../contacts';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
-import { getCurrencyRateControllerCurrentCurrency } from '../../../shared/lib/selectors/assets-migration';
 import { Toaster } from '../../components/ui/toast/toast';
 import { ToastListener } from '../../components/app/toast-listener/toast-listener';
 import { ALLOWED_CAPABILITIES as SNAP_VIEW_ROUTE_ALLOWED_CAPABILITIES } from '../snaps/snap-view/messenger';
@@ -811,9 +810,6 @@ export default function Routes() {
   const textDirection = useAppSelector((state) => state.metamask.textDirection);
   const isUnlocked = useAppSelector(getIsUnlocked);
   usePerpsPreload(isUnlocked && completedOnboarding);
-  const currentCurrency = useAppSelector(
-    getCurrencyRateControllerCurrentCurrency,
-  );
   const os = useAppSelector((state) => state.metamask.browserEnvironment?.os);
   const browser = useAppSelector(
     (state) => state.metamask.browserEnvironment?.browser,
@@ -898,12 +894,6 @@ export default function Routes() {
     setTheme(theme);
   }, [theme]);
 
-  useEffect(() => {
-    if (!currentCurrency) {
-      dispatch(setCurrentCurrency('usd'));
-    }
-  }, [currentCurrency, dispatch]);
-
   useUiInteractionReporter();
 
   const handleIdleAction = useCallback(() => {
@@ -967,7 +957,7 @@ export default function Routes() {
       className={classnames('app', {
         [`os-${os}`]: Boolean(os),
         [`browser-${browser}`]: Boolean(browser),
-        'group app--sidepanel': isSidepanel,
+        'app--sidepanel group': isSidepanel,
       })}
       dir={textDirection}
     >
@@ -1014,6 +1004,9 @@ export default function Routes() {
       <ToastMaster />
 
       {isUnlocked ? <Toaster /> : null}
+      {isUnlocked ? (
+        <DesignSystemToaster className="bottom-20 mx-auto max-w-[360px]" />
+      ) : null}
       {isUnlocked ? <Modals /> : null}
     </div>
   );

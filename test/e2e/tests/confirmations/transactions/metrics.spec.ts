@@ -79,7 +79,7 @@ describe('Metrics', function () {
           'Account 1',
         );
         await transactionConfirmation.checkGasFeeSymbol('ETH');
-        await transactionConfirmation.checkGasFee('0.0009');
+        await transactionConfirmation.checkGasFee('0.0028');
 
         // Wait for Transaction Added events before enabling advanced view
         // This ensures contract interaction "Added" events have transaction_advanced_view: undefined

@@ -154,31 +154,25 @@ export async function seedBitcoinActivityTransactions(
   driver: Driver,
   transactions: BitcoinActivityTransaction[],
 ): Promise<string> {
-  await driver.wait(async () => {
-    const accountIdentity = await driver.executeScript(
-      findBitcoinAccountIdentityInAppState,
-      DEFAULT_BTC_ADDRESS,
-      BTC_CHAIN_ID,
-    );
-    return accountIdentity !== undefined;
-  });
-
-  const { accountId, snapId } = (await driver.executeScript(
-    findBitcoinAccountIdentityInAppState,
-    DEFAULT_BTC_ADDRESS,
-    BTC_CHAIN_ID,
-  )) as BitcoinAccountIdentity;
+  const { accountId, snapId } = await getBitcoinAccountIdentity(driver);
 
   const result = (await driver.executeAsyncScript(
-    publishBitcoinTransactions,
-    snapId,
-    accountId,
-    JSON.stringify(
-      transactions.map((transaction) => ({
-        ...transaction,
-        account: accountId,
-      })),
-    ),
+    callBackgroundMessenger,
+    'SnapAccountService:handleKeyringSnapMessage',
+    JSON.stringify([
+      snapId,
+      {
+        method: 'notify:accountTransactionsUpdated',
+        params: {
+          transactions: {
+            [accountId]: transactions.map((transaction) => ({
+              ...transaction,
+              account: accountId,
+            })),
+          },
+        },
+      },
+    ]),
   )) as { error?: string } | undefined;
 
   if (result?.error) {
@@ -201,6 +195,61 @@ export async function seedBitcoinActivityTransactions(
   });
 
   return accountId;
+}
+
+/**
+ * Asks the Bitcoin Snap to synchronize its accounts right away, the same way
+ * its 30 second cronjob does.
+ *
+ * Use it after mining a block so the wallet picks up the new state without
+ * waiting for the next cronjob tick.
+ *
+ * The Snap's cronjob handler returns early without an error when the wallet is
+ * locked or the client is inactive, and it only synchronizes the selected
+ * accounts. Call this with the wallet unlocked and the Bitcoin account
+ * selected, otherwise it does nothing and the wallet falls back to the
+ * 30 second timer.
+ *
+ * @param driver - The WebDriver instance.
+ */
+export async function synchronizeBitcoinAccounts(
+  driver: Driver,
+): Promise<void> {
+  const { snapId } = await getBitcoinAccountIdentity(driver);
+
+  const result = (await driver.executeAsyncScript(
+    callBackgroundMessenger,
+    'SnapController:handleRequest',
+    JSON.stringify([
+      {
+        snapId,
+        origin: 'metamask',
+        handler: 'onCronjob',
+        request: { jsonrpc: '2.0', method: 'synchronizeAccounts' },
+      },
+    ]),
+  )) as { error?: string } | undefined;
+
+  if (result?.error) {
+    throw new Error(`Failed to synchronize Bitcoin accounts: ${result.error}`);
+  }
+}
+
+async function getBitcoinAccountIdentity(
+  driver: Driver,
+): Promise<BitcoinAccountIdentity> {
+  let accountIdentity: BitcoinAccountIdentity | undefined;
+
+  await driver.wait(async () => {
+    accountIdentity = (await driver.executeScript(
+      findBitcoinAccountIdentityInAppState,
+      DEFAULT_BTC_ADDRESS,
+      BTC_CHAIN_ID,
+    )) as BitcoinAccountIdentity | undefined;
+    return accountIdentity !== undefined;
+  });
+
+  return accountIdentity as BitcoinAccountIdentity;
 }
 
 async function findBitcoinAccountIdentityInAppState(
@@ -237,14 +286,12 @@ async function findBitcoinAccountIdentityInAppState(
     : undefined;
 }
 
-function publishBitcoinTransactions(
-  args: [string, string, string],
+function callBackgroundMessenger(
+  args: [string, string],
   callback: (result?: { error: string }) => void,
 ) {
-  const [snapId, accountId, serializedTransactions] = args;
-  const transactions = JSON.parse(
-    serializedTransactions,
-  ) as BitcoinActivityTransaction[];
+  const [messengerMethod, serializedParams] = args;
+  const params = JSON.parse(serializedParams) as unknown[];
   const browser = globalThis.browser ?? globalThis.chrome;
   // Firefox only routes `popup`, `notification`, and `fullscreen` ports to
   // trusted communication, so a test-specific port name never reaches the
@@ -252,7 +299,7 @@ function publishBitcoinTransactions(
   const port = browser.runtime.connect({
     name: 'fullscreen',
   });
-  const requestId = `bitcoin-activity-${Date.now()}`;
+  const requestId = `bitcoin-messenger-call-${Date.now()}`;
 
   // This port is deliberately never disconnected: the background tracks open
   // fullscreen tabs by tab ID rather than by port, so disconnecting would
@@ -307,20 +354,7 @@ function publishBitcoinTransactions(
       jsonrpc: '2.0',
       id: requestId,
       method: 'messengerCall',
-      params: [
-        'SnapAccountService:handleKeyringSnapMessage',
-        [
-          snapId,
-          {
-            method: 'notify:accountTransactionsUpdated',
-            params: {
-              transactions: {
-                [accountId]: transactions,
-              },
-            },
-          },
-        ],
-      ],
+      params: [messengerMethod, params],
     },
   });
 }

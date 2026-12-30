@@ -34,6 +34,7 @@ describe('getPerpsControllerMessenger', () => {
           'StorageService:removeItem',
           'AuthenticatedUserStorageService:getNotificationPreferences',
           'AuthenticatedUserStorageService:putNotificationPreferences',
+          'SubscriptionController:getBenefits',
         ]),
       }),
     );

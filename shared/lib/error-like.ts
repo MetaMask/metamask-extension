@@ -1,4 +1,4 @@
-import { hasProperty, isObject } from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import type { ErrorLike } from '../constants/errors';
 import { isStateCorruptionErrorType } from '../constants/critical-error';
 

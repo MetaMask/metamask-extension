@@ -10,6 +10,7 @@ import {
   getTestPathsForTestDir,
   runningOnGitHubActions,
 } from './run-all-shared.mts';
+import { getOrBuildXpi } from './helpers/xpi.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -239,6 +240,12 @@ async function main(): Promise<void> {
     myTestList = testPaths;
   }
   console.log('My test list:', myTestList);
+
+  // Build the Firefox XPI once before the spec loop, so a cold cache on a
+  // fresh CI runner doesn't eat into the first spec's mocha timeout.
+  if ((browser ?? process.env.SELENIUM_BROWSER) === 'firefox') {
+    await getOrBuildXpi('dist/firefox');
+  }
 
   // spawn `run-e2e-test.js` for each test in myTestList
   for (let i = 0; i < myTestList.length; i++) {

@@ -1164,6 +1164,7 @@ const PerpsOrderEntryPage = () => {
     metamaskFeeRate,
     originalMetamaskFeeRate,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
   } = usePerpsOrderFees({
     symbol: decodedSymbol ?? '',
     orderType,
@@ -2134,6 +2135,7 @@ const PerpsOrderEntryPage = () => {
         marketPrice: currentPrice,
         vipTier,
         vipDiscount: metamaskFeeRateDiscountPercentage,
+        feeSource: feeResult?.feeSource,
         hlFeeRate: protocolFeeRate,
         tradeAction: derivePerpsTradeAction(
           position ? getPositionDirection(position.size) : null,
@@ -2183,6 +2185,7 @@ const PerpsOrderEntryPage = () => {
           marketPrice: currentPrice,
           vipTier,
           vipDiscount: metamaskFeeRateDiscountPercentage,
+          feeSource: feeResult?.feeSource,
           hlFeeRate: protocolFeeRate,
           maxSlippageBps: closeParams.maxSlippageBps,
           maxSlippageSource: PERPS_EVENT_VALUE.MAX_SLIPPAGE_SOURCE.DEFAULT,
@@ -2497,6 +2500,7 @@ const PerpsOrderEntryPage = () => {
     marketInfo?.szDecimals,
     vipTier,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
     exceedsMaxSlippage,
     estimatedSlippageBps,
     maxSlippageBps,
@@ -2656,7 +2660,7 @@ const PerpsOrderEntryPage = () => {
             data-testid="perps-order-entry-back-button"
             onClick={() => handleBackClick()}
             aria-label={t('back')}
-            className="p-2 cursor-pointer"
+            className="cursor-pointer p-2"
           >
             <Icon
               name={IconName.ArrowLeft}
@@ -2738,7 +2742,7 @@ const PerpsOrderEntryPage = () => {
         minWidth: isOrderBookOpen ? ORDER_BOOK_FORM_MIN_WIDTH_PX : undefined,
       }}
       className={twMerge(
-        'flex flex-col flex-1 min-w-0',
+        'flex min-w-0 flex-1 flex-col',
         isChartOpen ? 'min-h-full' : 'h-full overflow-hidden',
       )}
       onSubmit={handleFormSubmit}
@@ -2803,6 +2807,7 @@ const PerpsOrderEntryPage = () => {
             metamaskFeeRateDiscountPercentage={
               metamaskFeeRateDiscountPercentage
             }
+            feeSource={feeResult?.feeSource}
             metamaskFeeRate={metamaskFeeRate}
             originalMetamaskFeeRate={originalMetamaskFeeRate}
             protocolFeeRate={protocolFeeRate}
@@ -2872,7 +2877,7 @@ const PerpsOrderEntryPage = () => {
           disabled={isSubmitDisabled}
           className={twMerge(
             'w-full',
-            isSubmitDisabled && 'opacity-70 cursor-not-allowed',
+            isSubmitDisabled && 'cursor-not-allowed opacity-70',
           )}
           data-testid="submit-order-button"
         >
@@ -3009,8 +3014,8 @@ const PerpsOrderEntryPage = () => {
                 aria-label={t('perpsOrderBook')}
                 aria-pressed={isOrderBookOpen}
                 className={twMerge(
-                  'flex items-center justify-center w-9 h-9 shrink-0 cursor-pointer rounded-lg border border-transparent bg-transparent',
-                  isOrderBookOpen && 'bg-muted border-primary-default',
+                  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-transparent',
+                  isOrderBookOpen && 'border-primary-default bg-muted',
                 )}
               >
                 <Icon
@@ -3032,8 +3037,8 @@ const PerpsOrderEntryPage = () => {
               aria-expanded={isChartOpen}
               aria-controls="perps-order-entry-chart"
               className={twMerge(
-                'flex items-center justify-center w-9 h-9 shrink-0 cursor-pointer rounded-lg border border-transparent bg-transparent',
-                isChartOpen && 'bg-muted border-primary-default',
+                'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-transparent',
+                isChartOpen && 'border-primary-default bg-muted',
               )}
             >
               <Icon
@@ -3069,8 +3074,8 @@ const PerpsOrderEntryPage = () => {
         ref={setBodyEl}
         data-testid="perps-order-body"
         className={twMerge(
-          'flex flex-row w-full overflow-x-auto',
-          isChartOpen ? 'min-h-full shrink-0' : 'flex-1 min-h-0',
+          'flex w-full flex-row overflow-x-auto',
+          isChartOpen ? 'min-h-full shrink-0' : 'min-h-0 flex-1',
         )}
       >
         {bodyPanes}

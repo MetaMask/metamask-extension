@@ -2,7 +2,7 @@ import {
   isMoneyAccountUpgradeStepError,
   isTerminalMoneyAccountUpgradeError,
 } from '@metamask/money-account-upgrade-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 
 /**
  * Delays between retry attempts. Once the schedule is exhausted the last
