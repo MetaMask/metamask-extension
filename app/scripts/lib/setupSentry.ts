@@ -135,6 +135,24 @@ export const IGNORED_ERROR_MESSAGES = [
   new RegExp(`^${escapeRegExp(BROWSER_SHUTTING_DOWN_ERROR)}$`, 'u'),
 ];
 
+// Puppeteer names the scripts it injects `pptr:evaluate;…`.
+const PUPPETEER_FRAME_PREFIX = 'pptr:';
+
+/**
+ * Whether a Puppeteer-injected script, not the extension, raised this error.
+ *
+ * @param report - A Sentry error event.
+ */
+export function isPuppeteerInjectedReport(report: SentryReport): boolean {
+  return Boolean(
+    report.exception?.values?.some((value) =>
+      value.stacktrace?.frames?.some((frame) =>
+        frame.filename?.startsWith(PUPPETEER_FRAME_PREFIX),
+      ),
+    ),
+  );
+}
+
 export default function setupSentry(): typeof Sentry | undefined {
   if (!RELEASE) {
     throw new Error('Missing release');
@@ -187,9 +205,11 @@ function getClientOptions(): SentryClientOptions {
     // which would otherwise make the next error look like a different stack (background timers
     // usually run after beforeSend finished; rapid UI captures often dedupe first).
     beforeSend: (report) =>
-      rewriteReport(
-        safeCloneReport(report as SentryReport),
-      ) as SentryErrorEvent,
+      isPuppeteerInjectedReport(report as SentryReport)
+        ? null
+        : (rewriteReport(
+            safeCloneReport(report as SentryReport),
+          ) as SentryErrorEvent),
     beforeSendTransaction: (report) => {
       const transaction = rewriteTransactionReport(
         safeCloneReport(report as SentryReport),
