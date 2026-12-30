@@ -1158,6 +1158,39 @@ describe('HardwareWalletErrorModal', () => {
       ).not.toBeInTheDocument();
       expect(mockSetConnectionReady).not.toHaveBeenCalled();
     });
+
+    it('passes ensureDeviceReadyOptions to the selected account device check and preserves cleanup', async () => {
+      const error = createTestError(
+        ErrorCode.AuthenticationDeviceLocked,
+        'Device is locked',
+        'Your device is locked.',
+      );
+      const ensureDeviceReadyOptions = { requireBlindSigning: false };
+
+      const { getByText, getByLabelText } = renderWithMetrics(
+        <HardwareWalletErrorModal
+          error={error}
+          ensureDeviceReadyOptions={ensureDeviceReadyOptions}
+        />,
+      );
+
+      await act(async () => {
+        fireEvent.click(getByText('[hardwareWalletErrorReconnectButton]'));
+      });
+
+      expect(mockEnsureDeviceReady).toHaveBeenCalledWith(
+        ensureDeviceReadyOptions,
+      );
+      expect(mockSetConnectionReady).toHaveBeenCalledTimes(1);
+      expect(getByText('[hardwareWalletTypeConnected]')).toBeInTheDocument();
+
+      await act(async () => {
+        fireEvent.click(getByLabelText('[close]'));
+      });
+
+      expect(mockClearError).toHaveBeenCalledTimes(1);
+      expect(mockHideModal).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('Props Merging', () => {

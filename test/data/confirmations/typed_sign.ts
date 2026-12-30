@@ -463,3 +463,76 @@ export const permitSingleSignatureMsg = {
     origin: 'https://metamask.github.io',
   },
 } as SignatureRequestType;
+
+export const permitWitnessTransferFromSignatureMsg = {
+  ...permitSingleSignatureMsg,
+  id: 'permit-witness-transfer-from',
+  chainId: CHAIN_IDS.MAINNET,
+  msgParams: {
+    ...permitSingleSignatureMsg.msgParams,
+    data: JSON.stringify({
+      types: {
+        EIP712Domain: [
+          { name: 'name', type: 'string' },
+          { name: 'chainId', type: 'uint256' },
+          { name: 'verifyingContract', type: 'address' },
+        ],
+        PermitWitnessTransferFrom: [
+          { name: 'permitted', type: 'TokenPermissions' },
+          { name: 'spender', type: 'address' },
+          { name: 'nonce', type: 'uint256' },
+          { name: 'deadline', type: 'uint256' },
+          { name: 'witness', type: 'Witness' },
+        ],
+        TokenPermissions: [
+          { name: 'token', type: 'address' },
+          { name: 'amount', type: 'uint256' },
+        ],
+        Witness: [{ name: 'recipient', type: 'address' }],
+      },
+      primaryType: 'PermitWitnessTransferFrom',
+      domain: {
+        name: 'Permit2',
+        chainId: '1',
+        verifyingContract: '0x000000000022d473030f116ddee9f6b43ac78ba3',
+      },
+      message: {
+        permitted: {
+          token: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+          amount: '3000',
+        },
+        spender: '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad',
+        nonce: '1',
+        deadline: '1720297342',
+        witness: {
+          recipient: '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad',
+        },
+      },
+    }),
+  },
+} as SignatureRequestType;
+
+// Permit2 lets the witness type string add fields to the primary type, so a
+// `tokenId` can sit next to `permitted` without making this an NFT permit.
+const permitWitnessTransferFromData = JSON.parse(
+  permitWitnessTransferFromSignatureMsg.msgParams?.data as string,
+);
+
+export const permitWitnessTransferFromWithTokenIdSignatureMsg = {
+  ...permitWitnessTransferFromSignatureMsg,
+  id: 'permit-witness-transfer-from-token-id',
+  msgParams: {
+    ...permitWitnessTransferFromSignatureMsg.msgParams,
+    data: JSON.stringify({
+      ...permitWitnessTransferFromData,
+      types: {
+        ...permitWitnessTransferFromData.types,
+        PermitWitnessTransferFrom: [
+          ...permitWitnessTransferFromData.types.PermitWitnessTransferFrom,
+          { name: 'tokenId', type: 'uint256' },
+        ],
+      },
+      message: { ...permitWitnessTransferFromData.message, tokenId: '3606393' },
+    }),
+  },
+} as SignatureRequestType;

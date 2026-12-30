@@ -25,6 +25,8 @@ import { WEBSOCKET_SERVICES } from '../../websocket/constants';
 import {
   accountsBalancesV5,
   accountsSupportedNetworksV2,
+  tokenSupportedNetworks,
+  tokensSupportedNetworks,
   tokensV3Assets,
 } from '../../mock-response-data/api-responses';
 
@@ -61,14 +63,8 @@ function mockCommonApis(mockServer: Mockttp) {
         ],
         partialSupport: [],
       }),
-    mockServer
-      .forGet('https://token.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, supportedNetworks),
-    mockServer
-      .forGet('https://tokens.api.cx.metamask.io/v2/supportedNetworks')
-      .always()
-      .thenJson(200, supportedNetworks),
+    tokenSupportedNetworks.mock(mockServer, supportedNetworks),
+    tokensSupportedNetworks.mock(mockServer, supportedNetworks),
     tokensV3Assets
       .rule(mockServer)
       .always()

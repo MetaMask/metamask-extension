@@ -7,7 +7,7 @@ import type {
   TransactionPayQuote,
   TransactionPayTotals,
 } from '@metamask/transaction-pay-controller';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   getMockConfirmStateForTransaction,
   getMockPersonalSignConfirmState,

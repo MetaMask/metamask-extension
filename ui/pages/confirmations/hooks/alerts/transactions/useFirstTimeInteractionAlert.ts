@@ -3,7 +3,7 @@ import { TransactionMeta } from '@metamask/transaction-controller';
 import { NameType } from '@metamask/name-controller';
 
 import { useSelector } from 'react-redux';
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { hasTransactionType } from '../../../../../../shared/lib/transactions.utils';
 import { Alert } from '../../../../../ducks/confirm-alerts/confirm-alerts';
 import { useI18nContext } from '../../../../../hooks/useI18nContext';

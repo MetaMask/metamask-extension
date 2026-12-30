@@ -4,10 +4,6 @@ import {
   Box,
   Button,
   ButtonVariant,
-  Icon,
-  IconColor,
-  IconName,
-  IconSize,
   Text,
   TextAlign,
   TextColor,
@@ -56,17 +52,21 @@ const SyncError = ({ onRetry, onCancel }: SyncErrorProps) => {
       className="flex-1"
     >
       <Box
-        className="text-center flex-1 justify-center"
+        // `w-full` gives the illustration a definite width to shrink within,
+        // so `max-w-full` on the 370px image doesn't depend on the parent
+        // layout when the popup or side panel is narrow.
+        className="text-center flex-1 justify-center w-full min-w-0"
         flexDirection={BoxFlexDirection.Column}
         alignItems={BoxAlignItems.Center}
         gap={6}
         data-testid="qr-sync-error-content"
       >
-        <Icon
-          name={IconName.CircleX}
-          size={IconSize.Xl}
-          color={IconColor.ErrorDefault}
-          className="mx-auto"
+        <img
+          src="./images/mfa-failure.svg"
+          alt=""
+          width={370}
+          height={64}
+          className="mx-auto h-auto max-w-full"
           data-testid="qr-sync-error-icon"
         />
         <Box

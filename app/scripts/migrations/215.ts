@@ -1,10 +1,7 @@
-import {
-  getErrorMessage,
-  hasProperty,
-  isObject,
-  getChecksumAddress,
-  Hex,
-} from '@metamask/utils';
+import { getChecksumAddress } from '@metamask/utils';
+import { getErrorMessage } from '@metamask/error-utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
+import { Hex } from '@metamask/byte-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import type { Migrate } from './types';
 

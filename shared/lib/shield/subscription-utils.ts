@@ -136,8 +136,8 @@ export function getSubscriptionPaymentData(subscription?: Subscription): {
   if (paymentType === PAYMENT_TYPES.byCrypto) {
     const cryptoPaymentMethod =
       subscription?.paymentMethod as SubscriptionCryptoPaymentMethod;
-    cryptoPaymentChain = cryptoPaymentMethod.crypto.chainId;
-    cryptoPaymentCurrency = cryptoPaymentMethod.crypto.tokenSymbol;
+    cryptoPaymentChain = cryptoPaymentMethod.crypto?.chainId;
+    cryptoPaymentCurrency = cryptoPaymentMethod.crypto?.tokenSymbol;
   }
 
   return {

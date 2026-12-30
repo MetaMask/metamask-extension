@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import { ERC20 } from '@metamask/controller-utils';
+import { ERC20, ERC721 } from '@metamask/controller-utils';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { CONTRACT_INTERACTION_SENDER_ADDRESS } from '../../../../../../../test/data/confirmations/contract-interaction';
 import {
@@ -22,6 +22,12 @@ jest.mock('../../../../../../store/actions', () => ({
 
 describe('useCurrentSpendingCap', () => {
   it('returns the correct spending cap', async () => {
+    jest
+      .mocked(getTokenStandardAndDetailsByChain)
+      .mockImplementation(
+        async () => ({ standard: ERC721 }) as TokenStandAndDetails,
+      );
+
     const transactionMeta = genUnapprovedApproveConfirmation({
       address: CONTRACT_INTERACTION_SENDER_ADDRESS,
     }) as TransactionMeta;
@@ -32,8 +38,9 @@ describe('useCurrentSpendingCap', () => {
     );
 
     await waitFor(() => {
-      expect(result.current.customSpendingCap).toMatchInlineSnapshot(`"#1"`);
+      expect(result.current.pending).toBe(false);
     });
+    expect(result.current.customSpendingCap).toMatchInlineSnapshot(`"#1"`);
   });
 
   it('uses the decimals of the calldata token for Permit2 approvals', async () => {

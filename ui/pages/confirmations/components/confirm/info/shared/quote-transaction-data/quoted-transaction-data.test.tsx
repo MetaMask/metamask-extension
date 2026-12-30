@@ -9,11 +9,10 @@ import {
   mockSwapConfirmation,
 } from '../../../../../../../../test/data/confirmations/contract-interaction';
 import { Confirmation } from '../../../../../types/confirm';
-import { enLocale as messages } from '../../../../../../../../test/lib/i18n-helpers';
 import { QuotedSwapTransactionData } from './quoted-transaction-data';
 
 jest.mock('../../../../../../../store/actions', () => ({
-  getTokenStandardAndDetails: jest.fn(),
+  getTokenStandardAndDetailsByChain: jest.fn(),
   decodeTransactionData: jest.fn(),
 }));
 
@@ -56,18 +55,15 @@ describe('QuotedSwapTransactionData', () => {
   it('does not render if quoted swap is not selected', () => {
     jest.spyOn(DappSwapContextModule, 'useDappSwapContext').mockReturnValue({
       isQuotedSwapDisplayedInInfo: false,
+      selectedQuote: mockBridgeQuotes[0],
     } as unknown as ReturnType<
       typeof DappSwapContextModule.useDappSwapContext
     >);
 
     const { queryByText } = render();
 
-    expect(
-      queryByText(messages.approveButtonText.message),
-    ).not.toBeInTheDocument();
-    expect(
-      queryByText(messages.blockExplorerSwapAction.message),
-    ).not.toBeInTheDocument();
+    expect(queryByText('Transaction 1')).not.toBeInTheDocument();
+    expect(queryByText('Transaction 2')).not.toBeInTheDocument();
   });
 
   it('does not render if selectedQuote is undefined', () => {

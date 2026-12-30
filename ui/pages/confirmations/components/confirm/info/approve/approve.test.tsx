@@ -33,6 +33,11 @@ jest.mock('../../../../../../store/actions', () => ({
     upperTimeBound: 60000,
   }),
   getTokenStandardAndDetailsByChain: jest.fn(),
+  getContractMethodData: jest.fn(() => () => Promise.resolve()),
+}));
+
+jest.mock('../../../../../../store/background-connection', () => ({
+  submitRequestToBackground: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock('../../../../../../hooks/usePolling', () => jest.fn());
@@ -136,6 +141,58 @@ describe('<ApproveInfo />', () => {
     });
 
     expect(container).toMatchSnapshot();
+  });
+
+  describe('failed token metadata lookup', () => {
+    const mockedIsNFT = jest.mocked(useIsNFT);
+    const mockedApproveTokenSimulation = jest.mocked(useApproveTokenSimulation);
+    const defaultIsNFT = mockedIsNFT.getMockImplementation();
+    const defaultApproveTokenSimulation =
+      mockedApproveTokenSimulation.getMockImplementation();
+
+    beforeEach(() => {
+      mockedIsNFT.mockImplementation(
+        jest.requireActual('./hooks/use-is-nft').useIsNFT,
+      );
+      mockedApproveTokenSimulation.mockImplementation(
+        jest.requireActual('./hooks/use-approve-token-simulation')
+          .useApproveTokenSimulation,
+      );
+      mockedAssetDetails.mockImplementation(() => ({}));
+      jest
+        .mocked(getTokenStandardAndDetailsByChain)
+        .mockImplementation(async () => ({}) as TokenStandAndDetails);
+    });
+
+    afterEach(() => {
+      mockedIsNFT.mockImplementation(defaultIsNFT);
+      mockedApproveTokenSimulation.mockImplementation(
+        defaultApproveTokenSimulation,
+      );
+    });
+
+    it('shows unavailable amount without the NFT label when decimals are missing', async () => {
+      const state = getMockConfirmStateForTransaction(
+        genUnapprovedApproveConfirmation({
+          amountHex: 'f'.repeat(64),
+        }) as TransactionMeta,
+      );
+      const mockStore = configureMockStore(middleware)(state);
+
+      renderWithConfirmContextProvider(<ApproveInfo />, mockStore);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('simulation-token-value')).toHaveTextContent(
+          messages.unavailable.message,
+        );
+      });
+      expect(
+        screen.queryByText(messages.simulationApproveHeading.message),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('edit-spending-cap-icon'),
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe('Permit2', () => {

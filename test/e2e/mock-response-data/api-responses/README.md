@@ -75,12 +75,10 @@ later tests by editing them. `response()` returns a new object.
 the first matching rule that is not complete. A rule with `.always()` is never
 complete, so the first of them for a matcher answers every request. A second
 one for the same matcher on the same server would never be served, so it
-logs a warning. Put every
+throws. Put every
 entry the test needs in one call, or pass them to the helper that already
 registered the mock; for example, `mockPriceApi` takes `additionalSpotPrices`
-for this reason. The gasless swap fixtures in `bridge-test-utils.ts` still
-register the tx-sentinel `/network` mock twice; fixing them and turning the
-warning into an error is planned for PR 3.
+for this reason.
 
 ### When to use `rule()`
 
@@ -94,26 +92,19 @@ default in `mock-e2e.js` answers only the first request unless it ends in
 override that has to answer every request. A second `rule().always()` for the
 same matcher is still not detected.
 
-The `rule()` overrides and the specs this change touched that lacked
-`.always()` now use `mock()`, `mockRaw()` or `.always()`. Some mocks still
-hand-write the URL of an endpoint defined here, and where `mock-e2e.js` has a
-default for it they answer only the first request. They are planned for PR 3:
+Every mock of an endpoint defined here goes through its definition
+(`mock()`, `mockRaw()`, `mockVariant()` or `rule()`), not a URL written in the
+spec, apart from `snaps/test-snap-namelookup.spec.ts` (owned by
+`@MetaMask/core-platform`) and the broad `v[1-9]/spot-prices` regex of
+`solana/common-solana.ts`. Left as they are because they are not defined
+endpoints: the proxy matchers in `benchmarks/mocks/` that test a URL with
+`includes()`, `btc/mocks/ramps.ts` (multi-environment `on-ramp-content` with
+`context=browser`), and `/v1/exchange-rates/fiat` in `tron/mocks/common-tron.ts`
+and `btc/mocks/price-api.ts` (different from `price-v1-exchange-rates`, which
+is `/v1/exchange-rates`).
 
-- Files owned by another team, which this change does not edit:
-  `hardware-wallets/ledger/mocks.ts` (accounts-engineers),
-  `bridge/bridge-test-utils.ts` (swaps-engineers) and
-  `privacy/onboarding-basic-functionality-off.spec.ts`
-  (extension-privacy-reviewers).
-- About 15 more in files with no owner, such as
-  `smart-transactions/mocks.ts`, `network/network-manager.spec.ts`,
-  `network/conversion-rates-custom-networks.spec.ts`,
-  `network/custom-network-assets.spec.ts`,
-  `phishing-controller/phishing-detection.spec.ts`,
-  `tokens/spam-token-cleanup.spec.ts`, `tokens/add-hide-token.spec.ts`,
-  `send/send-erc20-max-balance-validation.spec.ts`,
-  `btc/mocks/tokens-api.ts`, the supported-networks mocks in
-  `gas-fee-tokens-eip-7702.spec.ts`, and the exchange rates in
-  `tron/mocks/common-tron.ts`.
+A `rule()` override that has to answer once and then leave the rest to the
+default is deliberate: `gas-estimates.spec.ts` uses it for its error cases.
 
 Overrides follow one rule: nested objects merge, arrays and scalars replace.
 Entries keyed by asset, token or account start from the fixture entry's shape
@@ -122,6 +113,34 @@ Their input types require the identity field (`id`, `assetId`, `address`,
 `accountId`, or the 4byte signature) and reject unknown keys. A spot price
 `id` is the Price API slug, such as `ethereum` or `usd-coin`, never the CAIP
 asset id. A balance row also requires its `balance`.
+
+## The guard against hand-written URLs
+
+`no-hand-written-urls.test.ts` runs with the unit tests and reads every `.ts`
+and `.js` file under `test/e2e` (not this folder, `*.test.*` files, URLs built
+from a constant such as `${BASE_URL}/v1/flags`, or regexes with no host such
+as `/\/topAssets/u`). It looks at the string, template and regex literals that
+are a URL, including regexes that start at a MetaMask host without the scheme
+(`/token\.api\.cx\.metamask\.io\/tokens/u`), and drops the query before it
+compares, as mockttp does. A regex that needs a query, such as
+`/spot-prices\?.*solana/u`, never matches in mockttp.
+
+- A literal that a definition matches fails with `file:line` and the
+  definition to use, such as `gasPrices.mock()`. Move it to the definition. If
+  that is not possible, add the endpoint to the file's entry in
+  `DEFINED_ENDPOINT_EXCEPTIONS` (`{ file, reason, endpoints }`) in the test.
+- A literal that points to a MetaMask API host (`*.api.cx.metamask.io`, or a
+  host a definition mocks) and that no definition matches fails too. Add the
+  endpoint with `defineApiMock`, or add its key to a group of
+  `UNDEFINED_ENDPOINT_ALLOWLIST` with a one-line reason. The key is in the
+  failure message: the URL without its query, `*` for each `${...}`, or the
+  regex source for a regex literal, with `https://` in front when it starts at
+  the host.
+- An exception or allowlist entry that matches nothing fails, so remove it
+  when its URL goes away.
+
+`scan-hand-written-urls.ts` holds the scanner and the test checks it with
+sample code.
 
 ## Variants
 

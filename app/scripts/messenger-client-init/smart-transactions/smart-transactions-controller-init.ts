@@ -3,7 +3,7 @@ import {
   SmartTransactionsControllerMessenger,
   ClientId,
 } from '@metamask/smart-transactions-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { TraceCallback } from '@metamask/controller-utils';
 import { getAllowedSmartTransactionsChainIds } from '../../../../shared/constants/smartTransactions';
 import type {

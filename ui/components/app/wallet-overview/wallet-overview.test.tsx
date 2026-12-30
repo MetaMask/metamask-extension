@@ -3,18 +3,21 @@ import { render, screen } from '@testing-library/react';
 
 import WalletOverview from './wallet-overview';
 
-const renderWalletOverview = ({ className }: { className?: string } = {}) => {
+const renderWalletOverview = ({
+  className,
+  footer,
+}: { className?: string; footer?: React.ReactNode } = {}) => {
   const { container } = render(
     <WalletOverview
       balance={<span data-testid="balance" />}
       buttons={<span data-testid="buttons" />}
+      footer={footer}
       className={className}
     />,
   );
 
   return {
     root: container.firstElementChild,
-    buttonsContainer: screen.getByTestId('buttons').parentElement,
   };
 };
 
@@ -30,17 +33,5 @@ describe('WalletOverview', () => {
     const { root } = renderWalletOverview({ className: 'custom-class' });
 
     expect(root).toHaveClass('custom-class');
-  });
-
-  it('centres the content, and left-aligns it in the wide layout', () => {
-    const { root, buttonsContainer } = renderWalletOverview();
-
-    expect(root).toHaveClass('items-center', 'wide-layout:items-start');
-    expect(buttonsContainer).toHaveClass(
-      'max-w-[458px]',
-      'self-center',
-      'wide-layout:max-w-none',
-      'wide-layout:self-start',
-    );
   });
 });

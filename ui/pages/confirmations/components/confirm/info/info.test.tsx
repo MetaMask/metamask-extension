@@ -36,6 +36,10 @@ jest.mock('./hooks/useBatchApproveBalanceChanges', () => ({
   useBatchApproveBalanceChanges: jest.fn(),
 }));
 
+jest.mock('../../../hooks/useRefreshNonSelectedFromBalance', () => ({
+  useRefreshNonSelectedFromBalance: jest.fn(),
+}));
+
 jest.mock(
   '../../../../../components/app/alert-system/contexts/alertMetricsContext',
   () => ({
@@ -304,6 +308,8 @@ describe('Info', () => {
         suppressAutoExit: jest.fn(),
         isAmountPending: false,
         setIsAmountPending: jest.fn(),
+        setMaxTokenFeeAdjustment: jest.fn(),
+        setMaxTokenFeeSettled: jest.fn(),
       };
     });
 

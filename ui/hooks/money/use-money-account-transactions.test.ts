@@ -56,6 +56,7 @@ describe('useMoneyAccountTransactions', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: MONEY_ADDRESS },
+      isGeoIneligible: false,
     });
   });
 

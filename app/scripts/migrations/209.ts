@@ -1,5 +1,6 @@
 import { toChecksumHexAddress } from '@metamask/controller-utils';
-import { getErrorMessage, hasProperty, isObject } from '@metamask/utils';
+import { getErrorMessage } from '@metamask/error-utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import type { Migrate } from './types';
 

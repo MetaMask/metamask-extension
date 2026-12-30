@@ -434,6 +434,7 @@ export class OAuthMockttpService {
    * @param options.failStoreKeyShareRequest - Whether to fail TOPRF Store Key Share requests. If not provided, false will be used.
    * @param options.simulatePasswordSync - Whether to simulate a remote password change for password-sync recovery. If not provided, false will be used.
    * @param options.initialAuthPubKey - The initial auth public key returned by TOPRF. If not provided, MockAuthPubKey will be used.
+   * @param options.failMarketingOptInStatus - Whether the marketing consent write (`POST marketing_opt_in_status`) should fail with 500. If not provided, false will be used.
    */
   async setup(
     server: Mockttp,
@@ -445,6 +446,7 @@ export class OAuthMockttpService {
       failStoreKeyShareRequest?: boolean;
       simulatePasswordSync?: boolean;
       initialAuthPubKey?: string;
+      failMarketingOptInStatus?: boolean;
     },
   ) {
     this.#latestAuthPubKey = options?.initialAuthPubKey ?? MockAuthPubKey;
@@ -468,6 +470,14 @@ export class OAuthMockttpService {
         .forPost(AuthServer.MarketingOptInStatus)
         .always()
         .thenCallback(() => {
+          if (options?.failMarketingOptInStatus) {
+            return {
+              statusCode: 500,
+              json: {
+                message: 'Internal server error',
+              },
+            };
+          }
           return {
             statusCode: 200,
             json: {

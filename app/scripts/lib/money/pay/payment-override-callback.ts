@@ -13,7 +13,7 @@ import {
   type GetPaymentOverrideDataResponse,
   PaymentOverride,
 } from '@metamask/transaction-pay-controller';
-import { isStrictHexString, type Hex } from '@metamask/utils';
+import { isStrictHexString, type Hex } from '@metamask/byte-utils';
 import { getDelegationTransaction } from '../../transaction/delegation';
 import { parseMusdHumanAmount } from './amount-commit';
 import {

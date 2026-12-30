@@ -1,5 +1,6 @@
 import { waitFor } from '@testing-library/react';
-import { CaipChainId, Hex } from '@metamask/utils';
+import { CaipChainId } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { renderHookWithProviderTyped } from '../../test/lib/render-helpers-navigate';
 import type { MultichainNetwork } from '../selectors/multichain/networks';
 import * as SelectorsModule from '../selectors/selectors';

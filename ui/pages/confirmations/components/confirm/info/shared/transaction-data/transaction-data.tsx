@@ -4,9 +4,9 @@ import React from 'react';
 import { TransactionMeta } from '@metamask/transaction-controller';
 import { hexStripZeros } from '@ethersproject/bytes';
 import _ from 'lodash';
-import { Hex, isHexString } from '@metamask/utils';
+import { Hex, isHexString } from '@metamask/byte-utils';
 
-import { APPROVAL_METHOD_NAMES } from '../../../../../../../../shared/constants/transaction';
+import { isApprovalMethodName } from '../../../../../../../../shared/constants/transaction';
 import { useDecodedTransactionData } from '../../hooks/useDecodedTransactionData';
 import { ConfirmInfoSection } from '../../../../../../../components/app/confirm/info/row/section';
 import {
@@ -99,7 +99,7 @@ export const TransactionData = ({
           const isBatchedApproval =
             nestedTransactionIndex !== undefined &&
             nestedTransactionIndex >= 0 &&
-            APPROVAL_METHOD_NAMES.includes(method.name);
+            isApprovalMethodName(method.name);
           if (isBatchedApproval) {
             return (
               <React.Fragment key={index}>

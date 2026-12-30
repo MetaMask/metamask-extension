@@ -161,7 +161,7 @@ describe('MoneyFtueSplash', () => {
     });
     expect(
       screen.getAllByTestId(/^money-ftue-splash-faq-.+-details$/u),
-    ).toHaveLength(10);
+    ).toHaveLength(12);
     expect(
       screen.getByTestId(MONEY_FTUE_SPLASH_START_EARNING_BUTTON_TEST_ID),
     ).toHaveTextContent(messages.moneyFtueStartEarning.message);

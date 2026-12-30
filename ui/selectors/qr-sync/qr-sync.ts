@@ -31,3 +31,7 @@ export const selectQrSyncError = createSelector(
   [selectQrSyncState],
   (qrSyncState) => qrSyncState.qrSyncError,
 );
+
+export function selectQrSyncIsOnboardingCompleted(state: AppState): boolean {
+  return state.metamask.syncOffer?.isOnboardingCompleted ?? false;
+}

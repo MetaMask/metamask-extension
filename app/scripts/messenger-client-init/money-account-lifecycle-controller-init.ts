@@ -2,8 +2,12 @@ import {
   MoneyAccountLifecycleController,
   type MoneyAccountLifecycleControllerMessenger,
 } from '@metamask/money-account-lifecycle-controller';
+import { createMoneyAccountPlusPayerMigrator } from '@metamask/subscription-controller';
 import { isMoneyAccountEnabled } from '../../../shared/lib/money/feature-flags';
-import type { MoneyAccountLifecycleControllerInitMessenger } from './messengers/money-account-lifecycle-controller-messenger';
+import {
+  getMoneyAccountPlusPayerMigratorMessenger,
+  type MoneyAccountLifecycleControllerInitMessenger,
+} from './messengers/money-account-lifecycle-controller-messenger';
 import type { MessengerClientInitFunction } from './types';
 
 /**
@@ -38,6 +42,12 @@ export const MoneyAccountLifecycleControllerInit: MessengerClientInitFunction<
         isMoneyAccountEnabled(remoteFeatureFlags),
     },
   });
+
+  messengerClient.registerBindingMigrator(
+    createMoneyAccountPlusPayerMigrator({
+      messenger: getMoneyAccountPlusPayerMigratorMessenger(initMessenger),
+    }),
+  );
 
   const onClientGateChange = () => {
     messengerClient.refresh().catch(() => undefined);

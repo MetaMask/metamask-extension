@@ -2,8 +2,7 @@
  * Usage: node .github/scripts/main-detector/heartbeat-cli.mts [--window-hours 24] [--settle-hours 3]
  * Checks that every Main run that finished in the window got a detector run,
  * and posts to Slack only when something is wrong. With no
- * SLACK_BOT_TOKEN set it prints the message instead; SLACK_CHANNEL names the
- * channel to post to.
+ * SLACK_BOT_TOKEN set it prints the message instead.
  * Needs no npm dependencies, so the workflow runs it without an install.
  */
 import { appendFileSync } from 'node:fs';

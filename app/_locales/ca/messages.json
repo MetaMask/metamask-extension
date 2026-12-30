@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Escanejar Codi QR"
   },
-  "about": {
-    "message": "Informació"
-  },
   "accessingYourCamera": {
     "message": "Accedint a la teva càmera..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Temporitzador de tancament de sessió automàtic (minuts)"
-  },
-  "average": {
-    "message": "Mitjana"
   },
   "back": {
     "message": "Enrere"

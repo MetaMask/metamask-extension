@@ -219,4 +219,37 @@ describe('useAdvancedGasLimit', () => {
     expect(result.current.gasLimit).toBeUndefined();
     expect(result.current.isGasLimitAvailable).toBe(false);
   });
+
+  it('uses originalGasEstimate when isDappGasLimitTooLow is true', () => {
+    const transactionMeta = createTransactionMeta({
+      isDappGasLimitTooLow: true,
+      originalGasEstimate: '0x4be6f',
+      txParams: {
+        from: '0x0000000000000000000000000000000000000001',
+        to: '0x0000000000000000000000000000000000000002',
+        gas: '0x5208',
+      },
+    });
+    const { result } = renderHook(() => useAdvancedGasLimit(transactionMeta));
+
+    expect(result.current.gasLimit).toBe('0x4be6f');
+    expect(result.current.isGasLimitAvailable).toBe(true);
+    expect(result.current.isGasLimitEditable).toBe(true);
+  });
+
+  it('falls back to txParams.gas when isDappGasLimitTooLow is true without originalGasEstimate', () => {
+    const transactionMeta = createTransactionMeta({
+      isDappGasLimitTooLow: true,
+      originalGasEstimate: undefined,
+      txParams: {
+        from: '0x0000000000000000000000000000000000000001',
+        to: '0x0000000000000000000000000000000000000002',
+        gas: '0x5208',
+      },
+    });
+    const { result } = renderHook(() => useAdvancedGasLimit(transactionMeta));
+
+    expect(result.current.gasLimit).toBe('0x5208');
+    expect(result.current.isGasLimitAvailable).toBe(true);
+  });
 });

@@ -19,7 +19,7 @@
  * @see {@link https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod}
  */
 
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { ENABLED_ADVANCED_PERMISSIONS_FEATURE_FLAG } from '../../../shared/lib/gator-permissions/feature-flags';
 import { getBooleanFeatureFlag } from '../../../shared/lib/remote-feature-flag-utils';
 import { ACTIVE_TAB_DOMAIN_METRICS_FLAG } from '../../../shared/lib/active-tab-domain-metrics';
@@ -76,7 +76,7 @@ export type FeatureFlagRegistryEntry = {
  * Remote flag values are stored in the exact format returned by the production
  * client-config API, so they can be served directly by mock-e2e.js.
  *
- * Production defaults last synced: 2026-12-01
+ * Production defaults last synced: 2026-12-15
  * Source: https://client-config.api.cx.metamask.io/v1/flags?client=extension&distribution=main&environment=prod
  */
 /* eslint-disable @typescript-eslint/naming-convention -- production API flag names */
@@ -337,6 +337,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     inProd: true,
     name: 'bitcoinTestnetsEnabled',
     productionDefault: false,
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  brazeBannerHomeMinVersion: {
+    inProd: true,
+    name: 'brazeBannerHomeMinVersion',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '0.0.0',
+    },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -1325,6 +1336,9 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
         moneyAccountDeposit: 500000,
       },
       excludeChainIdsFromInfura: ['0x8f'],
+      maxBalanceRefreshInterval: {
+        perpsWithdraw: 7000,
+      },
       payStrategies: {
         relay: {
           atomicMaxEnabled: {
@@ -1854,6 +1868,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
         monad_usdc: '0x754704bc059f8c67012fed69bc8a327a5aafb603',
         musd: '0xaca92e438df0b2401ff60da7e4337b687a2435da',
       },
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  confirmations_revoke_approvals: {
+    inProd: false,
+    name: 'confirmations_revoke_approvals',
+    productionDefault: {
+      enabled: false,
+      ignoredOrigins: [],
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -2855,7 +2880,26 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
   coreCEUX1492AbtestWideScreenRedesign: {
     inProd: true,
     name: 'coreCEUX1492AbtestWideScreenRedesign',
-    productionDefault: {},
+    productionDefault: {
+      versions: {
+        '13.59.0': [
+          {
+            name: 'control',
+            scope: {
+              type: 'threshold',
+              value: 1,
+            },
+          },
+          {
+            name: 'treatment',
+            scope: {
+              type: 'threshold',
+              value: 0,
+            },
+          },
+        ],
+      },
+    },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -2930,12 +2974,23 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  coreUxBalanceBreakdown: {
+    inProd: true,
+    name: 'coreUxBalanceBreakdown',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.60.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   coreUxHyperliquidConnectionBar: {
     inProd: true,
     name: 'coreUxHyperliquidConnectionBar',
     productionDefault: {
-      enabled: false,
-      minimumVersion: '13.60.0',
+      enabled: true,
+      minimumVersion: '13.61.0',
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -3129,6 +3184,14 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
       enabled: true,
       minimumVersion: '13.57.0',
     },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  earnMoneyVaultApyControl: {
+    inProd: false,
+    name: 'earnMoneyVaultApyControl',
+    productionDefault: {},
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },
@@ -4078,6 +4141,17 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     type: FeatureFlagType.Remote,
   },
 
+  rampsSellV2Extension: {
+    inProd: false,
+    name: 'rampsSellV2Extension',
+    productionDefault: {
+      enabled: false,
+      minimumVersion: '13.62.0',
+    },
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
   rampsServiceDisruption: {
     inProd: true,
     name: 'rampsServiceDisruption',
@@ -4131,6 +4205,9 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
     name: 'sentry',
     productionDefault: {
       persistenceWriteSampleRate: 0.0001,
+      transactionSampleRates: {
+        'Swap Quote Fetch': 0.005,
+      },
     },
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
@@ -4408,6 +4485,14 @@ export const FEATURE_FLAG_REGISTRY: Record<string, FeatureFlagRegistryEntry> = {
         value: false,
       },
     ],
+    status: FeatureFlagStatus.Active,
+    type: FeatureFlagType.Remote,
+  },
+
+  subscriptionMoneyAccountOrangeEnabled: {
+    inProd: false,
+    name: 'subscriptionMoneyAccountOrangeEnabled',
+    productionDefault: false,
     status: FeatureFlagStatus.Active,
     type: FeatureFlagType.Remote,
   },

@@ -1,5 +1,5 @@
 import { ApprovalRequest } from '@metamask/approval-controller';
-import { Json } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 
 type DefiReferralConsentActions = {
   resolvePendingApproval: (

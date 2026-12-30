@@ -129,7 +129,7 @@ export function usePerpsWithdrawNavigation(
     navigate,
     navigateOnTrigger,
     onNavigated,
-    selectedAccount?.address,
+    selectedAccount,
   ]);
 
   return {

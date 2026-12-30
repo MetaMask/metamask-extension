@@ -150,6 +150,8 @@ export type ApiMock<Body, Input, Response, Params, Variant extends string> = {
   readonly id: string;
   readonly method: 'GET' | 'POST';
   readonly url: string | RegExp;
+  /** The URL of one instance of the endpoint, e.g. one chain. */
+  readonly urlFor: ((params: Params) => string) | undefined;
   readonly query: Readonly<Record<string, string>> | undefined;
   readonly syncUrl: string;
   readonly syncSkip: string | undefined;
@@ -177,7 +179,7 @@ export type ApiMock<Body, Input, Response, Params, Variant extends string> = {
    * the default, which `mock-e2e.js` registers after the test's mocks. For
    * the same reason, the first `mock()` for a matcher answers every request,
    * so a second `mock()`, `mockVariant()` or `mockRaw()` for the same matcher
-   * on the same server logs a warning.
+   * on the same server throws.
    */
   mock: (
     server: Mockttp,
@@ -271,7 +273,7 @@ export function findDuplicateEndpoints(
 const registeredMatchers = new WeakMap<Mockttp, Map<string, string>>();
 
 /**
- * Records an `.always()` override for a matcher, and warns when the server
+ * Records an `.always()` override for a matcher, and throws when the server
  * already has one: mockttp would never serve the second.
  *
  * @param server - The mock server.
@@ -283,10 +285,9 @@ function claimMatcher(server: Mockttp, key: string, id: string): void {
   registeredMatchers.set(server, claimed);
   const previous = claimed.get(key);
   if (previous !== undefined) {
-    console.warn(
+    throw new Error(
       `${id}: a mock for ${key} is already registered on this server (by ${previous}). mockttp serves the first .always() rule, so this one would never answer. Pass every value to the first mock() call instead.`,
     );
-    return;
   }
   claimed.set(key, id);
 }
@@ -346,6 +347,7 @@ export function defineApiMock<
     id,
     method,
     url,
+    urlFor,
     query,
     syncUrl,
     syncSkip: definition.syncSkip,

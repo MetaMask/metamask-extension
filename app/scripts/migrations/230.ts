@@ -1,4 +1,4 @@
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import {
   BACKUP_INDEXED_DB_NAME,
   BACKUP_INDEXED_DB_VERSION,

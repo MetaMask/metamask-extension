@@ -11,14 +11,9 @@ import { ThunkAction } from 'redux-thunk';
 import { Action, AnyAction } from 'redux';
 import { providerErrors } from '@metamask/rpc-errors';
 import type { DataWithOptionalCause } from '@metamask/rpc-errors';
-import {
-  bytesToString,
-  CaipAccountId,
-  type CaipChainId,
-  type Hex,
-  type Json,
-  stringToBytes,
-} from '@metamask/utils';
+import { CaipAccountId, type CaipChainId } from '@metamask/utils';
+import { bytesToString, type Hex, stringToBytes } from '@metamask/byte-utils';
+import type { Json } from '@metamask/type-utils';
 import {
   AssetsContractController,
   BalanceMap,
@@ -988,7 +983,7 @@ export function restoreSocialBackupAndGetSeedPhrase(
   return async (dispatch: MetaMaskReduxDispatch) => {
     // restore the vault using the seed phrase
     const mnemonic = await submitRequestToBackground(
-      'LegacyBackgroundApiService:restoreSocialBackupAndGetSeedPhrase',
+      'SeedlessOnboardingService:restoreSocialBackupAndGetSeedPhrase',
       [password],
     );
 
@@ -1006,7 +1001,7 @@ export function syncSeedPhrases(): ThunkAction<
   return async (dispatch: MetaMaskReduxDispatch) => {
     try {
       await submitRequestToBackground(
-        'LegacyBackgroundApiService:syncSeedPhrases',
+        'SeedlessOnboardingService:syncSeedPhrases',
       );
       await forceUpdateMetamaskState(dispatch);
     } catch (error) {
@@ -1034,7 +1029,7 @@ export function changePassword(
 ): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
   return async (dispatch: MetaMaskReduxDispatch) => {
     await submitRequestToBackground(
-      'LegacyBackgroundApiService:changePassword',
+      'SeedlessOnboardingService:changePassword',
       [newPassword, oldPassword],
     );
   };
@@ -1057,7 +1052,7 @@ export function tryUnlockMetamask(
     log.debug(`background.syncPasswordAndUnlockWallet`);
 
     return submitRequestToBackground(
-      'LegacyBackgroundApiService:syncPasswordAndUnlockWallet',
+      'SeedlessOnboardingService:syncPasswordAndUnlockWallet',
       [password],
     )
       .then(() => {
@@ -1124,7 +1119,7 @@ export function checkIsSeedlessPasswordOutdated(
     let isPasswordOutdated = false;
     try {
       isPasswordOutdated = await submitRequestToBackground(
-        'LegacyBackgroundApiService:checkIsSeedlessPasswordOutdated',
+        'SeedlessOnboardingService:checkIsSeedlessPasswordOutdated',
         [{ skipCache, captureSentryError }],
       );
       if (isPasswordOutdated) {
@@ -1259,7 +1254,7 @@ export async function createSeedPhraseBackup(
 ): Promise<void> {
   const encodedSeedPhrase = encodeSeedPhraseForBackground(seedPhrase);
   await submitRequestToBackground(
-    'LegacyBackgroundApiService:createSeedPhraseBackup',
+    'SeedlessOnboardingService:createSeedPhraseBackup',
     [password, encodedSeedPhrase, keyringId],
   );
 }
@@ -3126,6 +3121,41 @@ export async function getBalancesInSingleCall(
 }
 
 /**
+ * Fetches an ERC-20 balance. The `BN` result is a hex string, or its plain
+ * fields where messages are structured cloned (Firefox).
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param userAddress - The account address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20BalanceOf(
+  tokenAddress: string,
+  userAddress: string,
+  networkClientId: string,
+): Promise<unknown> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20BalanceOf',
+    [tokenAddress, userAddress, networkClientId],
+  );
+}
+
+/**
+ * Fetches the decimals of an ERC-20 token.
+ *
+ * @param tokenAddress - The ERC-20 contract address.
+ * @param networkClientId - The network client to query.
+ */
+export async function getERC20TokenDecimals(
+  tokenAddress: string,
+  networkClientId: string,
+): Promise<string> {
+  return await submitRequestToBackground(
+    'AssetsContractController:getERC20TokenDecimals',
+    [tokenAddress, networkClientId],
+  );
+}
+
+/**
  * Find networkClientId for the chainId passed.
  *
  * @param chainId - chainId of the network
@@ -3245,19 +3275,6 @@ export function removeAndIgnoreNft(
       await forceUpdateMetamaskState(dispatch);
       dispatch(hideLoadingIndication());
     }
-  };
-}
-
-export function getAssets(
-  accounts: InternalAccount[],
-  options: GetAssetsOptions,
-): ThunkAction<void, MetaMaskReduxState, unknown, AnyAction> {
-  return async (dispatch: MetaMaskReduxDispatch) => {
-    await submitRequestToBackground('LegacyBackgroundApiService:getAssets', [
-      accounts,
-      options,
-    ]);
-    await forceUpdateMetamaskState(dispatch);
   };
 }
 
@@ -4692,6 +4709,12 @@ export function detectNfts(
       await submitRequestToBackground('NftDetectionController:detectNfts', [
         chainIds,
       ]);
+    } catch (error) {
+      // Best-effort auto-detection (e.g. offline / flaky network); retried on next tab open, network change or poll.
+      captureException(error, {
+        level: 'warning',
+        tags: { feature: 'nfts', operation: 'detectNfts' },
+      });
     } finally {
       dispatch(hideNftStillFetchingIndication());
     }
@@ -7866,7 +7889,10 @@ export async function applyTransactionContainersExisting(
   transactionId: string,
   containerTypes: TransactionContainerType[],
   incrementToggleCount = false,
-) {
+): Promise<{
+  enforcedSimulationsSlippage?: number;
+  revokeApprovalCount?: number;
+}> {
   return await submitRequestToBackground(
     'LegacyBackgroundApiService:applyTransactionContainersExisting',
     [transactionId, containerTypes, incrementToggleCount],

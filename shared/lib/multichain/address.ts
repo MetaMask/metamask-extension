@@ -1,4 +1,5 @@
-import { Hex, isValidHexAddress } from '@metamask/utils';
+import { isValidHexAddress } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { normalize as normalizeEthAddress } from '@metamask/eth-sig-util';
 import { toChecksumHexAddress } from '../hexstring-utils';
 

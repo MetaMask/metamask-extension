@@ -1,5 +1,5 @@
 import { ErrorCode, type HardwareWalletError } from '@metamask/hw-wallet-sdk';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import {
   MetaMetricsEventCategory,
   MetaMetricsEventName,

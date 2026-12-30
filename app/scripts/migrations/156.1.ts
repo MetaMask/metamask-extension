@@ -1,4 +1,4 @@
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { cloneDeep, isObject } from 'lodash';
 
 export const version = 156.1;

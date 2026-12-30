@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { useQuery } from '@metamask/react-data-query';
 import { renderHookWithProvider } from '../../../test/lib/render-helpers-navigate';
 import { MoneyAccountApiDataServiceQueryKeys } from '../../../shared/lib/money/query-keys';
@@ -49,6 +49,7 @@ describe('useMoneyAccountInterest', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: true,
       primaryMoneyAccount: { address: MONEY_ADDRESS },
+      isGeoIneligible: false,
     });
   });
 
@@ -97,6 +98,7 @@ describe('useMoneyAccountInterest', () => {
       isMoneyAccountFeatureEnabled: true,
       hasMoneyAccount: false,
       primaryMoneyAccount: undefined,
+      isGeoIneligible: false,
     });
 
     renderHookWithProvider(() => useMoneyAccountInterest(), buildState());

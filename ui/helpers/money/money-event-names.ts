@@ -27,6 +27,7 @@ export enum MoneyComponentName {
   MoreSheetHowItWorks = 'money_more_sheet_how_it_works',
   WhatYouGetSection = 'money_what_you_get_section',
   BalanceCard = 'money_balance_card',
+  MoneyRowBalanceBreakdown = 'money_row_balance_breakdown',
   BalanceProjection = 'money_balance_projection',
   PotentialEarningsSectionHeader = 'money_potential_earnings_section_header',
   PotentialEarningsSectionTokenRow = 'money_potential_earnings_section_token_row',

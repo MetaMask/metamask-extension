@@ -236,10 +236,6 @@ yarn devtools:redux        # Redux DevTools
 # Local Blockchain
 yarn anvil                 # Start Anvil (Foundry) on port 8545
 
-# Storybook
-yarn storybook             # Component documentation/development
-yarn storybook:build       # Build static storybook
-
 # Git Hooks
 yarn githooks:install      # Install pre-commit hooks
 ```
@@ -732,7 +728,6 @@ app/scripts/controllers/foo/foo-controller.ts → ALSO UPDATE:
 ui/components/foo/foo.tsx → ALSO UPDATE:
 ├── ui/components/foo/foo.test.tsx (tests)
 ├── ui/components/foo/foo.types.ts (if props changed)
-├── ui/components/foo/foo.stories.tsx (if props changed)
 └── ui/components/foo/index.ts (if exports changed)
 ```
 
@@ -1261,7 +1256,6 @@ component-name/
 ├── component-name.tsx          # Main component
 ├── component-name.types.ts     # TypeScript types
 ├── component-name.test.tsx     # Unit tests
-├── component-name.stories.tsx  # Storybook stories
 ├── component-name.scss         # Styles
 ├── __snapshots__/              # Jest snapshots
 ├── README.md                   # Component documentation
@@ -1630,7 +1624,6 @@ yarn lavamoat:auto
 ```
 IF you created a new component:
   → Add/update component README.md
-  → Add/update Storybook story (.stories.tsx)
 
 IF you changed public API (controller methods, props, etc.):
   → Update JSDoc comments
@@ -1723,7 +1716,7 @@ This section captures non-obvious, durable caveats for running this repo inside 
 
 ### Node version gotcha (important)
 
-- The repo requires Node `>=26.13.1`, but the base image ships a fixed `/exec-daemon/node` (v22) shim that sits early on `PATH` and otherwise wins over nvm. `~/.bashrc` runs `nvm use default` at the end so **interactive shells get Node 26 automatically**. If a command runs an older Node version (e.g. Yarn's engines check fails), run `nvm use` (from the repo root, which reads `.nvmrc`) or prefix `PATH="$HOME/.nvm/versions/node/v26.13.1/bin:$PATH"` before the command. `npm install -g corepack && corepack enable` must run under Node 26 so Yarn 4 (`packageManager` in `package.json`) is used, not the legacy Yarn 1.
+- The repo requires Node `>=26.15.1`, but the base image ships a fixed `/exec-daemon/node` (v22) shim that sits early on `PATH` and otherwise wins over nvm. `~/.bashrc` runs `nvm use default` at the end so **interactive shells get Node 26 automatically**. If a command runs an older Node version (e.g. Yarn's engines check fails), run `nvm use` (from the repo root, which reads `.nvmrc`) or prefix `PATH="$HOME/.nvm/versions/node/v26.15.1/bin:$PATH"` before the command. `npm install -g corepack && corepack enable` must run under Node 26 so Yarn 4 (`packageManager` in `package.json`) is used, not the legacy Yarn 1.
 
 ### Running / building the extension
 

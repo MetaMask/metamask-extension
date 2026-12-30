@@ -17,8 +17,11 @@ import {
   FAILED_DEST_TRANSACTION,
   BRIDGE_FEATURE_FLAGS_WITH_SSE_ENABLED,
 } from './constants';
+import { BRIDGE_MAINNET_ETH_BALANCE_AFTER_HST } from './bridge-unified-assets-config';
 
-const DEFAULT_LOCAL_NODE_USD_BALANCE = '24.998';
+const DEFAULT_LOCAL_NODE_USD_BALANCE = String(
+  BRIDGE_MAINNET_ETH_BALANCE_AFTER_HST,
+);
 
 describe('Bridge functionality', function (this: Suite) {
   it('should show that more funds are needed to execute the Bridge', async function () {

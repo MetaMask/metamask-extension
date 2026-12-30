@@ -29,6 +29,7 @@ import { trackDappNetworkRequest } from '../../../../helpers/utils/network-manag
 import ZENDESK_URLS from '../../../../helpers/constants/zendesk-url';
 import { stripProtocol, toPunycodeURL } from '../../utils/confirm';
 import { CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP } from '../../../../../shared/constants/network';
+import { stripBidiControlCharacters } from '../../../../../shared/lib/string-utils';
 import { RowAlertKey } from '../../../../components/app/confirm/info/row/constants';
 import { AddEthereumChainContext } from './types';
 
@@ -69,17 +70,28 @@ export const AddEthereumChain = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const sanitizedChainName = stripBidiControlCharacters(
+    requestData.chainName ?? '',
+  );
+  const sanitizedNetworkConfigName = networkConfig?.name
+    ? stripBidiControlCharacters(networkConfig.name)
+    : undefined;
+
+  // Choose Add vs Update from networkConfig, not the sanitized name, so an
+  // existing network whose name sanitizes to empty still shows Update.
   const title = networkConfig
-    ? t('updateNetworkConfirmationTitle', [networkConfig.name])
-    : t('addNetworkConfirmationTitle', [requestData.chainName]);
+    ? t('updateNetworkConfirmationTitle', [
+        sanitizedNetworkConfigName || sanitizedChainName,
+      ])
+    : t('addNetworkConfirmationTitle', [sanitizedChainName]);
 
   const networkImageUrl =
     CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP[requestData.chainId];
 
   return (
     <>
-      <Box className="text-center mb-4 mt-8">
-        <Text variant={TextVariant.HeadingLg} className="text-balance mb-2">
+      <Box className="mb-4 mt-8 text-center">
+        <Text variant={TextVariant.HeadingLg} className="mb-2 text-balance">
           {title}
         </Text>
         <Text className="text-alternative">{t('addNetworkDescription')}</Text>
@@ -90,7 +102,7 @@ export const AddEthereumChain = () => {
           label={t('requestFrom')}
           color={TextColor.textAlternative}
         >
-          <Box className="flex gap-1 items-center">
+          <Box className="flex items-center gap-1">
             <AvatarFavicon
               size={AvatarFaviconSize.Sm}
               src={subjectMetadata[origin]?.iconUrl}
@@ -112,9 +124,9 @@ export const AddEthereumChain = () => {
             <AvatarNetwork
               size={AvatarNetworkSize.Xs}
               src={networkImageUrl}
-              name={requestData.chainName}
+              name={sanitizedChainName}
             />
-            <Text>{requestData.chainName}</Text>
+            <Text>{sanitizedChainName}</Text>
           </Box>
         </ConfirmInfoAlertRow>
 

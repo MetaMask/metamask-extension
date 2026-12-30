@@ -28,7 +28,7 @@ const renderWithStore = (component: React.ReactElement) =>
   );
 
 const mockUseMoneyAccountAvailability = jest.fn();
-const mockUseMoneyAccountBalance = jest.fn();
+const mockUseMoneyDepositApy = jest.fn();
 const mockUseMoneyDepositTokens = jest.fn();
 const mockUseMoneyAddDepositToken = jest.fn();
 const mockInitiateDeposit = jest.fn();
@@ -75,8 +75,8 @@ jest.mock('../../hooks/money/use-money-account-availability', () => ({
   useMoneyAccountAvailability: () => mockUseMoneyAccountAvailability(),
 }));
 
-jest.mock('../../hooks/money/useMoneyAccountBalance', () => ({
-  useMoneyAccountBalance: () => mockUseMoneyAccountBalance(),
+jest.mock('../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: () => mockUseMoneyDepositApy(),
 }));
 
 jest.mock('../../hooks/money/use-money-deposit-tokens', () => ({
@@ -111,7 +111,7 @@ describe('MoneyEarnPage', () => {
       },
       isLoading: false,
     });
-    mockUseMoneyAccountBalance.mockReturnValue({
+    mockUseMoneyDepositApy.mockReturnValue({
       apyDecimal: 0.04,
     });
     mockUseMoneyDepositTokens.mockReturnValue({

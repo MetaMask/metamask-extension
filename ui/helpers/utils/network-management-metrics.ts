@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention -- property keys match the shared Mobile event schema */
 import { useEffect, useRef } from 'react';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { useAnalytics } from '../../hooks/useAnalytics';
 import {
   MetaMetricsEventCategory,

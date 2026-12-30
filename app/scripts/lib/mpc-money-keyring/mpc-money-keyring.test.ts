@@ -1,4 +1,4 @@
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { MpcMoneyKeyring } from './mpc-money-keyring';
 
 const STATIC_ADDRESS = '0xabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd';

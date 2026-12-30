@@ -5,9 +5,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Kagua Msimbo wa QR"
   },
-  "about": {
-    "message": "Kuhusu"
-  },
   "accessingYourCamera": {
     "message": "Kufikia kamera yako..."
   },
@@ -74,9 +71,6 @@
   },
   "autoLockTimeLimit": {
     "message": "Kihesabu Muda wa Kuondoka Kwenye Akaunti Kiotomatiki (dakika)"
-  },
-  "average": {
-    "message": "Wastani"
   },
   "back": {
     "message": "Nyuma"

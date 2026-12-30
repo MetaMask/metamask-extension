@@ -7,7 +7,7 @@ import type {
   AuthenticationControllerStateChangeEvent,
 } from '@metamask/profile-sync-controller/auth';
 import type { DefaultActions, DefaultEvents } from '@metamask/wallet';
-import type { Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { Browser } from 'webextension-polyfill';
 import type { TransactionMetricsRequest } from '../../../shared/types/metametrics';
 import type {

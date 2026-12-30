@@ -13,6 +13,7 @@ import {
   isMoneyTokenListItemCtaEnabled,
   isMoneyEarnBannerEnabled,
   isMoneyAssetOverviewBalanceCtaEnabled,
+  isProSubscriptionEnabled,
 } from '../../../shared/lib/money/feature-flags';
 import {
   getMoneyAccountPremiumVaultConfig,
@@ -27,6 +28,10 @@ export type MoneyVaultApyRemoteConfig = {
   vaultApyFallback: number | undefined;
   /** When configured, always shown instead of the live APY. */
   vaultApyOverride: number | undefined;
+  /** Used when the live premium APY is unavailable (outage or pre-position). */
+  premiumVaultApyFallback: number | undefined;
+  /** When configured, always shown instead of the live premium APY. */
+  premiumVaultApyOverride: number | undefined;
 };
 
 export const FALLBACK_MONEY_DEPOSIT_MIN_BALANCE = 0.01;
@@ -85,6 +90,17 @@ export const selectMoneyHomeScreenCardEnabled = createSelector(
 );
 
 /**
+ * Selects whether the `subscriptionMoneyAccountOrangeEnabled` flag is on.
+ *
+ * @param state - The MetaMask state object.
+ * @returns Whether the Pro subscription flag is enabled.
+ */
+export const selectProSubscriptionEnabled = createSelector(
+  getRemoteFeatureFlags,
+  isProSubscriptionEnabled,
+);
+
+/**
  * Selects whether the realized Earnings section on Money Home is enabled.
  *
  * @param state - The MetaMask state object.
@@ -134,6 +150,12 @@ export const selectMoneyVaultApyRemoteConfig = createSelector(
     return {
       vaultApyFallback: parseNonNegativeFinite(control?.vaultApyFallback),
       vaultApyOverride: parseNonNegativeFinite(control?.vaultApyOverride),
+      premiumVaultApyFallback: parseNonNegativeFinite(
+        control?.premiumVaultApyFallback,
+      ),
+      premiumVaultApyOverride: parseNonNegativeFinite(
+        control?.premiumVaultApyOverride,
+      ),
     };
   },
 );

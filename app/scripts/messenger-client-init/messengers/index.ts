@@ -66,7 +66,10 @@ import {
   getMultichainAccountServiceInitMessenger,
   getSnapAccountServiceMessenger,
 } from './accounts';
-import { getOAuthServiceMessenger } from './seedless-onboarding';
+import {
+  getOAuthServiceMessenger,
+  getSeedlessOnboardingServiceMessenger,
+} from './seedless-onboarding';
 import {
   getSmartTransactionsControllerInitMessenger,
   getSmartTransactionsControllerMessenger,
@@ -425,6 +428,10 @@ export const MESSENGER_FACTORIES = {
   },
   OAuthService: {
     getMessenger: getOAuthServiceMessenger,
+    getInitMessenger: noop,
+  },
+  SeedlessOnboardingService: {
+    getMessenger: getSeedlessOnboardingServiceMessenger,
     getInitMessenger: noop,
   },
   OnboardingController: {

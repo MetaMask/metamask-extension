@@ -1,5 +1,6 @@
 import {
   parseStatusLines,
+  resolveAgainst,
   resolveBuilds,
   type BuildLookup,
   type BuildRef,
@@ -73,5 +74,35 @@ describe('parseStatusLines', () => {
 
   it('returns nothing for no statuses', () => {
     expect(parseStatusLines('')).toStrictEqual({});
+  });
+});
+
+describe('resolveAgainst', () => {
+  it('pairs the head with the base commit when it has a build', async () => {
+    const result = await resolveAgainst('pr', 'm2', lookupOf(['pr', 'm2']));
+    expect(result).toStrictEqual({
+      status: 'measure',
+      head: build('pr'),
+      base: build('m2'),
+      range: ['pr'],
+    });
+  });
+
+  it('does not use an older build when the base has none', async () => {
+    const lookup = jest.fn(lookupOf(['pr', 'm1']));
+
+    expect(await resolveAgainst('pr', 'm2', lookup)).toStrictEqual({
+      status: 'no-base',
+      head: build('pr'),
+      checked: 1,
+    });
+    expect(lookup).not.toHaveBeenCalledWith('m1');
+  });
+
+  it('reports a head with no build', async () => {
+    expect(await resolveAgainst('pr', 'm1', lookupOf(['m1']))).toStrictEqual({
+      status: 'no-build',
+      headSha: 'pr',
+    });
   });
 });

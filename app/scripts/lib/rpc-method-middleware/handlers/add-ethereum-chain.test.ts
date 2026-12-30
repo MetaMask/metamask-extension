@@ -3,7 +3,8 @@ import type {
   NetworkConfiguration,
   UpdateNetworkFields,
 } from '@metamask/network-controller';
-import type { Hex, PendingJsonRpcResponse } from '@metamask/utils';
+import type { PendingJsonRpcResponse } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { rpcErrors } from '@metamask/rpc-errors';
 import {
   CHAIN_IDS,

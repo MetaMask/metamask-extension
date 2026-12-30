@@ -2,7 +2,8 @@ import { JSXElement, GenericSnapElement } from '@metamask/snaps-sdk/jsx';
 import { hasChildren } from '@metamask/snaps-utils';
 import { memoize } from 'lodash';
 import { sha256 } from '@noble/hashes/sha256';
-import { NonEmptyArray, bytesToHex, remove0x } from '@metamask/utils';
+import { NonEmptyArray } from '@metamask/type-utils';
+import { bytesToHex, remove0x } from '@metamask/byte-utils';
 import { unescape as unescapeEntities } from 'he';
 import { ChangeEvent as ReactChangeEvent } from 'react';
 import {

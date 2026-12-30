@@ -13,12 +13,16 @@ import {
   AccountWalletId,
   AccountWalletType,
 } from '@metamask/account-api';
+import { upperFirst } from 'lodash';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { parseCaipAccountId } from '@metamask/utils';
 import {
   Box,
   BoxBackgroundColor,
+  Button,
+  ButtonSize,
+  ButtonVariant,
   Checkbox,
   FontWeight,
   Icon,
@@ -37,6 +41,7 @@ import {
   MultichainAccountsState,
 } from '../../../selectors/multichain-accounts/account-tree.types';
 import {
+  forgetDevice,
   removeAccount,
   setAccountGroupHidden,
   setAccountGroupPinned,
@@ -191,6 +196,11 @@ function isPinnedInList(
   );
 }
 
+type WalletToRemove = {
+  walletId: string;
+  hardwareDevice: HardwareDeviceNames;
+};
+
 type ListItem =
   | {
       type: 'header';
@@ -200,6 +210,8 @@ type ListItem =
       sectionKey?: string;
       isCollapsible?: boolean;
       isExpanded?: boolean;
+      // Set on the header of a hardware wallet that can be removed.
+      removableWallet?: WalletToRemove;
     }
   | {
       type: 'account';
@@ -276,6 +288,10 @@ export const MultichainAccountList = ({
     // once the removal succeeds.
     wallet?: WalletData;
   } | null>(null);
+
+  const [walletToRemove, setWalletToRemove] = useState<WalletToRemove | null>(
+    null,
+  );
 
   // Optimistic visibility so a hide/reveal shows on the cell before Redux
   // catches up.
@@ -366,6 +382,36 @@ export const MultichainAccountList = ({
       MetaMetricsAccountRemovedLocation.ManageAccounts,
     );
   }, [accountToDelete, dispatch, trackAccountRemoved]);
+
+  const handleWalletRemoveConfirmModalClose = useCallback(() => {
+    setWalletToRemove(null);
+  }, []);
+
+  const handleWalletRemoveConfirm = useCallback(async () => {
+    setWalletToRemove(null);
+    if (!walletToRemove) {
+      return;
+    }
+    const { hardwareDevice } = walletToRemove;
+
+    try {
+      // Same path as "Forget this device" on the connect hardware page.
+      await dispatch(forgetDevice(hardwareDevice));
+    } catch (error) {
+      // The wallet is still there, so there is no removal to track.
+      captureException(error);
+      return;
+    }
+    trackEvent(
+      createEventBuilder(MetaMetricsEventName.HardwareWalletForgotten)
+        .addProperties({
+          // TODO: Fix in https://github.com/MetaMask/metamask-extension/issues/31860
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          device_type: upperFirst(hardwareDevice),
+        })
+        .build(),
+    ).catch(() => undefined);
+  }, [walletToRemove, dispatch, trackEvent, createEventBuilder]);
 
   const handleVisibilityToggle = useCallback(
     async (accountGroupId: AccountGroupId, currentlyHidden: boolean) => {
@@ -782,6 +828,11 @@ export const MultichainAccountList = ({
             sectionKey: walletSectionKey,
             isCollapsible: true,
             isExpanded: isWalletExpanded,
+            // Every hardware wallet can be removed as a whole from edit mode.
+            removableWallet:
+              isEditMode && hardwareDevice
+                ? { walletId, hardwareDevice }
+                : undefined,
           });
           if (isWalletExpanded) {
             result.push(...accounts);
@@ -819,7 +870,7 @@ export const MultichainAccountList = ({
           if (item.type === 'header') {
             if (item.isCollapsible && item.sectionKey) {
               const isExpanded = item.isExpanded ?? true;
-              return (
+              const header = (
                 <Box
                   asChild
                   backgroundColor={BoxBackgroundColor.BackgroundDefault}
@@ -847,6 +898,39 @@ export const MultichainAccountList = ({
                       color={IconColor.IconAlternative}
                     />
                   </button>
+                </Box>
+              );
+
+              const { removableWallet } = item;
+              if (!removableWallet) {
+                return header;
+              }
+
+              // The remove button sits beside the toggle, not inside it, as
+              // buttons cannot be nested.
+              return (
+                <Box
+                  backgroundColor={BoxBackgroundColor.BackgroundDefault}
+                  className="flex w-full items-center pr-4"
+                >
+                  <Box className="min-w-0 flex-1">{header}</Box>
+                  <Button
+                    variant={ButtonVariant.Tertiary}
+                    size={ButtonSize.Sm}
+                    isDanger
+                    startIconName={IconName.RemoveMinus}
+                    onClick={() => setWalletToRemove(removableWallet)}
+                    // Names the wallet, as every hardware wallet header has
+                    // a button that otherwise reads as just "Remove".
+                    aria-label={
+                      item.text
+                        ? t('removeWalletAriaLabel', [item.text])
+                        : undefined
+                    }
+                    data-testid="multichain-account-tree-wallet-remove-button"
+                  >
+                    {t('remove')}
+                  </Button>
                 </Box>
               );
             }
@@ -896,6 +980,15 @@ export const MultichainAccountList = ({
           accountName={accountToDelete.accountName}
           onClose={handleAccountDeleteConfirmModalClose}
           onConfirm={handleAccountDeleteConfirm}
+        />
+      )}
+      {walletToRemove && (
+        <AccountDeleteConfirmModal
+          isOpen
+          title={t('removeWalletConfirmTitle')}
+          description={t('removeWalletConfirmDescription')}
+          onClose={handleWalletRemoveConfirmModalClose}
+          onConfirm={handleWalletRemoveConfirm}
         />
       )}
     </>

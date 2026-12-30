@@ -20,7 +20,7 @@ module.exports = {
     '<rootDir>/test/unit-global/**/*.test.(js|ts|tsx)',
   ],
   coverageDirectory: './coverage/unit',
-  coveragePathIgnorePatterns: ['.stories.*', '.snap$'],
+  coveragePathIgnorePatterns: ['.snap$'],
   coverageReporters: ['html', 'json'],
   moduleNameMapper: {
     // Mock lightweight-charts since it requires browser/canvas APIs not available in Jest

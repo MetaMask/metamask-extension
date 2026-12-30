@@ -203,7 +203,12 @@ export const AdvancedChartSection = ({
     price: linePrice,
     // Range change at rest and on hover, so the header matches the line.
     percentChange: computePercentChange(linePrice, lineRangeStart),
-    timestamp: hovered?.date ?? realtimeTimestamp,
+    // The realtime bar's `time` is the candle's open time (the stream is keyed
+    // by the candle interval), not when the price was observed. At rest show
+    // the current time, like the legacy line chart did, so the header never
+    // shows midnight UTC for a 1d candle or goes blank before the first bar.
+    // eslint-disable-next-line react-hooks/purity -- Wall-clock time is the intent; it refreshes on the realtime price re-renders, as in the legacy chart.
+    timestamp: hovered?.date ?? Date.now(),
     // Line mode keeps rendering the formatted date, not a static label.
     periodLabel: undefined as string | undefined,
     // The price does not come from the historical series, so a range change

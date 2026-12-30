@@ -5,6 +5,7 @@ import configureStore from '../../../../store/store';
 import { renderWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../../test/lib/i18n-helpers';
 import { useHistoricalPrices } from '../../hooks/useHistoricalPrices';
+import { getDynamicShortDate } from '../../util';
 import {
   AdvancedChartSection,
   type AdvancedChartSectionProps,
@@ -344,6 +345,66 @@ describe('AdvancedChartSection', () => {
 
       // Hovered at 42 against an opening price of 100.
       expect(screen.getByText('-58.00%')).toBeInTheDocument();
+    });
+  });
+
+  describe('line mode header timestamp', () => {
+    const NOW = Date.parse('2026-12-03T13:07:00.000Z');
+    const CANDLE_OPEN_TIME = Date.parse('2026-12-03T00:00:00.000Z');
+    const HOVERED_TIME = 1_700_000_000_000;
+
+    beforeEach(() => {
+      jest.useFakeTimers({ now: NOW });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('shows the current time at rest instead of the realtime candle open time', () => {
+      setupData({
+        realtimePrice: 150,
+        realtimeTimestamp: CANDLE_OPEN_TIME,
+      });
+      render();
+
+      expect(screen.getByText(getDynamicShortDate(NOW))).toBeInTheDocument();
+      expect(
+        screen.queryByText(getDynamicShortDate(CANDLE_OPEN_TIME)),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows the current time at rest before any realtime bar arrives', () => {
+      setupData({ realtimePrice: undefined, realtimeTimestamp: undefined });
+      render();
+
+      expect(screen.getByText(getDynamicShortDate(NOW))).toBeInTheDocument();
+    });
+
+    it('shows the hovered point time while hovering and the current time after', () => {
+      setupData({
+        realtimePrice: 150,
+        realtimeTimestamp: CANDLE_OPEN_TIME,
+      });
+      render();
+
+      act(() => {
+        screen.getByTestId('simulate-hover').click();
+      });
+      expect(
+        screen.getByText(getDynamicShortDate(HOVERED_TIME)),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(getDynamicShortDate(NOW)),
+      ).not.toBeInTheDocument();
+
+      act(() => {
+        screen.getByTestId('simulate-unhover').click();
+      });
+      expect(screen.getByText(getDynamicShortDate(NOW))).toBeInTheDocument();
+      expect(
+        screen.queryByText(getDynamicShortDate(HOVERED_TIME)),
+      ).not.toBeInTheDocument();
     });
   });
 

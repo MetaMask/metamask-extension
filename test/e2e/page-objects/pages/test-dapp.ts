@@ -33,6 +33,11 @@ export enum SignatureType {
  * @see node_modules/@metamask/test-dapp/dist/index.html
  */
 class TestDapp {
+  private readonly activeProviderName = {
+    css: '#activeProviderName',
+    text: 'MetaMask',
+  };
+
   private readonly addNetworkButton = '#addEthereumChain';
 
   private readonly addTokensToWalletButton = {
@@ -43,6 +48,8 @@ class TestDapp {
   private readonly approveTokensButton = '#approveTokens';
 
   private readonly approveTokensButtonWithoutGas = '#approveTokensWithoutGas';
+
+  private readonly chainIdHexValue = { css: '#chainId', text: '0x' };
 
   private readonly connectAccountButton = '#connectButton';
 
@@ -66,6 +73,8 @@ class TestDapp {
   private readonly driver: Driver;
 
   private readonly eip5792SendCallsError = '#eip5792SendCallsError';
+
+  private readonly eip6963ProvidersSection = '#eip6963:not([hidden])';
 
   private readonly eip747ContractAddressInput = '#eip747ContractAddress';
 
@@ -584,6 +593,14 @@ class TestDapp {
       throw e;
     }
     console.log('Test Dapp page is loaded');
+  }
+
+  async checkProviderIsAttached(): Promise<void> {
+    console.log('Wait for MetaMask provider to be attached to the test dapp');
+    await this.driver.waitForSelector(this.eip6963ProvidersSection);
+    await this.driver.waitForSelector(this.chainIdHexValue);
+    await this.driver.waitForSelector(this.activeProviderName);
+    await this.driver.waitForElementToStopMoving(this.connectAccountButton);
   }
 
   /**

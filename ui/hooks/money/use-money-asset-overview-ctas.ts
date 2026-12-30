@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import BigNumber from 'bignumber.js';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { captureException } from '../../../shared/lib/sentry';
 import type { TokenWithFiatAmount } from '../../components/app/assets/types';
 import { moneyFormatUsd } from '../../helpers/money/format';
@@ -30,7 +30,7 @@ import {
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
 import { useMoneyAnalytics } from './useMoneyAnalytics';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
+import { useMoneyDepositApy } from './useMoneyDepositApy';
 
 export const MONEY_EARN_BANNER_CTA_LABEL_KEY = 'moneyEarnBannerCta';
 export const MONEY_START_EARNING_LABEL_KEY = 'moneyStartEarning';
@@ -62,7 +62,7 @@ function useMoneyAssetOverviewCta(
   const isEligible =
     isFlagEnabled && hasMoneyAccount && fiatAmountUsd !== undefined;
 
-  const vaultApy = useMoneyVaultApy({ enabled: isEligible });
+  const vaultApy = useMoneyDepositApy({ enabled: isEligible });
   const {
     initiateDeposit,
     isDisabled: isDepositDisabled,
