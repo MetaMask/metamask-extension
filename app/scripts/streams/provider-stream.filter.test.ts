@@ -70,6 +70,10 @@ jest.mock('@metamask/post-message-stream', () => ({
 
 jest.mock('extension-port-stream', () => ({
   ExtensionPortStream: class {
+    setMaxListeners(_n: number) {
+      // empty on purpose
+    }
+
     once(_event: string, _fn: () => void) {
       // empty on purpose
     }
