@@ -121,12 +121,14 @@ export const setupExtensionStreams = () => {
   METAMASK_EXTENSION_CONNECT_SENT = true;
   extensionPort = browser.runtime.connect({ name: CONTENT_SCRIPT });
   extensionStream = new ExtensionPortStream(extensionPort, { chunkSize: 0 });
+  extensionStream.setMaxListeners(25);
   extensionStream.on('data', extensionStreamMessageListener);
 
   // create and connect channel muxers
   // so we can handle the channels individually
   extensionMux = new ObjectMultiplex();
   extensionMux.setMaxListeners(25);
+  extensionMux.ignoreStream('background-liveness');
   extensionMux.ignoreStream(LEGACY_PUBLIC_CONFIG); // TODO:LegacyProvider: Delete
 
   /**
@@ -180,6 +182,7 @@ export const setupExtensionStreams = () => {
 /** Destroys all of the extension streams */
 const destroyExtensionStreams = () => {
   pageChannel.removeAllListeners();
+  caipChannel.removeAllListeners();
 
   extensionMux.removeAllListeners();
   extensionMux.destroy();
@@ -270,6 +273,7 @@ function setupLegacyExtensionStreams(): void {
   legacyExtMux.ignoreStream(LEGACY_PROVIDER);
   legacyExtMux.ignoreStream(PHISHING_SAFELIST);
   legacyExtMux.ignoreStream(PHISHING_STREAM);
+  legacyExtMux.ignoreStream('background-liveness');
 }
 
 /**
