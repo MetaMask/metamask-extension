@@ -14,6 +14,8 @@ import {
 import { mockAccountState } from '../perps/mocks';
 import HyperliquidConnectionBar from './hyperliquid-connection-bar';
 
+const COLLAPSED_STORAGE_KEY = 'metamask-hyperliquid-connection-bar-collapsed';
+
 const mockTrack = jest.fn();
 const mockTriggerDeposit = jest.fn();
 const mockUsePerpsDepositConfirmation = jest.fn((_options?: unknown) => ({
@@ -38,6 +40,23 @@ jest.mock('../perps/hooks/usePerpsDepositConfirmation', () => ({
     mockUsePerpsDepositConfirmation(options),
 }));
 
+const mockUsePerpsWithdrawNavigation = jest.fn();
+
+jest.mock('../perps/hooks/usePerpsWithdrawNavigation', () => {
+  const actual = jest.requireActual(
+    '../perps/hooks/usePerpsWithdrawNavigation',
+  );
+  return {
+    ...actual,
+    usePerpsWithdrawNavigation: (options?: unknown) => {
+      mockUsePerpsWithdrawNavigation(options);
+      return actual.usePerpsWithdrawNavigation(options);
+    },
+  };
+});
+
+const GO_TO_AFTER_SUBMIT = '/perps-home?source=hyperliquid_connection_bar';
+
 const LocationProbe = () => {
   const { pathname } = useLocation();
   return <div data-testid="location">{pathname}</div>;
@@ -59,6 +78,7 @@ const renderBar = () => {
 describe('HyperliquidConnectionBar', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.removeItem(COLLAPSED_STORAGE_KEY);
   });
 
   it('shows the header and the Perps balance with both actions', () => {
@@ -68,6 +88,9 @@ describe('HyperliquidConnectionBar', () => {
       'Hyperliquid balance',
     );
     expect(
+      getByTestId('perps-compact-balance-actions-total'),
+    ).toBeInTheDocument();
+    expect(
       getByTestId('perps-compact-balance-actions-available'),
     ).toBeInTheDocument();
     expect(getByTestId('perps-balance-actions-withdraw')).toBeInTheDocument();
@@ -75,11 +98,12 @@ describe('HyperliquidConnectionBar', () => {
   });
 
   describe('Add funds', () => {
-    it('starts the deposit with the Hyperliquid entry point', () => {
+    it('starts the deposit with the Hyperliquid entry point and lands on Perps home after submit', () => {
       const { getByTestId } = renderBar();
 
       expect(mockUsePerpsDepositConfirmation).toHaveBeenCalledWith({
         entryPoint: HYPERLIQUID_DEPOSIT_PROMPT,
+        goToAfterSubmit: GO_TO_AFTER_SUBMIT,
       });
 
       fireEvent.click(getByTestId('perps-balance-actions-add-funds'));
@@ -103,6 +127,13 @@ describe('HyperliquidConnectionBar', () => {
   });
 
   describe('Withdraw', () => {
+    it('lands on Perps home after submit', () => {
+      renderBar();
+
+      expect(mockUsePerpsWithdrawNavigation).toHaveBeenCalledWith({
+        goToAfterSubmit: GO_TO_AFTER_SUBMIT,
+      });
+    });
     it('navigates to the Perps withdraw route', async () => {
       const { getByTestId } = renderBar();
 
@@ -157,6 +188,59 @@ describe('HyperliquidConnectionBar', () => {
 
       expect(toggle).toHaveAttribute('aria-expanded', 'true');
       expect(content).toHaveAttribute('data-expanded', 'true');
+    });
+
+    it('remembers the bar state', () => {
+      const first = renderBar();
+
+      fireEvent.click(first.getByTestId('hyperliquid-connection-bar-toggle'));
+      first.unmount();
+
+      const second = renderBar();
+
+      expect(
+        second.getByTestId('hyperliquid-connection-bar-toggle'),
+      ).toHaveAttribute('aria-expanded', 'false');
+      expect(
+        second.getByTestId('hyperliquid-connection-bar-content'),
+      ).toHaveAttribute('data-expanded', 'false');
+    });
+
+    it('opens collapsed from the first render when it was left collapsed', () => {
+      localStorage.setItem(COLLAPSED_STORAGE_KEY, 'true');
+
+      const { getByTestId } = renderBar();
+
+      // Collapsed on mount, not collapsed by an effect after it, so the
+      // entrance animation is not followed by a collapse transition.
+      expect(getByTestId('hyperliquid-connection-bar-content')).toHaveAttribute(
+        'data-expanded',
+        'false',
+      );
+    });
+
+    it('still works when storage is unavailable', () => {
+      const getItem = jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation(() => {
+          throw new Error('denied');
+        });
+      const setItem = jest
+        .spyOn(Storage.prototype, 'setItem')
+        .mockImplementation(() => {
+          throw new Error('denied');
+        });
+
+      const { getByTestId } = renderBar();
+      fireEvent.click(getByTestId('hyperliquid-connection-bar-toggle'));
+
+      expect(getByTestId('hyperliquid-connection-bar-toggle')).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+
+      getItem.mockRestore();
+      setItem.mockRestore();
     });
   });
 });

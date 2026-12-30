@@ -4,7 +4,7 @@ import configureStore from '../../../../../store/store';
 import mockState from '../../../../../../test/data/mock-state.json';
 import { renderWithProvider } from '../../../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../../../test/lib/i18n-helpers';
-import { useMoneyVaultApy } from '../../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyDepositApy } from '../../../../../hooks/money/useMoneyDepositApy';
 import { useMoneyAnalytics } from '../../../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../../../hooks/money/useMoneyAnalytics.mock';
 
@@ -21,8 +21,8 @@ import {
   MoneyAccountToRow,
 } from './money-account-to-row';
 
-jest.mock('../../../../../hooks/money/useMoneyVaultApy', () => ({
-  useMoneyVaultApy: jest.fn(),
+jest.mock('../../../../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: jest.fn(),
 }));
 
 const mockMoneyAnalytics = createMoneyAnalyticsMock();
@@ -30,7 +30,7 @@ jest.mock('../../../../../hooks/money/useMoneyAnalytics', () => ({
   useMoneyAnalytics: jest.fn(),
 }));
 
-const mockUseMoneyVaultApy = jest.mocked(useMoneyVaultApy);
+const mockUseMoneyDepositApy = jest.mocked(useMoneyDepositApy);
 const mockUseMoneyAnalytics = jest.mocked(useMoneyAnalytics);
 
 function renderToRow() {
@@ -43,9 +43,9 @@ describe('MoneyAccountToRow', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     mockUseMoneyAnalytics.mockReturnValue(mockMoneyAnalytics);
-    mockUseMoneyVaultApy.mockReturnValue({
+    mockUseMoneyDepositApy.mockReturnValue({
       apyPercentFormatted: '6.2%',
-    } as ReturnType<typeof useMoneyVaultApy>);
+    } as ReturnType<typeof useMoneyDepositApy>);
   });
 
   it('renders the To label, Money icon, MetaMask Money trigger, bullet, and APY trigger', () => {
@@ -67,9 +67,9 @@ describe('MoneyAccountToRow', () => {
   });
 
   it('omits the bullet and APY trigger when vault APY is unavailable', () => {
-    mockUseMoneyVaultApy.mockReturnValue({
+    mockUseMoneyDepositApy.mockReturnValue({
       apyPercentFormatted: undefined,
-    } as ReturnType<typeof useMoneyVaultApy>);
+    } as ReturnType<typeof useMoneyDepositApy>);
 
     renderToRow();
 

@@ -1,0 +1,159 @@
+name: Sync E2E API Mocks
+
+# Aligns the E2E API mock fixtures with the live response shapes. The
+# endpoints are the definitions in
+# test/e2e/mock-response-data/api-responses/index.ts (see its README.md).
+# This file only wires steps: `yarn test:e2e:sync-api-mocks --report` does the
+# comparison, and .github/scripts/e2e-api-mock-sync.mts decides what to report.
+#
+# pull-request: a same-repo pull request that touches the mocks. Read-only; it
+# never pushes or comments. The job summary lists the drift, and the check
+# fails when a mock this pull request changed differs from the live shape (a
+# new definition or a changed fixture, against the merge base), when a write
+# was refused, or when a sync URL answers with a 4xx. The author runs
+# `yarn test:e2e:sync-api-mocks` and commits the result. Fork pull requests
+# are skipped.
+#
+# weekly: Mondays and workflow_dispatch, on the default branch. Commits all
+# drift to sync/e2e-api-mocks and opens or updates one labeled PR, with the
+# result of `yarn lint:tsc` and the api-responses tests in its description. A
+# branch with commits the bot did not make is not overwritten. The push uses
+# GITHUB_TOKEN, so a maintainer approves the workflow runs on that PR.
+
+on:
+  schedule:
+    # Mondays at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - test/e2e/mock-e2e.js
+      - test/e2e/mock-response-data/api-responses/**
+      - test/e2e/mock-response-data/sync-api-mocks*.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  # Pull requests cancel their own earlier run. Scheduled and manual runs share
+  # one group and queue, because both rebuild sync/e2e-api-mocks.
+  group: sync-e2e-api-mocks-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'weekly' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pull-request:
+    name: Align E2E API mocks this pull request changed
+    if: >-
+      ${{
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout and setup environment
+        uses: MetaMask/action-checkout-and-setup@v3
+        with:
+          is-high-risk-environment: false
+          skip-allow-scripts: true
+          # The pull request head, not the merge commit, so the diff is the
+          # branch's fixtures against the live APIs.
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Find the merge base
+        id: base
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { join } = await import('node:path');
+            const { pathToFileURL } = await import('node:url');
+            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-sync.mts');
+            const { findMergeBase } = await import(pathToFileURL(scriptPath).href);
+
+            await findMergeBase({ github, context, core });
+
+      - name: Align fixtures
+        env:
+          MERGE_BASE: ${{ steps.base.outputs.sha }}
+        run: yarn test:e2e:sync-api-mocks --changed-since "$MERGE_BASE" --report sync-report.json
+
+      - name: Report
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { join } = await import('node:path');
+            const { pathToFileURL } = await import('node:url');
+            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-sync.mts');
+            const { reportPullRequest } = await import(pathToFileURL(scriptPath).href);
+
+            await reportPullRequest({ core });
+
+      - name: Upload the fixture diff
+        if: ${{ always() && hashFiles('e2e-api-mock-drift.diff') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-api-mock-drift
+          path: e2e-api-mock-drift.diff
+
+  weekly:
+    name: Align E2E API mocks with live responses
+    if: ${{ github.event_name != 'pull_request' }}
+    environment: default-branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout and setup environment
+        uses: MetaMask/action-checkout-and-setup@v3
+        with:
+          is-high-risk-environment: false
+          skip-allow-scripts: true
+
+      - name: Align fixtures
+        env:
+          CONTENTFUL_ACCESS_SPACE_ID: ${{ secrets.CONTENTFUL_ACCESS_SPACE_ID }}
+          CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+        run: yarn test:e2e:sync-api-mocks --report sync-report.json
+
+      - name: Summarize
+        id: report
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { join } = await import('node:path');
+            const { pathToFileURL } = await import('node:url');
+            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-sync.mts');
+            const { reportWeekly } = await import(pathToFileURL(scriptPath).href);
+
+            await reportWeekly({ core });
+
+      - name: Type-check the aligned fixtures
+        id: tsc
+        if: ${{ !cancelled() && steps.report.outputs.drift == 'true' }}
+        continue-on-error: true
+        run: yarn lint:tsc
+
+      - name: Test the aligned mocks
+        id: unit
+        if: ${{ !cancelled() && steps.report.outputs.drift == 'true' }}
+        continue-on-error: true
+        run: yarn jest test/e2e/mock-response-data/api-responses
+
+      - name: Open or update the review PR
+        if: ${{ !cancelled() && steps.report.outputs.drift == 'true' }}
+        uses: actions/github-script@v9
+        env:
+          TSC_OUTCOME: ${{ steps.tsc.outcome }}
+          UNIT_OUTCOME: ${{ steps.unit.outcome }}
+        with:
+          script: |
+            const { join } = await import('node:path');
+            const { pathToFileURL } = await import('node:url');
+            const scriptPath = join(process.env.GITHUB_WORKSPACE, '.github/scripts/e2e-api-mock-sync.mts');
+            const { openWeeklyPullRequest } = await import(pathToFileURL(scriptPath).href);
+
+            await openWeeklyPullRequest({ github, context, core });

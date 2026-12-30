@@ -10,7 +10,7 @@ import mockState from '../../../../../../test/data/mock-state.json';
 import { useConfirmContext } from '../../../context/confirm';
 import { useMoneyAccountWithdrawableFiat } from '../../../../../hooks/money/useMoneyAccountWithdrawableFiat';
 import { useMoneyAccountLifecycle } from '../../../../../hooks/money/use-money-account-lifecycle';
-import { useMoneyVaultApy } from '../../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyDepositApy } from '../../../../../hooks/money/useMoneyDepositApy';
 import { applyMoneyAccountOverride } from '../../../utils/transaction-pay';
 import { ApyTag } from '../../../components/UI/apy-tag';
 import {
@@ -42,8 +42,8 @@ jest.mock('../../../../../hooks/money/useMoneyAccountWithdrawableFiat', () => ({
 jest.mock('../../../../../hooks/money/use-money-account-lifecycle', () => ({
   useMoneyAccountLifecycle: jest.fn(),
 }));
-jest.mock('../../../../../hooks/money/useMoneyVaultApy', () => ({
-  useMoneyVaultApy: jest.fn(),
+jest.mock('../../../../../hooks/money/useMoneyDepositApy', () => ({
+  useMoneyDepositApy: jest.fn(),
 }));
 jest.mock('../../../utils/transaction-pay', () => ({
   applyMoneyAccountOverride: jest.fn(),
@@ -52,13 +52,13 @@ jest.mock('../../../utils/transaction-pay', () => ({
 const MONEY_ACCOUNT_ADDRESS = '0xc4ff9e84b5754570812d891ade0bad3952bb5946';
 
 function mockVaultApy(apyPercent?: number) {
-  jest.mocked(useMoneyVaultApy).mockReturnValue({
+  jest.mocked(useMoneyDepositApy).mockReturnValue({
     apyDecimal: apyPercent === undefined ? undefined : apyPercent / 100,
     apyPercent,
     apyPercentFormatted:
       apyPercent === undefined ? undefined : `${apyPercent}%`,
     isApyLoading: false,
-  } as ReturnType<typeof useMoneyVaultApy>);
+  } as ReturnType<typeof useMoneyDepositApy>);
 }
 
 function mockSelectors({
@@ -303,7 +303,7 @@ describe('usePayWithMoneyAccountSection', () => {
     it('skips the vault APY request outside perps withdraw', () => {
       renderHook(() => usePayWithMoneyAccountSection({ onClose }));
 
-      expect(useMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+      expect(useMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
     });
 
     it('shows the vault APY tag on perps withdraw when the rate is known', () => {
@@ -319,7 +319,7 @@ describe('usePayWithMoneyAccountSection', () => {
         usePayWithMoneyAccountSection({ onClose }),
       );
 
-      expect(useMoneyVaultApy).toHaveBeenCalledWith({ enabled: true });
+      expect(useMoneyDepositApy).toHaveBeenCalledWith({ enabled: true });
       const tag = result.current?.rows[0].tagRenderers?.[0]?.();
       expect(isValidElement(tag) ? tag.type : undefined).toBe(ApyTag);
       expect(isValidElement(tag) ? tag.props : undefined).toStrictEqual({
@@ -362,7 +362,7 @@ describe('usePayWithMoneyAccountSection', () => {
           usePayWithMoneyAccountSection({ onClose }),
         );
 
-        expect(useMoneyVaultApy).toHaveBeenCalledWith({ enabled: false });
+        expect(useMoneyDepositApy).toHaveBeenCalledWith({ enabled: false });
         const tags =
           result.current?.rows[0].tagRenderers?.map((render) => render()) ?? [];
         expect(

@@ -353,6 +353,30 @@ describe('usePerpsEventTracking', () => {
       expect(properties[PERPS_EVENT_PROPERTY.UTM_CAMPAIGN]).toBe('q3_launch');
     });
 
+    it('reports an extension-only source from the hash instead of the screen default', () => {
+      // Landing on Perps home from the Hyperliquid Connection Bar: the screen
+      // defaults its source to `bottom_nav_bar` from the pathname, but the
+      // destination hash carries the real entry point.
+      window.location.hash = '#/perps-home?source=hyperliquid_connection_bar';
+
+      renderHook(() =>
+        usePerpsEventTracking({
+          eventName: MetaMetricsEventName.PerpsScreenViewed,
+          conditions: true,
+          properties: {
+            [PERPS_EVENT_PROPERTY.SCREEN_TYPE]: 'wallet_home_perps_tab',
+            [PERPS_EVENT_PROPERTY.SOURCE]: 'bottom_nav_bar',
+          },
+        }),
+      );
+
+      expect(mockTrackEvent).toHaveBeenCalledTimes(1);
+      const { properties } = mockTrackEvent.mock.calls[0][0];
+      expect(properties[PERPS_EVENT_PROPERTY.SOURCE]).toBe(
+        'hyperliquid_connection_bar',
+      );
+    });
+
     // Regression (real navigation race): the provider mounts, THEN the
     // utm-bearing search applies on the same commit the fire-once screen view
     // becomes eligible (markets warm from cache -> conditions immediately true).

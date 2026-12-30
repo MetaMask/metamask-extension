@@ -1,0 +1,97 @@
+name: Test performance on PR comment
+
+# Measures a pull request's startup performance when someone with write access
+# comments `@metamaskbot test-performance` on it. It compares the PR head's
+# build with the build of the main commit that build contains, using the same
+# paired jobs and thresholds as the main performance detector, and writes the
+# result on the PR in a new comment at the bottom, collapsing the earlier ones.
+# It is not a merge gate and never posts to Slack. It never checks out PR
+# source, but the PR's built extension does run in a browser on the runner, so
+# only a commenter with write access, on a branch of this repository, can
+# start it. See .github/scripts/main-detector/README.md.
+
+on:
+  issue_comment: # zizmor: ignore[dangerous-triggers] Never checks out PR source; only a writer on a same-repo branch can run its built zips in a browser (see header).
+    types: [created]
+
+run-name: ${{ format('PR test-performance (#{0})', github.event.issue.number) }}
+
+permissions: {}
+
+jobs:
+  gate:
+    # Only a pull request comment that starts with the command, from someone
+    # in the organization, gets a runner. The script checks write access.
+    if: >-
+      ${{
+        github.event.issue.pull_request &&
+        startsWith(github.event.comment.body, '@metamaskbot test-performance') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      }}
+    # One gate at a time per pull request, so a second request sees the first
+    # one's "running" comment and is treated as a repeat.
+    concurrency:
+      group: test-performance-gate-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Reads the head build's run, to find the commit its merge was made on.
+      actions: read
+      pull-requests: write
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+      head_sha: ${{ steps.gate.outputs.head_sha }}
+      base_sha: ${{ steps.gate.outputs.base_sha }}
+    steps:
+      - name: Checkout the scripts
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            .github
+            .nvmrc
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check the request and find the commits
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          ACTOR: ${{ github.event.comment.user.login }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node .github/scripts/main-detector/pr-gate-cli.mts \
+            --pr "$PR_NUMBER" --comment-id "$COMMENT_ID" --actor "$ACTOR" \
+            --run-url "$RUN_URL" --github-output "$GITHUB_OUTPUT"
+
+  test-performance:
+    needs: gate
+    if: ${{ needs.gate.outputs.run == 'true' }}
+    # One run per pull request head at a time; different heads run in parallel.
+    concurrency:
+      group: test-performance-${{ github.event.issue.number }}-${{ needs.gate.outputs.head_sha }}
+      cancel-in-progress: false
+    # The called workflow's jobs may ask for no more than this. id-token is
+    # there only because its Slack job declares it; a pull request run never
+    # requests a token.
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+      pull-requests: write
+      id-token: write
+    uses: ./.github/workflows/main-detector.yml
+    with:
+      head_sha: ${{ needs.gate.outputs.head_sha }}
+      base_sha: ${{ needs.gate.outputs.base_sha }}
+      pr_number: ${{ github.event.issue.number }}
+    secrets:
+      INFURA_PROJECT_ID: ${{ secrets.INFURA_PROJECT_ID }}

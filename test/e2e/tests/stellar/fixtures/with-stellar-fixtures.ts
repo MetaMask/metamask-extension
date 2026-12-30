@@ -2,7 +2,9 @@ import { MockedEndpoint, Mockttp } from 'mockttp';
 import FixtureBuilderV2 from '../../../fixtures/fixture-builder-v2';
 import { withFixtures } from '../../../helpers';
 import { DEFAULT_STELLAR_ADDRESS } from '../../../constants';
+import { Driver } from '../../../webdriver/driver';
 import {
+  HORIZON_ACCOUNT_TRANSACTIONS_RE,
   mockStellarApis,
   type MockStellarApisOptions,
   type StellarAccountTransactionFixture,
@@ -94,5 +96,40 @@ export async function withStellarFixtures(
       },
     },
     testSuite,
+  );
+}
+
+/**
+ * Waits until the Stellar snap has requested the Horizon transaction history
+ * for an account. The snap syncs on unlock or on its 30s cronjob, so the
+ * timeout covers one cron period plus margin.
+ *
+ * @param driver - E2E driver.
+ * @param mockedEndpoints - Mocked endpoints returned by `withStellarFixtures`.
+ * @param address - Stellar account address to wait for.
+ */
+export async function waitForStellarTransactionsSync(
+  driver: Driver,
+  mockedEndpoints: MockedEndpoint[],
+  address: string = DEFAULT_STELLAR_ADDRESS,
+): Promise<void> {
+  console.log('Waiting for the Stellar snap to sync Horizon transactions');
+  await driver.waitUntil(
+    async () => {
+      for (const endpoint of mockedEndpoints) {
+        const requests = await endpoint.getSeenRequests();
+        if (
+          requests.some(
+            (request) =>
+              request.url.match(HORIZON_ACCOUNT_TRANSACTIONS_RE)?.[1] ===
+              address,
+          )
+        ) {
+          return true;
+        }
+      }
+      return false;
+    },
+    { timeout: 45000, interval: 500 },
   );
 }

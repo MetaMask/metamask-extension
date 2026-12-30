@@ -226,6 +226,28 @@ export const MultichainBridgeQuoteCard = ({
   )
     ? networkFees[0]?.asset
     : undefined;
+  const networkFeePercent = Math.round(
+    (Number((isGasless ? includedTxFees : gasFees)?.usd) /
+      Number(activeQuote.quote.dest.usd)) *
+      100,
+  );
+  const showNetworkFeePercent =
+    isEstimatedReturnLow && Number.isFinite(networkFeePercent);
+  let networkFeeExplanation = showNetworkFeePercent
+    ? t('networkFeeExplanationHighFee', [networkFeePercent])
+    : t('networkFeeExplanation');
+  if (isGasless && networkFeeToken) {
+    networkFeeExplanation = showNetworkFeePercent
+      ? t('networkFeeExplanationGaslessHighFee', [
+          networkFeeToken.symbol,
+          nativeTokenSymbol,
+          networkFeePercent,
+        ])
+      : t('networkFeeExplanationGasless', [
+          networkFeeToken.symbol,
+          nativeTokenSymbol,
+        ]);
+  }
 
   return (
     <>
@@ -346,7 +368,7 @@ export const MultichainBridgeQuoteCard = ({
               >
                 {shouldShowGasSponsored
                   ? t('swapGasFeesSponsoredExplanation', [nativeTokenSymbol])
-                  : t('networkFeeExplanation')}
+                  : networkFeeExplanation}
               </Tooltip>
             </Row>
             {shouldShowGasSponsored && (

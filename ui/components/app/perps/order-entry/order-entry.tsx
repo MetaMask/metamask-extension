@@ -158,6 +158,7 @@ export const OrderEntry = ({
     metamaskFeeRate,
     originalMetamaskFeeRate,
     metamaskFeeRateDiscountPercentage,
+    feeResult,
   } = orderFees;
 
   const handlePersistedLeverageChange = useCallback(
@@ -419,6 +420,7 @@ export const OrderEntry = ({
             metamaskFeeRateDiscountPercentage={
               metamaskFeeRateDiscountPercentage
             }
+            feeSource={feeResult?.feeSource}
             metamaskFeeRate={metamaskFeeRate}
             originalMetamaskFeeRate={originalMetamaskFeeRate}
             protocolFeeRate={protocolFeeRate}

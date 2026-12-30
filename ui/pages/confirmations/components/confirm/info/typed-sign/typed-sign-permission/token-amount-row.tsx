@@ -6,7 +6,7 @@ import {
 import { NameType } from '@metamask/name-controller';
 import React from 'react';
 
-import { Hex } from '@metamask/utils';
+import { Hex } from '@metamask/byte-utils';
 import { ConfirmInfoRowTextTokenUnits } from '../../../../../../../components/app/confirm/info/row/text-token-units';
 import { Skeleton } from '../../../../../../../components/component-library/skeleton';
 import Name from '../../../../../../../components/app/name';

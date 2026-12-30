@@ -110,6 +110,8 @@ export function renderWithConfirmContext(
     suppressAutoExit: () => undefined,
     isAmountPending: false,
     setIsAmountPending: () => undefined,
+    setMaxTokenFeeAdjustment: () => undefined,
+    setMaxTokenFeeSettled: () => undefined,
   });
 }
 

@@ -2,8 +2,8 @@ import {
   parseCaipAssetType,
   type CaipAssetType,
   type CaipChainId,
-  type Hex,
 } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { isNativeAddress } from '@metamask/bridge-controller';
 
 import { isNativeCaipAssetId } from '../asset-utils';

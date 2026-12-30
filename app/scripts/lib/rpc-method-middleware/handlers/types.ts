@@ -1,4 +1,4 @@
-import type { NonEmptyArray } from '@metamask/utils';
+import type { NonEmptyArray } from '@metamask/type-utils';
 import type {
   RequestedPermissions,
   GenericPermissionController,

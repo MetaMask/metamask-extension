@@ -1,11 +1,8 @@
-import { hasProperty, hexToBigInt, isObject } from '@metamask/utils';
-import type {
-  CaipChainId,
-  CaipAccountId,
-  Json,
-  Hex,
-  NonEmptyArray,
-} from '@metamask/utils';
+import { hasProperty, isObject } from '@metamask/type-utils';
+import { hexToBigInt } from '@metamask/byte-utils';
+import type { CaipChainId, CaipAccountId } from '@metamask/utils';
+import type { Json, NonEmptyArray } from '@metamask/type-utils';
+import type { Hex } from '@metamask/byte-utils';
 import { cloneDeep } from 'lodash';
 import type {
   Caveat,

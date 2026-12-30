@@ -29,6 +29,7 @@ import { Hex } from '@metamask/utils';
 import { addHexPrefix } from 'ethereumjs-util';
 import { type GasFeeEstimates } from '@metamask/gas-fee-controller';
 import {
+  getLastShieldSubscription,
   getShieldSubscriptionError,
   getUserSubscriptions,
 } from '../../selectors/subscription';
@@ -597,7 +598,7 @@ export const useHandleSubscription = ({
   const { search } = useLocation();
   const { execute: executeSubscriptionCryptoApprovalTransaction } =
     useSubscriptionCryptoApprovalTransaction(selectedToken);
-  const { lastSubscription } = useUserSubscriptions();
+  const lastShieldSubscription = useSelector(getLastShieldSubscription);
   const {
     captureShieldSubscriptionRequestEvent,
     setShieldSubscriptionMetricsPropsToBackground,
@@ -605,10 +606,10 @@ export const useHandleSubscription = ({
   const modalType: ModalType = useSelector(getModalTypeForShieldEntryModal);
 
   const latestSubscriptionStatus = useMemo(() => {
-    return lastSubscription
+    return lastShieldSubscription
       ? ShieldSubscriptionRequestSubscriptionStateEnum.Renew
       : ShieldSubscriptionRequestSubscriptionStateEnum.New;
-  }, [lastSubscription]);
+  }, [lastShieldSubscription]);
 
   const determineSubscriptionRequestSource =
     useCallback((): ShieldMetricsSourceEnum => {

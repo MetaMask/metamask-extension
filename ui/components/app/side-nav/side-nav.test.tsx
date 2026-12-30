@@ -10,7 +10,7 @@ import {
   PERPS_HOME_PAGE_ROUTE,
 } from '../../../helpers/constants/routes';
 import { ScreenViewedEntryPoint } from '../../../../shared/constants/metametrics';
-import type { MoneyAccountAvailability } from '../../../hooks/money/use-money-account-availability';
+import type { MoneyAccountAvailability } from '../../../../shared/lib/money/availability';
 import { useMoneyAnalytics } from '../../../hooks/money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from '../../../hooks/money/useMoneyAnalytics.mock';
 import { setBackgroundConnection } from '../../../store/background-connection';

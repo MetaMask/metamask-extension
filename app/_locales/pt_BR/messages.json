@@ -26,9 +26,6 @@
   "QRHardwareWalletImporterTitle": {
     "message": "Escanear QR code"
   },
-  "about": {
-    "message": "Sobre"
-  },
   "accessingYourCamera": {
     "message": "Acessando sua câmera..."
   },
@@ -142,9 +139,6 @@
   "autoLockTimeLimit": {
     "message": "Timer com bloqueio automático (minutos)"
   },
-  "average": {
-    "message": "Média"
-  },
   "back": {
     "message": "Voltar"
   },
@@ -176,10 +170,6 @@
   "blockExplorerAssetAction": {
     "message": "Ativo",
     "description": "This is used with viewOnEtherscan and viewInExplorer e.g View Asset in Explorer"
-  },
-  "blockExplorerSwapAction": {
-    "message": "Troca",
-    "description": "This is used with viewOnEtherscan e.g View Swap on Etherscan"
   },
   "blockExplorerUrl": {
     "message": "URL do Block Explorer"
@@ -467,10 +457,6 @@
   },
   "enableAutoDetect": {
     "message": " Ativar detecção automática"
-  },
-  "enableToken": {
-    "message": "ativar $1",
-    "description": "$1 is a token symbol, e.g. ETH"
   },
   "encryptionPublicKeyNotice": {
     "message": "$1 gostaria da sua chave pública de criptografia. Ao consentir, este site conseguirá redigir mensagens criptografadas para você.",
@@ -784,9 +770,6 @@
   "mainnet": {
     "message": "Mainnet do Ethereum"
   },
-  "makeAnotherSwap": {
-    "message": "Criar nova troca"
-  },
   "max": {
     "message": "Máx"
   },
@@ -817,9 +800,6 @@
   },
   "metaMaskConnectStatusParagraphTwo": {
     "message": "O botão de status da conexão mostra se o website que você está visitando está conectado à conta selecionada no momento."
-  },
-  "metamaskSwapsOfflineDescription": {
-    "message": "O MetaMask Swaps está em manutenção. Verifique novamente mais tarde."
   },
   "metamaskVersion": {
     "message": "Versão da MetaMask"
@@ -918,9 +898,6 @@
   },
   "off": {
     "message": "Desativado"
-  },
-  "offlineForMaintenance": {
-    "message": "Offline para manutenção"
   },
   "ok": {
     "message": "OK"
@@ -1192,61 +1169,14 @@
   "swapConfirmWithHwWallet": {
     "message": "Confirme com sua carteira de hardware"
   },
-  "swapContractDataDisabledErrorDescription": {
-    "message": "No aplicativo do Ethereum em seu Ledger, vá para \"Configurações\" e habilite os dados do contrato. Em seguida, tente sua troca novamente."
-  },
-  "swapContractDataDisabledErrorTitle": {
-    "message": "Os dados do contrato não estão habilitados em seu Ledger"
-  },
-  "swapCustom": {
-    "message": "personalizado"
-  },
   "swapDecentralizedExchange": {
     "message": "Exchange descentralizada"
   },
   "swapDirectContract": {
     "message": "Contrato direto"
   },
-  "swapEditLimit": {
-    "message": "Editar limite"
-  },
-  "swapEnableDescription": {
-    "message": "Isso é obrigatório e dá à MetaMask permissão para trocar o seu $1.",
-    "description": "Gives the user info about the required approval transaction for swaps. $1 will be the symbol of a token being approved for swaps."
-  },
-  "swapEnableTokenForSwapping": {
-    "message": "Isso vai $1 para trocas",
-    "description": "$1 is for the 'enableToken' key, e.g. 'enable ETH'"
-  },
-  "swapFailedErrorTitle": {
-    "message": "Falha na troca"
-  },
-  "swapFetchingQuotes": {
-    "message": "Obtendo cotações"
-  },
-  "swapFetchingQuotesErrorDescription": {
-    "message": "Hmmm, ocorreu algum erro. Tente novamente. Ou, se os erros persistirem, entre em contato com o suporte."
-  },
   "swapFetchingQuotesErrorTitle": {
     "message": "Erro ao obter cotações"
-  },
-  "swapIncludesMMFee": {
-    "message": "Inclui uma taxa de $1% da MetaMask.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapMetaMaskFeeDescription": {
-    "message": "Encontramos o melhor preço das principais fontes de liquidez – todas as vezes. Uma taxa de $1% é automaticamente incorporada nessa cotação.",
-    "description": "Provides information about the fee that MetaMask takes for swaps. $1 is a decimal number."
-  },
-  "swapNQuotesWithDot": {
-    "message": "$1 cotações.",
-    "description": "$1 is the number of quotes that the user can select from when opening the list of quotes on the 'view quote' screen"
-  },
-  "swapQuotesExpiredErrorDescription": {
-    "message": "Solicite novas cotações para receber as taxas mais recentes."
-  },
-  "swapQuotesExpiredErrorTitle": {
-    "message": "Cotações expiradas"
   },
   "swapQuotesNotAvailableErrorTitle": {
     "message": "Não há cotações disponíveis"
@@ -1290,9 +1220,6 @@
   "terms": {
     "message": "Termos de Uso"
   },
-  "termsOfService": {
-    "message": "Termos de Serviço"
-  },
   "time": {
     "message": "Hora"
   },
@@ -1319,9 +1246,6 @@
   },
   "transaction": {
     "message": "transação"
-  },
-  "transactionDetailGasHeading": {
-    "message": "Taxa de gás estimada"
   },
   "transactionError": {
     "message": "Erro de transação. Exceção gerada no código do contrato."
@@ -1382,10 +1306,6 @@
   },
   "viewOnBlockExplorer": {
     "message": "Ver no explorador de blocos"
-  },
-  "viewOnCustomBlockExplorer": {
-    "message": "Ver $1 em $2",
-    "description": "$1 is the action type. e.g (Account, Transaction, Swap) and $2 is the Custom Block Explorer URL"
   },
   "viewOnEtherscan": {
     "message": "Ver $1 no Etherscan",

@@ -1,5 +1,6 @@
 import React from 'react';
-import type { CaipChainId, Hex } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   AvatarToken,
   AvatarTokenSize,

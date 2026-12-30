@@ -15,5 +15,7 @@
         "balance": "0x"
       }
     }
-  }
+  },
+  "best_block_number": null,
+  "block": null
 }

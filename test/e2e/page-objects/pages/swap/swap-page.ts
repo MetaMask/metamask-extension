@@ -151,10 +151,20 @@ class SwapPage {
 
   private sourceAssetPickerButton = '[data-testid="bridge-source-button"]';
 
+  private sourceBalance = (balance: string) => ({
+    css: '[data-testid="bridge-source-balance"]',
+    text: balance,
+  });
+
   private submitButton = '[data-testid="bridge-cta-button"]';
 
   private swapButton = {
     css: this.submitButton,
+    text: 'Swap',
+  };
+
+  private swapButtonEnabled = {
+    css: `${this.submitButton}:not([disabled])`,
     text: 'Swap',
   };
 
@@ -453,6 +463,15 @@ class SwapPage {
       css: this.quoteTotalCost(position),
       text: `${TOTAL_COST_LABEL} ${expectedTotalCost}`,
     });
+  }
+
+  /**
+   * Waits for the source field to show the given balance.
+   *
+   * @param balance - Balance as rendered, for example `20 ETH`.
+   */
+  async checkSourceBalance(balance: string): Promise<void> {
+    await this.driver.waitForSelector(this.sourceBalance(balance));
   }
 
   async checkSourceToken(token: string): Promise<void> {
@@ -789,6 +808,13 @@ class SwapPage {
       async () => this.driver.isElementPresentAndVisible(this.swapButton, 500),
       { timeout: 10000, interval: 200, stableFor: 500 },
     );
+  }
+
+  /**
+   * Waits for the Swap button to be enabled, so it is ready to be clicked.
+   */
+  async waitForSwapQuoteEnabled(): Promise<void> {
+    await this.driver.waitForSelector(this.swapButtonEnabled);
   }
 }
 

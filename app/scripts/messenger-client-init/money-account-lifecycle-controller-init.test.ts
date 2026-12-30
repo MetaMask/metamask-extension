@@ -9,6 +9,10 @@ import {
   type MoneyAccountLifecycleControllerHooks,
   type MoneyAccountLifecycleControllerMessenger,
 } from '@metamask/money-account-lifecycle-controller';
+import {
+  MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ID,
+  createMoneyAccountPlusPayerMigrator,
+} from '@metamask/subscription-controller';
 import { MONEY_ENABLE_MONEY_ACCOUNT_FLAG_NAME } from '../../../shared/lib/money/feature-flags';
 import type {
   OnboardingControllerGetStateAction,
@@ -30,6 +34,13 @@ import { MoneyAccountLifecycleControllerInit } from './money-account-lifecycle-c
 import type { MessengerClientInitRequest } from './types';
 
 jest.mock('@metamask/money-account-lifecycle-controller');
+jest.mock('@metamask/subscription-controller', () => ({
+  ...jest.requireActual('@metamask/subscription-controller'),
+  createMoneyAccountPlusPayerMigrator: jest.fn(
+    jest.requireActual('@metamask/subscription-controller')
+      .createMoneyAccountPlusPayerMigrator,
+  ),
+}));
 
 type BaseMessenger = Messenger<
   MockAnyNamespace,
@@ -146,6 +157,23 @@ describe('MoneyAccountLifecycleControllerInit', () => {
 
     expect(result.persistedStateKey).toBeNull();
     expect(result.memStateKey).toBeNull();
+  });
+
+  it('registers the Money Account Plus payer migrator', () => {
+    const { messenger } = buildBaseMessenger();
+
+    const { messengerClient } = MoneyAccountLifecycleControllerInit(
+      getInitRequestMock(messenger),
+    );
+
+    expect(createMoneyAccountPlusPayerMigrator).toHaveBeenCalledWith({
+      messenger: expect.any(Messenger),
+    });
+    expect(
+      jest.mocked(messengerClient.registerBindingMigrator),
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({ id: MONEY_ACCOUNT_PLUS_PAYER_MIGRATOR_ID }),
+    );
   });
 
   it('re-syncs the controller when onboarding or preferences state changes', () => {

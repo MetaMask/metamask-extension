@@ -3,18 +3,13 @@ name: Deploy Platform API Docs
 on:
   workflow_call:
 
-concurrency:
-  group: deploy-platform-api-docs
-  cancel-in-progress: true
-
 jobs:
-  deploy:
-    name: Build and deploy to GitHub Pages
+  build:
+    name: Build docs
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: default-branch
     permissions:
-      id-token: write
       contents: read
     steps:
       - name: Checkout and setup environment
@@ -30,19 +25,32 @@ jobs:
         run: |
           yarn docs:platform-api:build \
             --site-url "https://${REPO_OWNER}.github.io" \
-            --site-base-url "/${REPO_NAME}/platform-api-docs/"
+            --site-base-url "/${REPO_NAME}/platform-api/"
 
-      - name: Get access token
-        id: get-token
-        uses: MetaMask/github-tools/.github/actions/get-token@v1
+      - name: Prepare artifact
+        run: |
+          mkdir -p "${RUNNER_TEMP}/pages"
+          cp -R .platform-api-docs/build "${RUNNER_TEMP}/pages/platform-api"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          token-exchange-url: ${{ vars.TOKEN_EXCHANGE_URL }}
-          permissions: |
-            contents: write
+          path: ${{ runner.temp }}/pages
 
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}platform-api/
+    permissions:
+      id-token: write
+      pages: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
-        with:
-          personal_token: ${{ steps.get-token.outputs.token }}
-          publish_dir: ./.platform-api-docs/build
-          destination_dir: platform-api-docs
+        id: deployment
+        uses: actions/deploy-pages@v5

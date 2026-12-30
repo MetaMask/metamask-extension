@@ -1,5 +1,5 @@
 import { getNativeTokenAddress } from '@metamask/assets-controllers';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { renderHookWithProvider } from '../../../../../test/lib/render-helpers-navigate';
 import { useTokenWithBalance } from './useTokenWithBalance';
 

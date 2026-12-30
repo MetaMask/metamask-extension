@@ -1,4 +1,4 @@
-import { hasProperty } from '@metamask/utils';
+import { hasProperty } from '@metamask/type-utils';
 import { cloneDeep, isObject } from 'lodash';
 import { PRICE_API_CURRENCIES } from '../../../shared/constants/price-api-currencies';
 

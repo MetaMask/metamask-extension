@@ -4,6 +4,8 @@ import { getMockTokenTransferConfirmState } from '../../../../../../../test/data
 import { renderWithConfirmContextProvider } from '../../../../../../../test/lib/confirmations/render-helpers';
 import TokenTransferInfo from './token-transfer';
 
+jest.mock('../../../../../../hooks/usePolling', () => jest.fn());
+
 jest.mock('../../../simulation-details/useBalanceChanges', () => ({
   useBalanceChanges: jest.fn(() => ({ pending: false, value: [] })),
 }));

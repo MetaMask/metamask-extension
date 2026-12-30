@@ -4,7 +4,8 @@ import type {
   SmartTransactionsFeatureFlagsState,
 } from '@metamask/smart-transactions-controller';
 import { selectSmartTransactionsFeatureFlagsForChain } from '@metamask/smart-transactions-controller';
-import type { Hex, CaipChainId } from '@metamask/utils';
+import type { CaipChainId } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   getAllowedSmartTransactionsChainIds,
   SKIP_STX_RPC_URL_CHECK_CHAIN_IDS,

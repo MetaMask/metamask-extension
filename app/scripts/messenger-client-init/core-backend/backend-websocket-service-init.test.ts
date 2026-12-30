@@ -5,7 +5,7 @@ import {
   MockAnyNamespace,
   MOCK_ANY_NAMESPACE,
 } from '@metamask/messenger';
-import { Json } from '@metamask/utils';
+import { Json } from '@metamask/type-utils';
 import { MessengerClientInitRequest } from '../types';
 import { buildControllerInitRequestMock } from '../test/utils';
 import {

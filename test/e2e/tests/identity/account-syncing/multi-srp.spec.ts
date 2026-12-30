@@ -108,8 +108,8 @@ describe('Account syncing - Multiple SRPs', function () {
         // Import second SRP (this will automatically create the third account)
         await importWalletWithSrp(driver, IDENTITY_TEAM_SEED_PHRASE_2);
 
-        // Importing an SRP can be long, so we add a bit of extra time here
-        await driver.delay(10000);
+        await homePage.checkPageIsLoaded();
+        await waitUntilSyncedAccountsNumberEquals(3);
 
         // Dismiss any lingering toast so it cannot overlay the add-account button.
         await homePage.dismissSrpAddedToast();
@@ -169,8 +169,7 @@ describe('Account syncing - Multiple SRPs', function () {
         const accountListPage = new AccountListPage(driver);
         await importWalletWithSrp(driver, IDENTITY_TEAM_SEED_PHRASE_2);
 
-        // Importing an SRP can be long, so we add a bit of extra time here
-        await driver.delay(10000);
+        await homePage.checkPageIsLoaded();
 
         // Verify all accounts from both SRPs are visible
         await openAccountMenu(driver);

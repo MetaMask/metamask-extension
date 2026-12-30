@@ -1,4 +1,4 @@
-import { type Json } from '@metamask/utils';
+import type { Json } from '@metamask/type-utils';
 import { Mockttp } from 'mockttp';
 import { getProductionRemoteFlagApiResponse } from '../../../feature-flags/feature-flag-registry';
 import {

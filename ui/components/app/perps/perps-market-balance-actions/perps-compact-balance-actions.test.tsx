@@ -34,43 +34,36 @@ const renderCompact = (
   );
 
 describe('PerpsCompactBalanceActions', () => {
-  it('shows the available balance as the main amount', () => {
+  it('shows the total balance as the main amount', () => {
     renderCompact();
 
     expect(
-      screen.getByTestId('perps-compact-balance-actions-available'),
-    ).toHaveTextContent('$10,125.00');
+      screen.getByTestId('perps-compact-balance-actions-total'),
+    ).toHaveTextContent('$15,250.00');
   });
 
-  it('shows the total and available balances when the balance is hovered', () => {
+  it('shows the available balance beside the total', () => {
     renderCompact();
-    const trigger = screen.getByTestId('perps-compact-balance-actions-trigger');
 
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-
-    fireEvent.mouseEnter(trigger);
-
-    expect(screen.getByRole('tooltip')).toHaveTextContent(
-      '$15,250.00 total, $10,125.00 available to trade or withdraw',
+    const available = screen.getByTestId(
+      'perps-compact-balance-actions-available',
     );
-
-    fireEvent.mouseLeave(trigger);
-
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(available).toHaveTextContent('$10,125.00');
+    expect(available).toHaveTextContent('available');
+    expect(
+      screen.getByTestId('perps-compact-balance-actions-total'),
+    ).not.toContainElement(available);
   });
 
-  it('masks both tooltip amounts in privacy mode', () => {
+  it('masks both amounts in privacy mode', () => {
     renderCompact({ privacyMode: true });
 
-    fireEvent.focus(
-      screen.getByTestId('perps-compact-balance-actions-trigger'),
-    );
-
-    const tooltip = screen.getByRole('tooltip');
-    expect(tooltip).toHaveTextContent(
-      /•+ total, •+ available to trade or withdraw/u,
-    );
-    expect(tooltip).not.toHaveTextContent('$');
+    expect(
+      screen.getByTestId('perps-compact-balance-actions-total'),
+    ).not.toHaveTextContent('$');
+    expect(
+      screen.getByTestId('perps-compact-balance-actions-available-value'),
+    ).not.toHaveTextContent('$');
   });
 
   it('calls the handlers from Add funds and Withdraw', () => {

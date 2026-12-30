@@ -58,7 +58,7 @@ const ACCOUNT_ACTIVITY_QUERY_OPTIONS = {
  * @returns Parsed activity, pagination controls, and query status.
  */
 export function useMoneyAccountApiActivity(): UseMoneyAccountApiActivityResult {
-  const { primaryMoneyAccount } = useMoneyAccountInfo();
+  const { primaryMoneyAccount, hasMoneyAccount } = useMoneyAccountInfo();
   const mockDataEnabled = useSelector(selectMoneyActivityMockDataEnabled);
   const historicalValuationsEnabled = useSelector(
     selectMoneyEnableHistoricalVaultShareValuations,
@@ -67,7 +67,7 @@ export function useMoneyAccountApiActivity(): UseMoneyAccountApiActivityResult {
   const premiumVault = useSelector(selectMoneyAccountPremiumVaultConfig);
   const rawAddress = primaryMoneyAccount?.address;
   const moneyAddress = rawAddress ? toChecksumHexAddress(rawAddress) : '';
-  const enabled = moneyAddress !== '' && !mockDataEnabled;
+  const enabled = hasMoneyAccount && moneyAddress !== '' && !mockDataEnabled;
 
   const vaultShareTokens = useMemo(() => {
     if (!historicalValuationsEnabled) {

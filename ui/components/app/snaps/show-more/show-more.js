@@ -61,6 +61,5 @@ export const ShowMore = ({ children, className = '', ...props }) => {
 
 ShowMore.propTypes = {
   children: PropTypes.node,
-  buttonBackground: PropTypes.string,
   className: PropTypes.string,
 };

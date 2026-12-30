@@ -18,11 +18,11 @@ const mockApproval = {
     header: [
       {
         key: 'headerText',
-        name: 'Typography',
+        name: 'Text',
         children: 'Success mock',
         properties: {
-          variant: 'h2',
-          class: 'header-mock-class',
+          variant: 'heading-lg',
+          className: 'header-mock-class',
         },
       },
     ],

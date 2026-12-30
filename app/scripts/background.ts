@@ -15,7 +15,7 @@ import '../../shared/constants/infura-project-id';
 import log from 'loglevel';
 import browser from 'webextension-polyfill';
 import type { Runtime, Tabs } from 'webextension-polyfill';
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { ExtensionPortStream } from 'extension-port-stream';
 import { withResolvers } from '../../shared/lib/promise-with-resolvers';
 import { FirstTimeFlowType } from '../../shared/constants/onboarding';
@@ -39,7 +39,9 @@ import {
 } from '../../shared/constants/metametrics';
 import {
   asChromeRuntimePort,
+  checkForLastError,
   checkForLastErrorAndLog,
+  isBfcachePortDisconnect,
 } from '../../shared/lib/browser-runtime.utils';
 import { isManifestV3 } from '../../shared/lib/mv3.utils';
 import { maskObject } from '../../shared/lib/object.utils';
@@ -59,6 +61,10 @@ import {
   METHOD_DISPLAY_STATE_CORRUPTION_ERROR,
   isStateCorruptionErrorType,
 } from '../../shared/constants/critical-error';
+import {
+  FILE_ERROR_NO_SPACE,
+  StorageWriteErrorType,
+} from '../../shared/constants/errors';
 import { hasAnalyticsConsent } from '../../shared/lib/analytics';
 import {
   createEvent,
@@ -79,6 +85,7 @@ import {
 
 import setupEnsIpfsResolver from './lib/ens-ipfs/setup';
 import { getPlatform, initInstallType } from './lib/util';
+import { createFullscreenTabTracker } from './lib/metrics/fullscreen-tab-tracker';
 import { createUiPresenceTracker } from './lib/metrics/ui-presence-tracker';
 import { createDappMetrics } from './lib/metrics/dapp-metrics';
 import { installActiveTabTracker } from './lib/active-tab/active-tab-tracker';
@@ -117,6 +124,7 @@ import {
 import { ExtensionLazyListener } from './lib/extension-lazy-listener/extension-lazy-listener';
 import { DeepLinkRouter } from './lib/deep-links/deep-link-router';
 import { getRequestSafeReload } from './lib/safe-reload';
+import { reloadOnMissingBuildFile } from './lib/reload-on-missing-build-file';
 import {
   readCriticalErrorRepairSession,
   clearCriticalErrorRepairSession,
@@ -213,6 +221,7 @@ let notificationIsOpen = false;
 let uiIsTriggering = false;
 let openSidePanelCount = 0;
 const openMetamaskTabsIDs: Record<number, true> = {};
+const fullscreenTabTracker = createFullscreenTabTracker(openMetamaskTabsIDs);
 const requestAccountTabIds: Record<string, number> = {};
 let controller: MetaMaskControllerInstance | undefined;
 
@@ -388,8 +397,52 @@ let connectCaipMultichain: ConnectUntrustedStreamHandler;
 
 const criticalErrorHandler = new CriticalErrorHandler();
 
+/**
+ * Tracks a port that is read only after background initialization. Ports can
+ * disconnect while we await initialization (short-lived contentscripts such as
+ * the phishing-warning preload iframe, tab closes, extension reloads), and
+ * reading `onMessage` on a disconnected port throws.
+ *
+ * @param port - The port to track.
+ * @param caller - Name used in the log message.
+ * @returns A function that awaits initialization and resolves to whether the
+ * port is still connected, or `undefined` if the port is already unusable.
+ */
+const trackPortUntilInitialized = (
+  port: Runtime.Port,
+  caller: string,
+): (() => Promise<boolean>) | undefined => {
+  let portDisconnected = false;
+  try {
+    port.onDisconnect.addListener(() => {
+      portDisconnected = true;
+      const error = checkForLastError();
+      if (error && !isBfcachePortDisconnect(error)) {
+        log.warn(`MetaMask - ${caller}: Port disconnected`, error);
+      }
+    });
+  } catch (e) {
+    log.error(
+      `MetaMask - ${caller}: Failed to register onDisconnect listener`,
+      e,
+    );
+    return undefined;
+  }
+  return async () => {
+    await isInitialized;
+    return !portDisconnected;
+  };
+};
+
 const handleOnConnect = async (port: Runtime.Port) => {
   const { isMetaMaskUIPort } = parsePortInfo(port);
+  const isConnectedOnceInitialized = trackPortUntilInitialized(
+    port,
+    'handleOnConnect',
+  );
+  if (!isConnectedOnceInitialized) {
+    return;
+  }
   if (process.env.IN_TEST) {
     const simulatedDelay =
       getManifestFlags().testing?.simulateDelayedBackgroundResponse;
@@ -463,7 +516,12 @@ const handleOnConnect = async (port: Runtime.Port) => {
 
   // Queue up connection attempts here, waiting until after initialization
   try {
-    await isInitialized;
+    // Skip a port that died while awaiting initialization: continuing would
+    // throw when ExtensionPortStream (or remotePort.onMessage) reads onMessage.
+    const stillConnected = await isConnectedOnceInitialized();
+    if (!stillConnected) {
+      return;
+    }
 
     // Notify UI that background initialization is complete, before sending state.
     // This is sent on the raw port (like ALIVE) so the UI can distinguish between
@@ -560,7 +618,17 @@ if (
 }
 
 browser.runtime.onConnectExternal.addListener(async (port: Runtime.Port) => {
-  await isInitialized;
+  const isConnectedOnceInitialized = trackPortUntilInitialized(
+    port,
+    'onConnectExternal',
+  );
+  if (!isConnectedOnceInitialized) {
+    return;
+  }
+  const stillConnected = await isConnectedOnceInitialized();
+  if (!stillConnected) {
+    return;
+  }
   connectExternallyConnectable(port);
 });
 
@@ -743,9 +811,18 @@ export function setupController(
 
   const metamaskController = controller;
 
-  // Wire up the callback to notify the UI when set operations fail
+  // Wire up the callback to notify the UI when set operations fail.
+  // Missing disk space is expected and is not reported to Sentry, so track
+  // it as an analytics error instead.
   persistenceManager.setOnSetFailed((errorType) => {
     metamaskController.appStateController.setStorageWriteErrorType(errorType);
+
+    if (errorType === StorageWriteErrorType.FileErrorNoSpace) {
+      metamaskController.analyticsController.trackErrorAsAnalytics(
+        FILE_ERROR_NO_SPACE,
+        { source: 'persistence-write-failed' },
+      );
+    }
   });
 
   wireStatePersistence({
@@ -948,14 +1025,13 @@ export function setupController(
       if (processName === ENVIRONMENT_TYPE_FULLSCREEN) {
         clearFailedTxBadge();
         const tabId = remotePort.sender?.tab?.id;
-        if (tabId !== undefined) {
-          openMetamaskTabsIDs[tabId] = true;
-        }
+        const untrackFullscreenPort =
+          tabId === undefined
+            ? undefined
+            : fullscreenTabTracker.trackPort(tabId);
 
         onStreamFinished(portStream, () => {
-          if (tabId !== undefined) {
-            delete openMetamaskTabsIDs[tabId];
-          }
+          untrackFullscreenPort?.();
           const isClientOpen = isClientOpenStatus();
           metamaskController.isClientOpen = isClientOpen;
           if (!isClientOpen) {
@@ -1218,6 +1294,15 @@ async function initBackground(backup: Backup | null) {
  */
 async function initOrRestoreBackground() {
   if (process.env.SKIP_BACKGROUND_INITIALIZATION) {
+    return;
+  }
+
+  // SWC inlines the version into `build-version.ts`, and webpack emits this as a content-hashed asset.
+  const buildProbeUrl = new URL(
+    './constants/build-version.ts',
+    import.meta.url,
+  );
+  if (await reloadOnMissingBuildFile(buildProbeUrl, requestSafeReload)) {
     return;
   }
 

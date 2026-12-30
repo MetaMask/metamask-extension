@@ -1,6 +1,8 @@
 import { Mockttp } from 'mockttp';
 import { DEFAULT_BTC_CONVERSION_RATE } from '../../../constants';
 import {
+  priceSupportedNetworks,
+  priceV1Btc,
   priceV1ExchangeRates,
   priceV3Spot,
 } from '../../../mock-response-data/api-responses';
@@ -75,11 +77,12 @@ export const mockFiatExchangeRates = (mockServer: Mockttp) =>
   });
 
 export const mockExchangeRates = (mockServer: Mockttp) =>
-  mockServer
-    .forGet(`${PRICE_API_URL}/v1/spot-prices/bitcoin`)
+  priceV1Btc
+    .rule(mockServer)
     .withQuery({
       vsCurrency: 'usd',
     })
+    .always()
     .thenJson(200, {
       id: 'bitcoin',
       price: DEFAULT_BTC_CONVERSION_RATE,
@@ -106,6 +109,7 @@ export const mockExchangeRates = (mockServer: Mockttp) =>
 export const mockSolanaSpotPrices = (mockServer: Mockttp) =>
   priceV3Spot
     .rule(mockServer)
+    .always()
     .withQuery({
       vsCurrency: 'usd',
       assetIds:
@@ -257,7 +261,7 @@ export const mockSupportedVsCurrencies = (mockServer: Mockttp) =>
 
 // Mock for price API supported networks (/v2/supportedNetworks)
 export const mockPriceApiSupportedNetworks = (mockServer: Mockttp) =>
-  mockServer.forGet(`${PRICE_API_URL}/v2/supportedNetworks`).thenJson(200, {
+  priceSupportedNetworks.mock(mockServer, {
     fullSupport: [
       'eip155:1',
       'eip155:10',

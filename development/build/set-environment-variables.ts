@@ -99,6 +99,15 @@ export function setEnvironmentVariables({
       'MM_MONEY_MPC_KEYRING_ENABLED',
     ),
     COMPLIANCE_API_URL: variables.getMaybe('COMPLIANCE_API_URL'),
+    BRAZE_WEB_API_KEY: getBrazeWebApiKey({
+      buildType,
+      variables,
+      environment,
+      testing: isTestBuild,
+    }),
+    BRAZE_SDK_ENDPOINT: isTestBuild
+      ? null
+      : variables.getMaybe('BRAZE_SDK_ENDPOINT'),
   });
 }
 
@@ -223,4 +232,35 @@ function getPhishingWarningPageUrl({
   }
 
   return phishingWarningPageUrlObject.toString();
+}
+
+function getBrazeWebApiKey({
+  buildType,
+  variables,
+  environment,
+  testing,
+}: {
+  buildType: string;
+  variables: SetEnvironmentVariablesVariables;
+  environment: BuildEnvironment;
+  testing: boolean;
+}): string | null {
+  if (testing) {
+    return null;
+  }
+
+  if (variables.isDefined('BRAZE_WEB_API_KEY')) {
+    return (variables.get('BRAZE_WEB_API_KEY') as string | null) ?? null;
+  }
+
+  const isProdBuild =
+    buildType === 'main' &&
+    (environment === ENVIRONMENT.PRODUCTION ||
+      environment === ENVIRONMENT.RELEASE_CANDIDATE);
+
+  const keyVariable = isProdBuild
+    ? 'BRAZE_PROD_WEB_API_KEY'
+    : 'BRAZE_DEV_WEB_API_KEY';
+
+  return (variables.get(keyVariable) as string | null) ?? null;
 }

@@ -16,6 +16,7 @@ import {
   ShieldErrorStateViewEnum,
 } from '../../../shared/constants/subscriptions';
 import { MetaMetricsEventName } from '../../../shared/constants/metametrics';
+import * as environment from '../../../shared/lib/environment';
 import { useHandlePayment } from './useHandlePayment';
 
 const mockNavigate = jest.fn();
@@ -86,6 +87,13 @@ describe('useHandlePayment', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest
+      .spyOn(environment, 'getIsMetaMaskShieldFeatureEnabled')
+      .mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('tracks a card payment error with the update card clicked type', async () => {
@@ -248,5 +256,28 @@ describe('useHandlePayment', () => {
       mockCaptureCommonExistingShieldSubscriptionEvents,
     ).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalled();
+  });
+
+  it('does not navigate to Shield plan for a cancelled subscription when Shield is off', async () => {
+    jest
+      .mocked(environment.getIsMetaMaskShieldFeatureEnabled)
+      .mockReturnValue(false);
+    const { result } = renderHookWithProvider(
+      () =>
+        useHandlePayment({
+          currentShieldSubscription: subscription,
+          displayedShieldSubscription: subscription,
+          isCancelled: true,
+          onOpenAddFundsModal: jest.fn(),
+          subscriptions: [subscription],
+        }),
+      mockState,
+    );
+
+    await act(async () => {
+      await result.current.handlePaymentError();
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

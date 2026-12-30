@@ -1,4 +1,4 @@
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import type { MetaMaskStorageStructure } from '../../../../shared/lib/stores/base-store';
 import {
   endTrace,

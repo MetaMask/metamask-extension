@@ -1,9 +1,10 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import CurrencyDisplay from '../currency-display';
-import { useTokenTracker } from '../../../hooks/useTokenTracker';
+import { useFetchedTokenBalance } from '../../../hooks/useFetchedTokenBalance';
 import { useTokenFiatAmount } from '../../../hooks/useTokenFiatAmount';
 import { Text } from '../../component-library';
+import { useI18nContext } from '../../../hooks/useI18nContext';
 import {
   FontWeight,
   TextVariant,
@@ -15,16 +16,27 @@ export default function TokenBalance({
   showFiat,
   ...restProps
 }) {
-  const { tokensWithBalances } = useTokenTracker({
-    tokens: [token],
+  const t = useI18nContext();
+  const { balance: string, error } = useFetchedTokenBalance({
+    address: token.address,
+    decimals: token.decimals,
     chainId: token.chainId ?? null,
   });
-  const { string, symbol, address } = tokensWithBalances[0] || {};
+  const isLoaded = string !== undefined;
+  const symbol = isLoaded ? token.symbol : undefined;
+  const address = isLoaded ? token.address : undefined;
   const formattedFiat = useTokenFiatAmount(address, string, symbol);
   if (showFiat) {
     return (
       <Text fontWeight={FontWeight.Medium} variant={TextVariant.bodyMd}>
         {formattedFiat}
+      </Text>
+    );
+  }
+  if (error) {
+    return (
+      <Text variant={TextVariant.bodyMd} className={className}>
+        {t('balanceUnavailable')}
       </Text>
     );
   }

@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import {
   Skeleton,
   Text,

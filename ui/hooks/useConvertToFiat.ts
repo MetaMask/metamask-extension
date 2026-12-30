@@ -3,10 +3,10 @@ import { useSelector } from 'react-redux';
 import { isNonEvmChainId } from '@metamask/bridge-controller';
 import {
   type CaipChainId,
-  type Hex,
   isCaipAssetType,
   parseCaipAssetType,
 } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import { isNativeCaipAssetId } from '#shared/lib/asset-utils';
 import {
   calculateFiatFromMarketRates,

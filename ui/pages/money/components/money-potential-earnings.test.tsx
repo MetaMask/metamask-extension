@@ -4,9 +4,12 @@ import { Provider } from 'react-redux';
 import { renderWithLocalization } from '../../../../test/lib/render-helpers-navigate';
 import { enLocale as messages } from '../../../../test/lib/i18n-helpers';
 import type { MoneyDepositToken } from '../../../hooks/money/money-deposit-token-utils';
+import { useMoneyDepositApy } from '../../../hooks/money/useMoneyDepositApy';
 import configureStore from '../../../store/store';
 import mockState from '../../../../test/data/mock-state.json';
 import { MoneyPotentialEarnings } from './money-potential-earnings';
+
+jest.mock('../../../hooks/money/useMoneyDepositApy');
 
 const renderWithStore = (component: React.ReactElement) =>
   renderWithLocalization(
@@ -28,12 +31,19 @@ const createToken = (
 });
 
 describe('MoneyPotentialEarnings', () => {
+  beforeEach(() => {
+    jest.mocked(useMoneyDepositApy).mockReturnValue({
+      apyDecimal: 0.04,
+      apyPercent: 4,
+      apyPercentFormatted: '4%',
+      isApyLoading: false,
+    });
+  });
+
   it('renders nothing when there are no eligible tokens', () => {
     const { container } = renderWithStore(
       <MoneyPotentialEarnings
         tokens={[]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -57,8 +67,6 @@ describe('MoneyPotentialEarnings', () => {
           createToken(1, { moneyFiatAmountUsd: 0 }),
           createToken(2, { moneyFiatAmountUsd: 0 }),
         ]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -76,8 +84,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={[createToken(50)]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -100,11 +106,15 @@ describe('MoneyPotentialEarnings', () => {
   });
 
   it('renders the generic description when APY is unavailable', () => {
+    jest.mocked(useMoneyDepositApy).mockReturnValue({
+      apyDecimal: undefined,
+      apyPercent: undefined,
+      apyPercentFormatted: undefined,
+      isApyLoading: false,
+    });
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={[createToken(1)]}
-        apyDecimal={undefined}
-        apyPercent={undefined}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -126,8 +136,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={Array.from({ length: 6 }, (_, index) => createToken(index + 1))}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -151,8 +159,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={[createToken(1)]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -169,8 +175,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={[createToken(1), createToken(2)]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={({ symbol }) => symbol === 'TOK1'}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -187,8 +191,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={[createToken(50)]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode
         onAddToken={jest.fn()}
@@ -211,8 +213,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={[createToken(50)]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}
@@ -243,8 +243,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={tokens}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={onAddToken}
@@ -263,8 +261,6 @@ describe('MoneyPotentialEarnings', () => {
     renderWithStore(
       <MoneyPotentialEarnings
         tokens={[createToken(1)]}
-        apyDecimal={0.04}
-        apyPercent={4}
         isNoFeeToken={() => false}
         privacyMode={false}
         onAddToken={jest.fn()}

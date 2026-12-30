@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { NameType } from '@metamask/name-controller';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import isEqual from 'lodash/isEqual';
 import { getAddressSecurityAlertResponse } from '../selectors';
 import { ResultType, createCacheKey } from '../../shared/lib/trust-signals';

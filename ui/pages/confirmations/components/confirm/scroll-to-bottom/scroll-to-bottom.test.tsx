@@ -53,6 +53,8 @@ function confirmContextWithId(id: string): ConfirmContextType {
     suppressAutoExit: () => undefined,
     isAmountPending: false,
     setIsAmountPending: () => undefined,
+    setMaxTokenFeeAdjustment: () => undefined,
+    setMaxTokenFeeSettled: () => undefined,
   };
 }
 

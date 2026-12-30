@@ -1,3 +1,4 @@
+import { it } from '@jest/globals';
 import { validateBuyWidgetUrl } from './validateBuyUrl';
 
 const VALID_LEGACY_URL =
@@ -37,6 +38,36 @@ describe('validateBuyWidgetUrl', () => {
     );
     expect(validateBuyWidgetUrl(localUrl)).toStrictEqual({
       isValid: true,
+    });
+  });
+
+  it.each([
+    'https://on-ramp.api.cx.metamask.io',
+    'https://on-ramp.uat-api.cx.metamask.io',
+    'https://on-ramp.dev-api.cx.metamask.io',
+    'https://on-ramp.api.cx.metamask.com',
+    'https://on-ramp.uat-api.cx.metamask.com',
+    'https://on-ramp.dev-api.cx.metamask.com',
+  ])('accepts a buy URL on %s', (origin: string) => {
+    const url = VALID_LEGACY_URL.replace(
+      'https://on-ramp.api.cx.metamask.io',
+      origin,
+    );
+    expect(validateBuyWidgetUrl(url)).toStrictEqual({ isValid: true });
+  });
+
+  it.each([
+    'https://on-ramp-content.api.cx.metamask.com',
+    'https://on-ramp.api.cx.metamask.com.evil.example',
+    'http://on-ramp.api.cx.metamask.com',
+  ])('rejects a buy URL on the untrusted origin %s', (origin: string) => {
+    const url = VALID_LEGACY_URL.replace(
+      'https://on-ramp.api.cx.metamask.io',
+      origin,
+    );
+    expect(validateBuyWidgetUrl(url)).toStrictEqual({
+      isValid: false,
+      reason: 'untrusted-host',
     });
   });
 

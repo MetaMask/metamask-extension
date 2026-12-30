@@ -1,6 +1,11 @@
-import { isHexAddress, isObject, isStrictHexString } from '@metamask/utils';
-import type { Hex } from '@metamask/utils';
-import { validatedVersionGatedFeatureFlag } from '../remote-feature-flag-utils';
+import { isHexAddress } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
+import { isStrictHexString } from '@metamask/byte-utils';
+import type { Hex } from '@metamask/byte-utils';
+import {
+  getBooleanFeatureFlag,
+  validatedVersionGatedFeatureFlag,
+} from '../remote-feature-flag-utils';
 
 /**
  * The LaunchDarkly flag that gates the Money Account surface. The same flag
@@ -34,6 +39,10 @@ const UNKNOWN_LOCATION = 'UNKNOWN';
  */
 export const MONEY_HOME_SCREEN_CARD_ENABLED_FLAG_NAME =
   'moneyHomeScreenCardEnabled';
+
+/** The LaunchDarkly flag that gates the Pro subscription for Money Account. */
+export const SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME =
+  'subscriptionMoneyAccountOrangeEnabled';
 
 /**
  * The LaunchDarkly flag that gates the realized Earnings section on Money
@@ -196,6 +205,24 @@ export function isMoneyHomeScreenCardEnabled(
     validatedVersionGatedFeatureFlag(
       remoteFeatureFlags?.[MONEY_HOME_SCREEN_CARD_ENABLED_FLAG_NAME],
     ) ?? false
+  );
+}
+
+/**
+ * Whether the Pro subscription for Money Account is enabled.
+ *
+ * Boolean flags are used as-is. Other values are validated as version-gated
+ * flags and default to false when missing or invalid.
+ *
+ * @param remoteFeatureFlags - The remote feature flags.
+ * @returns Whether the Pro subscription flag is enabled.
+ */
+export function isProSubscriptionEnabled(
+  remoteFeatureFlags: Record<string, unknown> | undefined,
+): boolean {
+  return getBooleanFeatureFlag(
+    remoteFeatureFlags?.[SUBSCRIPTION_MONEY_ACCOUNT_ORANGE_ENABLED_FLAG_NAME],
+    false,
   );
 }
 

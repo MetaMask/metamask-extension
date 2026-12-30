@@ -572,8 +572,18 @@ export const DEFAULT_HYPERLIQUID_WS_MOCKS: WebSocketMessageMock[] = [
     logMessage: 'Hyperliquid WS userToMultiSigSigners POST received',
   },
   {
-    // Generic catch-all for any remaining WS POST (userFills, historicalOrders,
-    // userFunding, userNonFundingLedgerUpdates, userFees, spotMeta, etc.).
+    // WS INFO POST for historicalOrders: default to an empty order list.
+    messageIncludes: ['"method":"post"', '"type":"historicalOrders"'],
+    dynamicResponse: (message: string) => {
+      const req = parseWsPost(message);
+      return req ? buildWsPostResponse(req.id, req.type, []) : null;
+    },
+    delay: 50,
+    logMessage: 'Hyperliquid WS historicalOrders POST received',
+  },
+  {
+    // Generic catch-all for any remaining WS POST (userFunding, userFees,
+    // spotMeta, etc.).
     // Responds immediately with {} so the SDK promise resolves instead of timing out (10s).
     messageIncludes: '"method":"post"',
     dynamicResponse: (message: string) => {

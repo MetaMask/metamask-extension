@@ -39,12 +39,13 @@ PASSKEY_ENABLED='false'
 ; chart-origin server when it isn't.
 ;CHART_ORIGIN_URL='http://localhost:8001'
 
-; This variable is not required but it's necessary for the storybook
-; to render stories that use onchain data.
-INFURA_STORYBOOK_PROJECT_ID=
-
 ;PASSWORD=METAMASK PASSWORD
 ;SEGMENT_WRITE_KEY=
+; Braze Web SDK. Defaults are set in builds.yml (dev key for local/non-prod
+; builds, prod key for main production/RC releases, disabled in test builds).
+; Set BRAZE_WEB_API_KEY= (empty) to disable Braze locally, or override either value.
+;BRAZE_WEB_API_KEY=
+;BRAZE_SDK_ENDPOINT=
 ; Override the Bridge API base URL (e.g. to point at a local server or a
 ; one-off environment). Takes precedence over the environment-based mapping.
 ;BRIDGE_USE_CUSTOM_BASE_URL=

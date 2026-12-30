@@ -14,10 +14,9 @@ import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../pages/money/constants/money-events';
-import type { MoneyAccountAvailability } from './money/use-money-account-availability';
+import type { MoneyAccountAvailability } from '../../shared/lib/money/availability';
 import { useMoneyAnalytics } from './money/useMoneyAnalytics';
 import { createMoneyAnalyticsMock } from './money/useMoneyAnalytics.mock';
 import { useMainNavItems } from './useMainNavItems';
@@ -239,7 +238,8 @@ describe('useMainNavItems', () => {
         isOpen: true,
         source: 'moneyHome',
         origin: {
-          entryPoint: MoneyFtueEntryPoint.MoneyTab,
+          kind: 'surface',
+          screenName: MoneyScreenName.MoneyTab,
           componentName: MoneyComponentName.HomeTab,
         },
         pendingDeposit: null,

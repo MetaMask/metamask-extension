@@ -41,14 +41,20 @@ const Success = ({
 }: SuccessProps) => {
   const t = useI18nContext();
 
-  let description: string | null = null;
+  // The count is the headline ("18 accounts added") and the instruction is the
+  // body ("Continue in the MetaMask mobile app."). With no count there is no
+  // headline to show, so the instruction becomes the headline instead.
+  const instruction = t('add_device_success_description');
+  let headline = instruction;
+  let body: string | null = null;
   if (totalSelectedAccountCount > 0) {
-    description = t(
+    headline = t(
       totalSelectedAccountCount === 1
         ? 'qrSyncAccountImportedDescription'
         : 'qrSyncAccountsImportedDescription',
       [totalSelectedAccountCount],
     );
+    body = instruction;
   }
 
   return (
@@ -61,7 +67,7 @@ const Success = ({
       data-synced-account-count={syncedPrivateKeyAccountCount}
     >
       <Box
-        className="text-center flex-1 justify-center"
+        className="flex-1 justify-center text-center"
         flexDirection={BoxFlexDirection.Column}
         alignItems={BoxAlignItems.Center}
         gap={0}
@@ -79,16 +85,16 @@ const Success = ({
             fontWeight={FontWeight.Bold}
             textAlign={TextAlign.Center}
           >
-            {t('add_device_success_title')}
+            {headline}
           </Text>
-          {description ? (
+          {body ? (
             <Text
               variant={TextVariant.BodyMd}
               color={TextColor.TextAlternative}
               textAlign={TextAlign.Center}
               className="max-w-80"
             >
-              {description}
+              {body}
             </Text>
           ) : null}
         </Box>

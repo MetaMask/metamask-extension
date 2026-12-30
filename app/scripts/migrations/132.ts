@@ -1,4 +1,4 @@
-import { isObject } from '@metamask/utils';
+import { isObject } from '@metamask/type-utils';
 import { cloneDeep } from 'lodash';
 
 type VersionedData = {

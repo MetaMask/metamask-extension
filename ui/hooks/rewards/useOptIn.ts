@@ -110,6 +110,8 @@ async function linkShieldRewardIfPresent(
 }
 
 export const useOptIn = (options?: UseOptInOptions): UseOptinResult => {
+  const rewardPoints = options?.rewardPoints;
+  const shieldSubscriptionId = options?.shieldSubscriptionId;
   const [optinError, setOptinError] = useState<string | null>(null);
   const dispatch = useDispatch();
   const [optinLoading, setOptinLoading] = useState<boolean>(false);
@@ -176,8 +178,8 @@ export const useOptIn = (options?: UseOptInOptions): UseOptinResult => {
 
         await linkShieldRewardIfPresent(
           dispatch,
-          options?.rewardPoints,
-          options?.shieldSubscriptionId,
+          rewardPoints,
+          shieldSubscriptionId,
         );
       }
     } catch (error) {
@@ -204,8 +206,8 @@ export const useOptIn = (options?: UseOptInOptions): UseOptinResult => {
     activeGroupAccounts,
     dispatch,
     t,
-    options?.rewardPoints,
-    options?.shieldSubscriptionId,
+    rewardPoints,
+    shieldSubscriptionId,
   ]);
 
   const clearOptinError = useCallback(() => setOptinError(null), []);

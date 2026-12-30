@@ -1,17 +1,30 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { MoneyAccountDepositIntent } from '../../helpers/money/deposit-intent';
 import type {
   MoneyComponentName,
-  MoneyFtueEntryPoint,
-} from '../../pages/money/constants/money-events';
+  MoneyScreenName,
+} from '../../helpers/money/money-event-names';
 
 export type MoneyFtueSource = 'moneyHome' | 'deposit';
 
-export type MoneyFtueOrigin = {
-  entryPoint: MoneyFtueEntryPoint;
-  componentName?: MoneyComponentName;
-};
+export enum MoneyDeeplinkName {
+  Deposit = 'money_deposit_deeplink',
+}
+
+export type MoneyFtueOrigin =
+  | {
+      kind: 'surface';
+      screenName: MoneyScreenName;
+      componentName?: MoneyComponentName;
+    }
+  | {
+      kind: 'deeplink';
+      deeplinkName: MoneyDeeplinkName;
+    }
+  | {
+      kind: 'unknown';
+    };
 
 export type MoneyFtuePendingDeposit = {
   preferredPaymentToken?: {

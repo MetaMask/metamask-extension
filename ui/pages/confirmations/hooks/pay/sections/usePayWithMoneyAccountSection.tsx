@@ -15,7 +15,7 @@ import { selectIsMoneyAccountTransactionEnabled } from '../../../selectors/featu
 import { useI18nContext } from '../../../../../hooks/useI18nContext';
 import { useMoneyAccountWithdrawableFiat } from '../../../../../hooks/money/useMoneyAccountWithdrawableFiat';
 import { useMoneyAccountLifecycle } from '../../../../../hooks/money/use-money-account-lifecycle';
-import { useMoneyVaultApy } from '../../../../../hooks/money/useMoneyVaultApy';
+import { useMoneyDepositApy } from '../../../../../hooks/money/useMoneyDepositApy';
 import { selectPrimaryMoneyAccount } from '../../../../../selectors/money-account';
 import { useConfirmContext } from '../../../context/confirm';
 import { NoDepositFeeTag } from '../../../components/UI/no-fee-tag';
@@ -64,7 +64,7 @@ export function usePayWithMoneyAccountSection({
   const isPerpsWithdraw = hasTransactionType(currentConfirmation, [
     TransactionType.perpsWithdraw,
   ]);
-  const { apyPercentFormatted } = useMoneyVaultApy({
+  const { apyPercentFormatted } = useMoneyDepositApy({
     enabled: isPerpsWithdraw,
   });
 

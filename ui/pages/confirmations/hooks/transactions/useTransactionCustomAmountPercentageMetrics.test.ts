@@ -46,6 +46,7 @@ describe('useTransactionCustomAmountPercentageMetrics', () => {
       amountFiat: '2.28',
       inputType: 'manual_snapped_max',
       percentage: 100,
+      timeToRequestQuoteMs: 120,
     });
 
     expect(upsertTransactionUIMetricsFragment).toHaveBeenCalledWith(
@@ -54,6 +55,7 @@ describe('useTransactionCustomAmountPercentageMetrics', () => {
         properties: {
           mm_pay_amount_input_type: 'manual_snapped_max',
           mm_pay_quote_requested: true,
+          mm_pay_time_to_request_quote_ms: 120,
         },
       },
     );

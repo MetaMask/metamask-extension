@@ -1,12 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import type { Hex } from '@metamask/utils';
+import type { Hex } from '@metamask/byte-utils';
 import type { TokenWithFiatAmount } from '../../components/app/assets/types';
 import {
   MoneyButtonIntent,
   MoneyButtonType,
   MoneyComponentName,
-  MoneyFtueEntryPoint,
   MoneyScreenName,
 } from '../../pages/money/constants/money-events';
 import { selectMoneyTokenListItemCtaEnabled } from '../../selectors/money/money-account-feature-flags';
@@ -15,7 +14,7 @@ import { useMoneyDepositCtaEligibility } from './use-money-deposit-cta-eligibili
 import { useMoneyAccountDeposit } from './useMoneyAccountDeposit';
 import { useMoneyAccountInfo } from './useMoneyAccountInfo';
 import { useMoneyAnalytics } from './useMoneyAnalytics';
-import { useMoneyVaultApy } from './useMoneyVaultApy';
+import { useMoneyDepositApy } from './useMoneyDepositApy';
 
 const LABEL_KEY = 'moneyGetApy';
 
@@ -49,7 +48,7 @@ export function useMoneyTokenListCta(
   const { hasMoneyAccount } = useMoneyAccountInfo();
   const isActive = isCtaEnabled && hasMoneyAccount && hasCtaTokens;
 
-  const { apyPercent, apyPercentFormatted } = useMoneyVaultApy({
+  const { apyPercent, apyPercentFormatted } = useMoneyDepositApy({
     enabled: isActive,
   });
   const hasPositiveApy = apyPercent !== undefined && apyPercent > 0;
@@ -85,7 +84,8 @@ export function useMoneyTokenListCta(
           chainId: token.chainId as Hex,
         },
         ftueOrigin: {
-          entryPoint: MoneyFtueEntryPoint.WalletHome,
+          kind: 'surface',
+          screenName: MoneyScreenName.WalletHome,
           componentName: MoneyComponentName.TokenListItemCta,
         },
       });
