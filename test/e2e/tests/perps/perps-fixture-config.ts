@@ -11,6 +11,10 @@ import {
   getProductionRemoteFlagDefaults,
 } from '../../feature-flags/feature-flag-registry';
 import { CHAIN_IDS } from '../../../../shared/constants/network';
+import {
+  MONAD_NATIVE_ASSET_ID,
+  MUSD_MONAD_ASSET_ID,
+} from '../confirmations/metamask-pay/constants';
 import { formatUnits } from '../../../../shared/lib/unit';
 import {
   priceV1ExchangeRates,
@@ -389,6 +393,8 @@ async function mockArbitrumUsdcPriceData(server: Mockttp): Promise<void> {
         [ARBITRUM_USDC_ASSET_ID.toLowerCase()]: 1,
         [ARBITRUM_NATIVE_ASSET_ID.toLowerCase()]: 1700,
         [MAINNET_MUSD_ASSET_ID.toLowerCase()]: 1,
+        [MUSD_MONAD_ASSET_ID.toLowerCase()]: 1,
+        [MONAD_NATIVE_ASSET_ID.toLowerCase()]: 0.03,
       };
       const prices = Object.fromEntries(
         assetIds.flatMap((assetId) => {
@@ -691,6 +697,8 @@ export function getPerpsConfigEligibleWithArbitrumUsdc(title?: string) {
           [DEFAULT_FIXTURE_ACCOUNT_ID]: [
             MAINNET_MUSD_ASSET_ID,
             ARBITRUM_USDC_ASSET_ID,
+            MUSD_MONAD_ASSET_ID,
+            MONAD_NATIVE_ASSET_ID,
           ],
         },
         assetsBalance: {
@@ -718,6 +726,18 @@ export function getPerpsConfigEligibleWithArbitrumUsdc(title?: string) {
             name: 'Ether',
             decimals: 18,
           },
+          [MUSD_MONAD_ASSET_ID]: {
+            type: 'erc20',
+            symbol: 'mUSD',
+            name: 'MetaMask USD',
+            decimals: 6,
+          },
+          [MONAD_NATIVE_ASSET_ID]: {
+            type: 'native',
+            symbol: 'MON',
+            name: 'Monad',
+            decimals: 18,
+          },
         },
         assetsPrice: {
           [MAINNET_MUSD_ASSET_ID]: {
@@ -740,6 +760,20 @@ export function getPerpsConfigEligibleWithArbitrumUsdc(title?: string) {
             lastUpdated: 0,
             price: 1700,
             usdPrice: 1700,
+          },
+          [MUSD_MONAD_ASSET_ID]: {
+            assetPriceType: 'fungible',
+            id: 'metamask-usd',
+            lastUpdated: 0,
+            price: 1,
+            usdPrice: 1,
+          },
+          [MONAD_NATIVE_ASSET_ID]: {
+            assetPriceType: 'fungible',
+            id: 'monad',
+            lastUpdated: 0,
+            price: 0.03,
+            usdPrice: 0.03,
           },
         },
       })
