@@ -2,6 +2,10 @@ import * as Sentry from '@sentry/browser';
 import { SPAN_STATUS_ERROR, SPAN_STATUS_OK } from '@sentry/core';
 import { it as jestIt } from '@jest/globals';
 import {
+  expectNested,
+  type SpanWindow,
+} from '../../test/e2e/helpers/span-nesting';
+import {
   annotateTrace,
   continueTraceContext,
   endTrace,
@@ -1823,6 +1827,18 @@ describe('children still running when their root ends', () => {
       // eslint-disable-next-line @typescript-eslint/naming-convention
       parent_span_id: root.spanContext().spanId,
     });
+    // Outliving the root is the point here; the start must still be inside it.
+    expectNested(
+      spans[0] as unknown as SpanWindow,
+      {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        span_id: root.spanContext().spanId,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        start_timestamp: transaction.start_timestamp as number,
+        timestamp: transaction.timestamp as number,
+      },
+      { childMayOutliveParent: true },
+    );
   });
 
   it('sends a child still running when a trace() callback root settles', async () => {
