@@ -2,6 +2,8 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 import {
   CHAIN_IDS,
+  CHAIN_ID_TOKEN_IMAGE_MAP,
+  CHAIN_ID_TO_CURRENCY_SYMBOL_MAP,
   CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP,
   FEATURED_RPCS,
   NETWORK_TO_NAME_MAP,
@@ -18,6 +20,15 @@ describe('NetworkConstants', () => {
     expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x1863d']).toBe(
       './images/elysium-network.png',
     );
+  });
+
+  it('maps Terracoin to its name, symbol, network logo and native token logo', () => {
+    expect(NETWORK_TO_NAME_MAP['0x20b9']).toBe('Terracoin Mainnet');
+    expect(CHAIN_ID_TO_CURRENCY_SYMBOL_MAP['0x20b9']).toBe('TER');
+    expect(CHAIN_ID_TO_NETWORK_IMAGE_URL_MAP['0x20b9']).toBe(
+      './images/terracoin.svg',
+    );
+    expect(CHAIN_ID_TOKEN_IMAGE_MAP['0x20b9']).toBe('./images/terracoin.svg');
   });
 
   it('returns network name for chain ids', () => {
