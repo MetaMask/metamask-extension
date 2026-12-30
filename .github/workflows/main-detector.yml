@@ -59,6 +59,10 @@ on:
         description: Dry run only, milliseconds of busy-wait added to the head build
         required: false
         type: string
+      inject_head_ms_firefox:
+        description: Dry run only, the Firefox jobs' busy-wait in place of inject_head_ms (each browser's series has its own δ_block)
+        required: false
+        type: string
       preset:
         description: Benchmark preset to measure, or all of them. Presets in score.mts (PRESETS) must match
         required: false
@@ -259,6 +263,7 @@ jobs:
           HEAD_SHA: ${{ steps.quick.outputs.head }}
           MODE: ${{ inputs.mode }}
           INJECT: ${{ inputs.inject_head_ms }}
+          INJECT_FIREFOX: ${{ inputs.inject_head_ms_firefox }}
           PRESET: ${{ inputs.preset }}
           BASE: ${{ inputs.base_sha }}
           MAIN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
@@ -270,6 +275,10 @@ jobs:
           summary() { printf '## Main performance detector\n\n%s\n' "$1" >> "$GITHUB_STEP_SUMMARY"; }
           if [[ -n "$INJECT" && ! "$INJECT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
             echo "::error::inject_head_ms must be a non-negative number"
+            exit 1
+          fi
+          if [[ -n "$INJECT_FIREFOX" && ( -z "$INJECT" || ! "$INJECT_FIREFOX" =~ ^[0-9]+(\.[0-9]+)?$ ) ]]; then
+            echo "::error::inject_head_ms_firefox must be a non-negative number, set with inject_head_ms"
             exit 1
           fi
           # Empty for a pull request run, which always measures every preset.
@@ -391,6 +400,7 @@ jobs:
       plan: ${{ needs.plan.outputs.plan }}
       batch: 1
       inject_head_ms: ${{ inputs.inject_head_ms }}
+      inject_head_ms_firefox: ${{ inputs.inject_head_ms_firefox }}
       preset: ${{ inputs.preset || 'all' }}
 
   score-first:
@@ -439,6 +449,7 @@ jobs:
       plan: ${{ needs.plan.outputs.plan }}
       batch: 2
       inject_head_ms: ${{ inputs.inject_head_ms }}
+      inject_head_ms_firefox: ${{ inputs.inject_head_ms_firefox }}
       preset: ${{ inputs.preset || 'all' }}
 
   report:
