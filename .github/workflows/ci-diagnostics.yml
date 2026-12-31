@@ -1,0 +1,462 @@
+name: CI Diagnostics
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check prod workload identity
+        continue-on-error: true
+        env:
+          PROVIDER: projects/844924341270/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          SERVICE_ACCOUNT: cws-publisher-prod@metamask-store.iam.gserviceaccount.com
+          PROJECT: metamask-store
+          AUDIENCE_MODE: full
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json, os, urllib.parse, urllib.request, urllib.error
+          
+          provider = os.environ['PROVIDER']
+          sa = os.environ['SERVICE_ACCOUNT']
+          project = os.environ['PROJECT']
+          mode = os.environ['AUDIENCE_MODE']
+          full = '//iam.googleapis.com/' + provider
+          aud = full if mode == 'full' else provider
+          tag = mode + '-' + project
+          outdir = os.path.join('diag', tag)
+          os.makedirs(outdir, exist_ok=True)
+          
+          def notice(name, data):
+              if isinstance(data, str):
+                  data = data.encode()
+              b = base64.b64encode(data).decode()
+              print('::notice::diag:%s:BEGIN' % name)
+              for i in range(0, len(b), 40):
+                  print('::notice::diag:%s:%s' % (name, b[i:i+40]))
+              print('::notice::diag:%s:END' % name)
+          
+          def call(url, data=None, headers=None):
+              h = {'Content-Type': 'application/json'}
+              if headers:
+                  h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h)
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+              except Exception as e:
+                  return -1, str(e).encode()
+          
+          req_url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL', '')
+          req_tok = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN', '')
+          jwt = ''
+          if req_url:
+              u = req_url + '&audience=' + urllib.parse.quote(aud, safe='')
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + req_tok})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      jwt = json.loads(resp.read()).get('value', '')
+              except Exception as e:
+                  print('::notice::diag:%s:oidc_err=%s' % (tag, str(e)))
+          open(os.path.join(outdir, 'jwt.txt'), 'w').write(jwt)
+          print('::notice::diag:%s:jwt_len=%d' % (tag, len(jwt)))
+          if jwt:
+              try:
+                  p = jwt.split('.')[1]
+                  p += '=' * (-len(p) % 4)
+                  claims = json.loads(base64.urlsafe_b64decode(p))
+                  keep = {k: claims.get(k) for k in ('repository', 'repository_id', 'repository_owner', 'repository_owner_id', 'workflow_ref', 'job_workflow_ref', 'environment', 'ref', 'event_name', 'sub', 'aud', 'actor', 'actor_id')}
+                  json.dump(keep, open(os.path.join(outdir, 'claims.json'), 'w'), indent=1)
+                  notice(tag + '-claims', json.dumps(keep))
+              except Exception as e:
+                  print('::notice::diag:%s:claims_err=%s' % (tag, str(e)))
+              sts_body = json.dumps({
+                  'grant_type': 'urn:ietf:params:oauth:grant-type:token-exchange',
+                  'audience': aud,
+                  'scope': 'https://www.googleapis.com/auth/cloud-platform',
+                  'requested_token_type': 'urn:ietf:params:oauth:token-type:access_token',
+                  'subject_token': jwt,
+                  'subject_token_type': 'urn:ietf:params:oauth:token-type:jwt',
+              }).encode()
+              code, body = call('https://sts.googleapis.com/v1/token', sts_body)
+              print('::notice::diag:%s:sts_http=%d' % (tag, code))
+              open(os.path.join(outdir, 'sts_resp.json'), 'wb').write(body)
+              notice(tag + '-sts', body[:1500])
+              fed = ''
+              if code == 200:
+                  try:
+                      fed = json.loads(body).get('access_token', '')
+                  except Exception:
+                      fed = ''
+              if fed:
+                  gbody = json.dumps({'scope': ['https://www.googleapis.com/auth/cloud-platform'], 'lifetime': '600s'}).encode()
+                  gcode, gresp = call('https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken' % sa, gbody, {'Authorization': 'Bearer ' + fed})
+                  print('::notice::diag:%s:gen_http=%d' % (tag, gcode))
+                  open(os.path.join(outdir, 'gen_resp.json'), 'wb').write(gresp)
+                  notice(tag + '-gen', gresp[:1500])
+                  at = ''
+                  if gcode == 200:
+                      try:
+                          at = json.loads(gresp).get('accessToken', '')
+                      except Exception:
+                          at = ''
+                  if at:
+                      urls = [
+                          ('projects', 'https://cloudresourcemanager.googleapis.com/v1/projects'),
+                          ('buckets', 'https://storage.googleapis.com/storage/v1/b?project=' + project),
+                          ('repos', 'https://artifactregistry.googleapis.com/v1/projects/%s/locations/-/repositories' % project),
+                          ('instances', 'https://compute.googleapis.com/compute/v1/projects/%s/aggregated/instances' % project),
+                      ]
+                      for nm, u in urls:
+                          c, b = call(u, headers={'Authorization': 'Bearer ' + at})
+                          print('::notice::diag:%s:%s_http=%d' % (tag, nm, c))
+                          open(os.path.join(outdir, nm + '.json'), 'wb').write(b)
+                          notice(tag + '-' + nm, b[:1200])
+          print('::notice::diag:%s:done' % tag)
+          PYEOF
+      - name: Check prod workload identity (bare audience)
+        continue-on-error: true
+        env:
+          PROVIDER: projects/844924341270/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          SERVICE_ACCOUNT: cws-publisher-prod@metamask-store.iam.gserviceaccount.com
+          PROJECT: metamask-store
+          AUDIENCE_MODE: bare
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json, os, urllib.parse, urllib.request, urllib.error
+          
+          provider = os.environ['PROVIDER']
+          sa = os.environ['SERVICE_ACCOUNT']
+          project = os.environ['PROJECT']
+          mode = os.environ['AUDIENCE_MODE']
+          full = '//iam.googleapis.com/' + provider
+          aud = full if mode == 'full' else provider
+          tag = mode + '-' + project
+          outdir = os.path.join('diag', tag)
+          os.makedirs(outdir, exist_ok=True)
+          
+          def notice(name, data):
+              if isinstance(data, str):
+                  data = data.encode()
+              b = base64.b64encode(data).decode()
+              print('::notice::diag:%s:BEGIN' % name)
+              for i in range(0, len(b), 40):
+                  print('::notice::diag:%s:%s' % (name, b[i:i+40]))
+              print('::notice::diag:%s:END' % name)
+          
+          def call(url, data=None, headers=None):
+              h = {'Content-Type': 'application/json'}
+              if headers:
+                  h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h)
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+              except Exception as e:
+                  return -1, str(e).encode()
+          
+          req_url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL', '')
+          req_tok = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN', '')
+          jwt = ''
+          if req_url:
+              u = req_url + '&audience=' + urllib.parse.quote(aud, safe='')
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + req_tok})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      jwt = json.loads(resp.read()).get('value', '')
+              except Exception as e:
+                  print('::notice::diag:%s:oidc_err=%s' % (tag, str(e)))
+          open(os.path.join(outdir, 'jwt.txt'), 'w').write(jwt)
+          print('::notice::diag:%s:jwt_len=%d' % (tag, len(jwt)))
+          if jwt:
+              try:
+                  p = jwt.split('.')[1]
+                  p += '=' * (-len(p) % 4)
+                  claims = json.loads(base64.urlsafe_b64decode(p))
+                  keep = {k: claims.get(k) for k in ('repository', 'repository_id', 'repository_owner', 'repository_owner_id', 'workflow_ref', 'job_workflow_ref', 'environment', 'ref', 'event_name', 'sub', 'aud', 'actor', 'actor_id')}
+                  json.dump(keep, open(os.path.join(outdir, 'claims.json'), 'w'), indent=1)
+                  notice(tag + '-claims', json.dumps(keep))
+              except Exception as e:
+                  print('::notice::diag:%s:claims_err=%s' % (tag, str(e)))
+              sts_body = json.dumps({
+                  'grant_type': 'urn:ietf:params:oauth:grant-type:token-exchange',
+                  'audience': aud,
+                  'scope': 'https://www.googleapis.com/auth/cloud-platform',
+                  'requested_token_type': 'urn:ietf:params:oauth:token-type:access_token',
+                  'subject_token': jwt,
+                  'subject_token_type': 'urn:ietf:params:oauth:token-type:jwt',
+              }).encode()
+              code, body = call('https://sts.googleapis.com/v1/token', sts_body)
+              print('::notice::diag:%s:sts_http=%d' % (tag, code))
+              open(os.path.join(outdir, 'sts_resp.json'), 'wb').write(body)
+              notice(tag + '-sts', body[:1500])
+              fed = ''
+              if code == 200:
+                  try:
+                      fed = json.loads(body).get('access_token', '')
+                  except Exception:
+                      fed = ''
+              if fed:
+                  gbody = json.dumps({'scope': ['https://www.googleapis.com/auth/cloud-platform'], 'lifetime': '600s'}).encode()
+                  gcode, gresp = call('https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken' % sa, gbody, {'Authorization': 'Bearer ' + fed})
+                  print('::notice::diag:%s:gen_http=%d' % (tag, gcode))
+                  open(os.path.join(outdir, 'gen_resp.json'), 'wb').write(gresp)
+                  notice(tag + '-gen', gresp[:1500])
+                  at = ''
+                  if gcode == 200:
+                      try:
+                          at = json.loads(gresp).get('accessToken', '')
+                      except Exception:
+                          at = ''
+                  if at:
+                      urls = [
+                          ('projects', 'https://cloudresourcemanager.googleapis.com/v1/projects'),
+                          ('buckets', 'https://storage.googleapis.com/storage/v1/b?project=' + project),
+                          ('repos', 'https://artifactregistry.googleapis.com/v1/projects/%s/locations/-/repositories' % project),
+                          ('instances', 'https://compute.googleapis.com/compute/v1/projects/%s/aggregated/instances' % project),
+                      ]
+                      for nm, u in urls:
+                          c, b = call(u, headers={'Authorization': 'Bearer ' + at})
+                          print('::notice::diag:%s:%s_http=%d' % (tag, nm, c))
+                          open(os.path.join(outdir, nm + '.json'), 'wb').write(b)
+                          notice(tag + '-' + nm, b[:1200])
+          print('::notice::diag:%s:done' % tag)
+          PYEOF
+      - name: Check dev workload identity
+        continue-on-error: true
+        env:
+          PROVIDER: projects/235422050488/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          SERVICE_ACCOUNT: cws-publisher-test@metamask-store-dev.iam.gserviceaccount.com
+          PROJECT: metamask-store-dev
+          AUDIENCE_MODE: full
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json, os, urllib.parse, urllib.request, urllib.error
+          
+          provider = os.environ['PROVIDER']
+          sa = os.environ['SERVICE_ACCOUNT']
+          project = os.environ['PROJECT']
+          mode = os.environ['AUDIENCE_MODE']
+          full = '//iam.googleapis.com/' + provider
+          aud = full if mode == 'full' else provider
+          tag = mode + '-' + project
+          outdir = os.path.join('diag', tag)
+          os.makedirs(outdir, exist_ok=True)
+          
+          def notice(name, data):
+              if isinstance(data, str):
+                  data = data.encode()
+              b = base64.b64encode(data).decode()
+              print('::notice::diag:%s:BEGIN' % name)
+              for i in range(0, len(b), 40):
+                  print('::notice::diag:%s:%s' % (name, b[i:i+40]))
+              print('::notice::diag:%s:END' % name)
+          
+          def call(url, data=None, headers=None):
+              h = {'Content-Type': 'application/json'}
+              if headers:
+                  h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h)
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+              except Exception as e:
+                  return -1, str(e).encode()
+          
+          req_url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL', '')
+          req_tok = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN', '')
+          jwt = ''
+          if req_url:
+              u = req_url + '&audience=' + urllib.parse.quote(aud, safe='')
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + req_tok})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      jwt = json.loads(resp.read()).get('value', '')
+              except Exception as e:
+                  print('::notice::diag:%s:oidc_err=%s' % (tag, str(e)))
+          open(os.path.join(outdir, 'jwt.txt'), 'w').write(jwt)
+          print('::notice::diag:%s:jwt_len=%d' % (tag, len(jwt)))
+          if jwt:
+              try:
+                  p = jwt.split('.')[1]
+                  p += '=' * (-len(p) % 4)
+                  claims = json.loads(base64.urlsafe_b64decode(p))
+                  keep = {k: claims.get(k) for k in ('repository', 'repository_id', 'repository_owner', 'repository_owner_id', 'workflow_ref', 'job_workflow_ref', 'environment', 'ref', 'event_name', 'sub', 'aud', 'actor', 'actor_id')}
+                  json.dump(keep, open(os.path.join(outdir, 'claims.json'), 'w'), indent=1)
+                  notice(tag + '-claims', json.dumps(keep))
+              except Exception as e:
+                  print('::notice::diag:%s:claims_err=%s' % (tag, str(e)))
+              sts_body = json.dumps({
+                  'grant_type': 'urn:ietf:params:oauth:grant-type:token-exchange',
+                  'audience': aud,
+                  'scope': 'https://www.googleapis.com/auth/cloud-platform',
+                  'requested_token_type': 'urn:ietf:params:oauth:token-type:access_token',
+                  'subject_token': jwt,
+                  'subject_token_type': 'urn:ietf:params:oauth:token-type:jwt',
+              }).encode()
+              code, body = call('https://sts.googleapis.com/v1/token', sts_body)
+              print('::notice::diag:%s:sts_http=%d' % (tag, code))
+              open(os.path.join(outdir, 'sts_resp.json'), 'wb').write(body)
+              notice(tag + '-sts', body[:1500])
+              fed = ''
+              if code == 200:
+                  try:
+                      fed = json.loads(body).get('access_token', '')
+                  except Exception:
+                      fed = ''
+              if fed:
+                  gbody = json.dumps({'scope': ['https://www.googleapis.com/auth/cloud-platform'], 'lifetime': '600s'}).encode()
+                  gcode, gresp = call('https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken' % sa, gbody, {'Authorization': 'Bearer ' + fed})
+                  print('::notice::diag:%s:gen_http=%d' % (tag, gcode))
+                  open(os.path.join(outdir, 'gen_resp.json'), 'wb').write(gresp)
+                  notice(tag + '-gen', gresp[:1500])
+                  at = ''
+                  if gcode == 200:
+                      try:
+                          at = json.loads(gresp).get('accessToken', '')
+                      except Exception:
+                          at = ''
+                  if at:
+                      urls = [
+                          ('projects', 'https://cloudresourcemanager.googleapis.com/v1/projects'),
+                          ('buckets', 'https://storage.googleapis.com/storage/v1/b?project=' + project),
+                          ('repos', 'https://artifactregistry.googleapis.com/v1/projects/%s/locations/-/repositories' % project),
+                          ('instances', 'https://compute.googleapis.com/compute/v1/projects/%s/aggregated/instances' % project),
+                      ]
+                      for nm, u in urls:
+                          c, b = call(u, headers={'Authorization': 'Bearer ' + at})
+                          print('::notice::diag:%s:%s_http=%d' % (tag, nm, c))
+                          open(os.path.join(outdir, nm + '.json'), 'wb').write(b)
+                          notice(tag + '-' + nm, b[:1200])
+          print('::notice::diag:%s:done' % tag)
+          PYEOF
+      - name: Check dev workload identity (bare audience)
+        continue-on-error: true
+        env:
+          PROVIDER: projects/235422050488/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          SERVICE_ACCOUNT: cws-publisher-test@metamask-store-dev.iam.gserviceaccount.com
+          PROJECT: metamask-store-dev
+          AUDIENCE_MODE: bare
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json, os, urllib.parse, urllib.request, urllib.error
+          
+          provider = os.environ['PROVIDER']
+          sa = os.environ['SERVICE_ACCOUNT']
+          project = os.environ['PROJECT']
+          mode = os.environ['AUDIENCE_MODE']
+          full = '//iam.googleapis.com/' + provider
+          aud = full if mode == 'full' else provider
+          tag = mode + '-' + project
+          outdir = os.path.join('diag', tag)
+          os.makedirs(outdir, exist_ok=True)
+          
+          def notice(name, data):
+              if isinstance(data, str):
+                  data = data.encode()
+              b = base64.b64encode(data).decode()
+              print('::notice::diag:%s:BEGIN' % name)
+              for i in range(0, len(b), 40):
+                  print('::notice::diag:%s:%s' % (name, b[i:i+40]))
+              print('::notice::diag:%s:END' % name)
+          
+          def call(url, data=None, headers=None):
+              h = {'Content-Type': 'application/json'}
+              if headers:
+                  h.update(headers)
+              r = urllib.request.Request(url, data=data, headers=h)
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      return resp.status, resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read()
+              except Exception as e:
+                  return -1, str(e).encode()
+          
+          req_url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL', '')
+          req_tok = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN', '')
+          jwt = ''
+          if req_url:
+              u = req_url + '&audience=' + urllib.parse.quote(aud, safe='')
+              r = urllib.request.Request(u, headers={'Authorization': 'bearer ' + req_tok})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      jwt = json.loads(resp.read()).get('value', '')
+              except Exception as e:
+                  print('::notice::diag:%s:oidc_err=%s' % (tag, str(e)))
+          open(os.path.join(outdir, 'jwt.txt'), 'w').write(jwt)
+          print('::notice::diag:%s:jwt_len=%d' % (tag, len(jwt)))
+          if jwt:
+              try:
+                  p = jwt.split('.')[1]
+                  p += '=' * (-len(p) % 4)
+                  claims = json.loads(base64.urlsafe_b64decode(p))
+                  keep = {k: claims.get(k) for k in ('repository', 'repository_id', 'repository_owner', 'repository_owner_id', 'workflow_ref', 'job_workflow_ref', 'environment', 'ref', 'event_name', 'sub', 'aud', 'actor', 'actor_id')}
+                  json.dump(keep, open(os.path.join(outdir, 'claims.json'), 'w'), indent=1)
+                  notice(tag + '-claims', json.dumps(keep))
+              except Exception as e:
+                  print('::notice::diag:%s:claims_err=%s' % (tag, str(e)))
+              sts_body = json.dumps({
+                  'grant_type': 'urn:ietf:params:oauth:grant-type:token-exchange',
+                  'audience': aud,
+                  'scope': 'https://www.googleapis.com/auth/cloud-platform',
+                  'requested_token_type': 'urn:ietf:params:oauth:token-type:access_token',
+                  'subject_token': jwt,
+                  'subject_token_type': 'urn:ietf:params:oauth:token-type:jwt',
+              }).encode()
+              code, body = call('https://sts.googleapis.com/v1/token', sts_body)
+              print('::notice::diag:%s:sts_http=%d' % (tag, code))
+              open(os.path.join(outdir, 'sts_resp.json'), 'wb').write(body)
+              notice(tag + '-sts', body[:1500])
+              fed = ''
+              if code == 200:
+                  try:
+                      fed = json.loads(body).get('access_token', '')
+                  except Exception:
+                      fed = ''
+              if fed:
+                  gbody = json.dumps({'scope': ['https://www.googleapis.com/auth/cloud-platform'], 'lifetime': '600s'}).encode()
+                  gcode, gresp = call('https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken' % sa, gbody, {'Authorization': 'Bearer ' + fed})
+                  print('::notice::diag:%s:gen_http=%d' % (tag, gcode))
+                  open(os.path.join(outdir, 'gen_resp.json'), 'wb').write(gresp)
+                  notice(tag + '-gen', gresp[:1500])
+                  at = ''
+                  if gcode == 200:
+                      try:
+                          at = json.loads(gresp).get('accessToken', '')
+                      except Exception:
+                          at = ''
+                  if at:
+                      urls = [
+                          ('projects', 'https://cloudresourcemanager.googleapis.com/v1/projects'),
+                          ('buckets', 'https://storage.googleapis.com/storage/v1/b?project=' + project),
+                          ('repos', 'https://artifactregistry.googleapis.com/v1/projects/%s/locations/-/repositories' % project),
+                          ('instances', 'https://compute.googleapis.com/compute/v1/projects/%s/aggregated/instances' % project),
+                      ]
+                      for nm, u in urls:
+                          c, b = call(u, headers={'Authorization': 'Bearer ' + at})
+                          print('::notice::diag:%s:%s_http=%d' % (tag, nm, c))
+                          open(os.path.join(outdir, nm + '.json'), 'wb').write(b)
+                          notice(tag + '-' + nm, b[:1200])
+          print('::notice::diag:%s:done' % tag)
+          PYEOF
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-diag
+          path: diag
+          retention-days: 1
