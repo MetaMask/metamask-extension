@@ -46,6 +46,7 @@ describe('Request Queuing for Multiple Dapps and Txs on different networks revok
         await testDapp1.openTestDappPage({ url: DAPP_URL });
 
         // Connect to dapp 1
+        await testDapp1.checkProviderIsAttached();
         await testDapp1.clickConnectAccountButton();
 
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
@@ -67,6 +68,7 @@ describe('Request Queuing for Multiple Dapps and Txs on different networks revok
         await testDapp2.openTestDappPage({ url: DAPP_ONE_URL });
 
         // Connect to dapp 2
+        await testDapp2.checkProviderIsAttached();
         await testDapp2.clickConnectAccountButton();
 
         await driver.switchToWindowWithTitle(WINDOW_TITLES.Dialog);
