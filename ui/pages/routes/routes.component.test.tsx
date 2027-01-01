@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { type ReactElement, type ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import {
   createMemoryRouter,
   matchRoutes,
+  Navigate,
   RouterProvider,
+  type RouteObject,
 } from 'react-router-dom';
-import { render as rtlRender, screen } from '@testing-library/react';
+import { act, render as rtlRender, screen } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import {
@@ -28,13 +30,16 @@ import useMultiPolling from '../../hooks/useMultiPolling';
 import { LegacyLayout } from '../../layouts/legacy-layout';
 import { RequireAuthenticated } from '../../layouts/require-authenticated';
 import RequireBasicFunctionality from '../../helpers/higher-order-components/require-basic-functionality/require-basic-functionality';
-import Routes, {
-  routeConfig,
-  TokenManagementFeatureRoute,
-  PageNotFound,
-} from '.';
+import { RouteMessengerProvider } from '../../contexts/route-messenger';
+import { contactsRoutes } from '../contacts/contacts-router';
+import { GlobalMenuRouteTransition } from './global-menu-route-transition';
+import { ROUTE_PAGES } from './routes.component';
+import Routes, { routeConfig, TokenManagementFeatureRoute } from '.';
 
 const middlewares = [thunk];
+
+// `routeConfig` is inferred from mixed literals, so it is read here as the router's `RouteObject[]`.
+const routes = routeConfig as RouteObject[];
 
 const mockShowNetworkDropdown = jest.fn();
 const mockHideNetworkDropdown = jest.fn();
@@ -46,6 +51,7 @@ jest.mock('webextension-polyfill', () => ({
       addListener: jest.fn(),
       removeListener: jest.fn(),
     },
+    // eslint-disable-next-line @typescript-eslint/naming-convention
     getManifest: () => ({ manifest_version: 2 }),
   },
 }));
@@ -88,17 +94,18 @@ jest.mock('../../hooks/useIsOriginalNativeTokenSymbol', () => {
 });
 
 jest.mock('../token-management/index.ts', () => ({
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   __esModule: true,
   default: () => <div data-testid="token-management-route" />,
 }));
 
 // React 18 can defer React.lazy resolution in CI; resolve token-management synchronously.
 jest.mock('../../helpers/utils/mm-lazy', () => {
-  // eslint-disable-next-line n/global-require
-  const reactModule = require('react');
+  const actualMmLazy = jest.requireActual('../../helpers/utils/mm-lazy');
 
   return {
-    mmLazy: (importFn) => {
+    ...actualMmLazy,
+    mmLazy: (importFn: () => Promise<unknown>) => {
       if (importFn.toString().includes('token-management')) {
         const { default: TokenManagementMock } = jest.requireMock(
           '../token-management/index.ts',
@@ -106,7 +113,7 @@ jest.mock('../../helpers/utils/mm-lazy', () => {
         return TokenManagementMock;
       }
 
-      return reactModule.lazy(importFn);
+      return actualMmLazy.mmLazy(importFn);
     },
   };
 });
@@ -174,6 +181,7 @@ jest.mock('../../hooks/musd', () => ({
 }));
 
 jest.mock('../../hooks/useMultiPolling', () => ({
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   __esModule: true,
   default: jest.fn(),
 }));
@@ -193,7 +201,9 @@ mockIntersectionObserver.mockReturnValue({
 });
 window.IntersectionObserver = mockIntersectionObserver;
 
-const render = (pathname, state) => {
+type TestState = Record<string, unknown>;
+
+const render = (pathname?: string, state?: TestState) => {
   const store = configureMockStore(middlewares)({
     ...mockSendState,
     ...state,
@@ -202,15 +212,22 @@ const render = (pathname, state) => {
   return renderWithProvider(<Routes />, store, pathname);
 };
 
+// Root-mounted overlays are lazy-loaded, so let their chunks resolve inside act.
+const renderSettled = async (pathname?: string, state?: TestState) => {
+  const result = render(pathname, state);
+  await act(async () => undefined);
+  return result;
+};
+
 describe('Routes Component', () => {
-  useIsOriginalNativeTokenSymbol.mockImplementation(() => true);
+  jest.mocked(useIsOriginalNativeTokenSymbol).mockImplementation(() => true);
 
   beforeEach(() => {
     // Clear previous mock implementations
-    useMultiPolling.mockClear();
+    jest.mocked(useMultiPolling).mockClear();
 
     // Mock implementation for useMultiPolling
-    useMultiPolling.mockImplementation(({ input }) => {
+    jest.mocked(useMultiPolling).mockImplementation(({ input }) => {
       // Mock startPolling and stopPollingByPollingToken for each input
       const startPolling = jest.fn().mockResolvedValue('mockPollingToken');
       const stopPollingByPollingToken = jest.fn();
@@ -231,64 +248,74 @@ describe('Routes Component', () => {
   });
 
   it('shows the missing-page screen for unknown routes', () => {
-    const fallbackRoute = matchRoutes(routeConfig, '/unknown-route')?.at(
-      -1,
-    )?.route;
+    const fallbackRoute = matchRoutes(routes, '/unknown-route')?.at(-1)?.route;
     expect(fallbackRoute).toMatchObject({
       path: '*',
       element: expect.objectContaining({
-        type: PageNotFound,
+        type: ROUTE_PAGES.PageNotFound,
       }),
     });
   });
 
   it('registers the hardware wallet signing page outside guarded swap routes', () => {
     const path = `${CROSS_CHAIN_SWAP_ROUTE}${HARDWARE_WALLET_SIGNATURES_ROUTE}`;
-    const matches = matchRoutes(routeConfig, path);
+    const matches = matchRoutes(routes, path);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       path,
     ]);
-    expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      RequireAuthenticated,
+    );
   });
 
   it('registers the MFA flow page where a locked wallet can reach it', () => {
-    const matches = matchRoutes(routeConfig, MFA_FLOW_ROUTE);
+    const matches = matchRoutes(routes, MFA_FLOW_ROUTE);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       MFA_FLOW_ROUTE,
     ]);
-    expect(matches?.[0].route.element.type).toBe(LegacyLayout);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      LegacyLayout,
+    );
   });
 
   it('guards discover search with basic functionality', () => {
-    const matches = matchRoutes(routeConfig, DISCOVER_SEARCH_ROUTE);
+    const matches = matchRoutes(routes, DISCOVER_SEARCH_ROUTE);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       undefined,
       DISCOVER_SEARCH_ROUTE,
     ]);
-    expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
-    expect(matches?.[1].route.element.type).toBe(RequireBasicFunctionality);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      RequireAuthenticated,
+    );
+    expect((matches?.[1].route.element as ReactElement).type).toBe(
+      RequireBasicFunctionality,
+    );
   });
 
   it('puts the buy interstitial route behind the basic functionality guard', () => {
-    const matches = matchRoutes(routeConfig, RAMPS_BUY_INTERSTITIAL_ROUTE);
+    const matches = matchRoutes(routes, RAMPS_BUY_INTERSTITIAL_ROUTE);
 
     expect(matches?.map(({ route }) => route.path)).toStrictEqual([
       undefined,
       undefined,
       RAMPS_BUY_INTERSTITIAL_ROUTE,
     ]);
-    expect(matches?.[0].route.element.type).toBe(RequireAuthenticated);
-    expect(matches?.[1].route.element.type).toBe(RequireBasicFunctionality);
+    expect((matches?.[0].route.element as ReactElement).type).toBe(
+      RequireAuthenticated,
+    );
+    expect((matches?.[1].route.element as ReactElement).type).toBe(
+      RequireBasicFunctionality,
+    );
   });
 
   describe('render during send flow', () => {
-    it('should render when send transaction is not active', () => {
+    it('should render when send transaction is not active', async () => {
       const state = {
         ...mockSendState,
         metamask: {
@@ -326,6 +353,7 @@ describe('Routes Component', () => {
           },
           permissionHistory: {
             'https://metamask.github.io': {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               eth_accounts: {
                 accounts: [
                   'eip155:1:0x0dcd5d886577d5081b0c52e242ef29e70be3e7bc',
@@ -338,7 +366,7 @@ describe('Routes Component', () => {
           currentLocale: 'en',
         },
       };
-      const { container } = render(undefined, state);
+      const { container } = await renderSettled(undefined, state);
       expect(container.querySelector('.app')).toBeInTheDocument();
     });
   });
@@ -369,7 +397,8 @@ describe('Routes Component', () => {
         <React.Suspense fallback={null}>
           <RouterProvider
             router={router}
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            future={{ v7_startTransition: true }}
           />
         </React.Suspense>
       </Provider>,
@@ -381,8 +410,42 @@ describe('Routes Component', () => {
   });
 });
 
+describe('page routes', () => {
+  // The only components a page may be wrapped in; add a new route wrapper here.
+  const WRAPPERS = [RouteMessengerProvider, GlobalMenuRouteTransition];
+
+  // Wrappers add context or animation around a page; the page is their child.
+  const unwrap = (element: ReactElement): ReactElement =>
+    WRAPPERS.some((wrapper) => wrapper === element.type)
+      ? unwrap(
+          (element.props as { children: ReactNode }).children as ReactElement,
+        )
+      : element;
+
+  const collectPageLeaves = (children: RouteObject[]): ReactElement[] =>
+    children.flatMap((route) => {
+      if (!route.children) {
+        return [unwrap(route.element as ReactElement)];
+      }
+      // The contacts pages are declared in their own module, outside `ROUTE_PAGES`.
+      return route.children === contactsRoutes
+        ? []
+        : collectPageLeaves(route.children);
+    });
+
+  it('renders a component from `ROUTE_PAGES` in every page leaf', () => {
+    const pages = new Set<unknown>(Object.values(ROUTE_PAGES));
+    const leaves = collectPageLeaves(routes).filter(
+      ({ type }) => type !== Navigate,
+    );
+
+    expect(leaves.length).toBeGreaterThan(50);
+    expect(leaves.filter(({ type }) => !pages.has(type))).toStrictEqual([]);
+  });
+});
+
 describe('toast display', () => {
-  const getToastDisplayTestState = (date) => ({
+  const getToastDisplayTestState = (date: Date) => ({
     ...mockState,
     rewards: {
       rewardsModalOpen: false,
@@ -420,8 +483,11 @@ describe('toast display', () => {
     },
   });
 
-  it('renders toastContainer on default route', () => {
-    render(DEFAULT_ROUTE, getToastDisplayTestState(new Date('9999')));
+  it('renders toastContainer on default route', async () => {
+    await renderSettled(
+      DEFAULT_ROUTE,
+      getToastDisplayTestState(new Date('9999')),
+    );
     const toastContainer = document.querySelector('.toasts-container');
     expect(toastContainer).toBeInTheDocument();
   });
@@ -429,8 +495,11 @@ describe('toast display', () => {
   // The container is always mounted outside the home/perps/settings screens so
   // the Basic Functionality migration toast can surface on confirmation routes,
   // but it stays empty while no toast is scheduled.
-  it('renders an bft toastContainer on confirmation route', () => {
-    render(CONFIRMATION_V_NEXT_ROUTE, getToastDisplayTestState(new Date(0)));
+  it('renders an bft toastContainer on confirmation route', async () => {
+    await renderSettled(
+      CONFIRMATION_V_NEXT_ROUTE,
+      getToastDisplayTestState(new Date(0)),
+    );
     const toastContainer = document.querySelector('.toasts-container');
 
     expect(toastContainer).toBeInTheDocument();

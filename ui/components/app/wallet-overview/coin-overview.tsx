@@ -21,7 +21,7 @@ import {
 } from '../../../../shared/constants/metametrics';
 
 import { I18nContext } from '../../../contexts/i18n';
-import { getMultichainAccountAddressListReceivePagePath } from '../../../pages/multichain-accounts/multichain-account-address-list-page';
+import { getMultichainAccountAddressListReceivePagePath } from '../../../pages/multichain-accounts/multichain-account-address-list-page/multichain-account-address-list-page.utils';
 import Tooltip from '../../ui/tooltip';
 import { trace, TraceName, TraceOperation } from '../../../../shared/lib/trace';
 import { getEnabledNetworksByNamespace } from '../../../selectors';

@@ -19,6 +19,45 @@ export type IsAny<Tau> = 0 extends 1 & Tau ? true : false;
 export type IsNever<Tau> = [Tau] extends [never] ? true : false;
 
 /**
+ * Resolves to `true` if either operand is `true`, otherwise `Right`.
+ */
+export type Or<Left extends boolean, Right extends boolean> = Left extends true
+  ? true
+  : Right;
+
+/**
+ * Resolves to `true` if `Tau` is `any` or `never`, the two types that pass a
+ * constraint without carrying the shape it asks for.
+ */
+export type IsAnyOrNever<Tau> = Or<IsAny<Tau>, IsNever<Tau>>;
+
+/**
+ * Resolves to `never` if `Tau` extends `Excluded`, otherwise `unknown`.
+ *
+ * Intersected with a parameter's type (`value: Tau & AssertNever<Tau, Excluded>`),
+ * it makes a call with an argument of type `Excluded` fail to compile while
+ * leaving every other argument's type unchanged.
+ * Wraps in a tuple to prevent distributive conditional evaluation.
+ *
+ * @template Tau - The type to check.
+ * @template Excluded - The type `Tau` must not extend.
+ */
+export type AssertNever<Tau, Excluded> = [Tau] extends [Excluded]
+  ? never
+  : unknown;
+
+/**
+ * The keys of `Tau` whose value is `any`, `never` or not a `Constraint`.
+ */
+export type NonconformingKeys<Tau, Constraint> = {
+  [Key in keyof Tau]-?: IsAnyOrNever<Tau[Key]> extends true
+    ? Key
+    : Tau[Key] extends Constraint
+      ? never
+      : Key;
+}[keyof Tau];
+
+/**
  * `true` if `Tau` is a union of two or more members, `false` otherwise.
  * Uses distributive conditional types: each union member checks whether
  * the full union `Total` extends just that member.

@@ -24,7 +24,7 @@ import { getSelectedInternalAccount } from '../../../../shared/lib/selectors/acc
 import { selectAccountGroupBalanceForEmptyState } from '../../../selectors/assets';
 import { getSelectedAccountGroup } from '../../../selectors/multichain-accounts/account-tree';
 import { FundingMethodModal } from '../../multichain/funding-method-modal/funding-method-modal';
-import { getMultichainAccountAddressListReceivePagePath } from '../../../pages/multichain-accounts/multichain-account-address-list-page';
+import { getMultichainAccountAddressListReceivePagePath } from '../../../pages/multichain-accounts/multichain-account-address-list-page/multichain-account-address-list-page.utils';
 import { useAnalytics } from '../../../hooks/useAnalytics';
 
 const SWAP_SIGNING_METHODS = [
