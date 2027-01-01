@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import type { FC } from 'react';
-import type { IsAny, IsNever } from '../../../shared/types/type-level-utils';
+import type { KeysNotSatisfying } from '../../../shared/types/type-level-utils';
 import type { Expect } from '../../../shared/types/type-test-utils';
 import { eagerRoute, mmLazy, mmLazyOverlay } from '../../helpers/utils/mm-lazy';
 import type {
@@ -36,24 +36,9 @@ export const plainReactLazy = {
   Page: lazy(async () => ({ default: Page })),
 } as const satisfies RoutePages;
 
-/**
- * Names of the `ROUTE_PAGES` entries that are typed `any` or `never`, or carry
- * no brand. `satisfies RoutePages` accepts `any` and `never`, so both are
- * checked for here.
- */
-type UnbrandedRoutePages = {
-  [Name in keyof typeof ROUTE_PAGES]: IsAny<
-    (typeof ROUTE_PAGES)[Name]
-  > extends true
-    ? Name
-    : IsNever<(typeof ROUTE_PAGES)[Name]> extends true
-      ? Name
-      : (typeof ROUTE_PAGES)[Name] extends RoutePages[string]
-        ? never
-        : Name;
-}[keyof typeof ROUTE_PAGES];
-
-export type Describe_RoutePageEntries = [Expect<UnbrandedRoutePages, never>];
+export type Describe_RoutePageEntries = [
+  Expect<KeysNotSatisfying<typeof ROUTE_PAGES, RoutePages[string]>, never>,
+];
 
 /**
  * Type-level tests for `RootComponents`: a lazy overlay must come from

@@ -34,6 +34,20 @@ export type AssertNever<Tau, Excluded> = [Tau] extends [Excluded]
   : unknown;
 
 /**
+ * The keys of `Tau` whose value is `any`, `never` or not a `Constraint`.
+ * `satisfies` accepts `any` and `never`, so both are checked for here.
+ */
+export type KeysNotSatisfying<Tau, Constraint> = {
+  [Key in keyof Tau]-?: IsAny<Tau[Key]> extends true
+    ? Key
+    : IsNever<Tau[Key]> extends true
+      ? Key
+      : Tau[Key] extends Constraint
+        ? never
+        : Key;
+}[keyof Tau];
+
+/**
  * `true` if `Tau` is a union of two or more members, `false` otherwise.
  * Uses distributive conditional types: each union member checks whether
  * the full union `Total` extends just that member.
