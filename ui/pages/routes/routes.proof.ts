@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import type { FC } from 'react';
-import type { KeysNotSatisfying } from '../../../shared/types/type-level-utils';
+import type { NonconformingKeys } from '../../../shared/types/type-level-utils';
 import type { Expect } from '../../../shared/types/type-test-utils';
 import { eagerRoute, mmLazy, mmLazyOverlay } from '../../helpers/utils/mm-lazy';
 import type {
@@ -37,7 +37,7 @@ export const plainReactLazy = {
 } as const satisfies RoutePages;
 
 export type Describe_RoutePageEntries = [
-  Expect<KeysNotSatisfying<typeof ROUTE_PAGES, RoutePages[string]>, never>,
+  Expect<NonconformingKeys<typeof ROUTE_PAGES, RoutePages[string]>, never>,
 ];
 
 /**

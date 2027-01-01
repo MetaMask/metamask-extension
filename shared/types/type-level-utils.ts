@@ -19,10 +19,17 @@ export type IsAny<Tau> = 0 extends 1 & Tau ? true : false;
 export type IsNever<Tau> = [Tau] extends [never] ? true : false;
 
 /**
+ * Resolves to `true` if either operand is `true`, otherwise `Right`.
+ */
+export type Or<Left extends boolean, Right extends boolean> = Left extends true
+  ? true
+  : Right;
+
+/**
  * Resolves to `true` if `Tau` is `any` or `never`, the two types that pass a
  * constraint without carrying the shape it asks for.
  */
-export type IsAnyOrNever<Tau> = IsAny<Tau> extends true ? true : IsNever<Tau>;
+export type IsAnyOrNever<Tau> = Or<IsAny<Tau>, IsNever<Tau>>;
 
 /**
  * Resolves to `never` if `Tau` extends `Excluded`, otherwise `unknown`.
@@ -42,7 +49,7 @@ export type AssertNever<Tau, Excluded> = [Tau] extends [Excluded]
 /**
  * The keys of `Tau` whose value is `any`, `never` or not a `Constraint`.
  */
-export type KeysNotSatisfying<Tau, Constraint> = {
+export type NonconformingKeys<Tau, Constraint> = {
   [Key in keyof Tau]-?: IsAnyOrNever<Tau[Key]> extends true
     ? Key
     : Tau[Key] extends Constraint
