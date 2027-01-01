@@ -6,6 +6,9 @@ import {
   BoxFlexDirection,
   BoxAlignItems,
   BoxJustifyContent,
+  ButtonIcon,
+  ButtonIconSize,
+  IconName,
   Text,
   TextVariant,
   TextColor,
@@ -15,11 +18,6 @@ import {
   PERPS_EVENT_PROPERTY,
   PERPS_EVENT_VALUE,
 } from '../../../shared/constants/perps-events';
-import {
-  ButtonIcon,
-  ButtonIconSize,
-  IconName,
-} from '../../components/component-library';
 import { Content, Header, Page } from '../../components/multichain/pages/page';
 import { getIsPerpsExperienceAvailable } from '../../selectors/perps/feature-flags';
 import { useI18nContext } from '../../hooks/useI18nContext';
