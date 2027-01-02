@@ -6113,10 +6113,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Account란 무엇인가요?"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money는 기본 비밀복구구문과 연결됩니다. 기본 비밀복구구문은 지갑에 처음 등록된 비밀복구구문으로, MetaMask를 설정할 때 생성했거나 가장 먼저 가져온 비밀복구구문입니다. 다른 비밀복구구문과 연결된 계정에서 MetaMask Money로 자금을 보내도 연결된 기본 비밀복구구문은 바뀌지 않습니다. 기본 비밀복구구문을 백업하고 안전한 곳에 보관하세요. 이 비밀복구구문을 잃어버리면 MetaMask Money에 있는 자금을 사용할 수 없게 됩니다.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "어느 비밀복구구문이 MetaMask Money와 연결되나요?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."

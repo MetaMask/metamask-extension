@@ -6109,10 +6109,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Что такое счет MetaMask Money Account?"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money привязан к вашей основной cекретной фразе для восстановления. Это первая фраза в вашем кошельке — та, которую вы создали при настройке MetaMask или импортировали первой. Пополнение со счета, связанного с другой фразой, не меняет привязку к основной фразе. Сделайте резервную копию основной cекретной фразы для восстановления и храните ее в надежном месте. Если вы потеряете фразу, то потеряете доступ к своим средствам в MetaMask Money.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "К какой cекретной фразе для восстановления привязан MetaMask Money?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."

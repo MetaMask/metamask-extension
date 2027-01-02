@@ -6113,10 +6113,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Account là gì?"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Tài chính được liên kết với Cụm từ khôi phục bí mật chính của bạn. Đây là Cụm từ khôi phục bí mật đầu tiên trong ví của bạn: cụm từ bạn đã tạo khi thiết lập MetaMask hoặc cụm từ đầu tiên mà bạn đã nhập. Việc nạp tiền từ một tài khoản được liên kết với Cụm từ khôi phục bí mật khác không làm thay đổi điều này. Hãy sao lưu Cụm từ khôi phục bí mật chính và cất giữ ở nơi an toàn. Nếu mất cụm từ này, bạn sẽ mất quyền truy cập vào số tiền của mình trong MetaMask Tài chính.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "MetaMask Tài chính được liên kết với Cụm từ khôi phục bí mật nào?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."

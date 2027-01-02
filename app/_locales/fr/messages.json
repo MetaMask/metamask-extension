@@ -6109,10 +6109,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Qu’est-ce qu’un MetaMask Money Account ?"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money est lié à votre phrase secrète de récupération principale. Il s’agit de la première phrase de votre portefeuille : celle que vous avez créée lors de la configuration de MetaMask, ou la première que vous avez importée. L’ajout de fonds provenant d’un compte associé à une autre phrase secrète de récupération ne change rien à cela. Sauvegardez votre phrase secrète de récupération principale et conservez-la en lieu sûr. Si vous la perdez, vous perdrez l’accès à vos fonds MetaMask Money.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "À quelle phrase secrète de récupération MetaMask Money est-il lié ?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
