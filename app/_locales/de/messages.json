@@ -5322,7 +5322,7 @@
     "description": "Relative age of a market insights report in hours. $1 is the number of hours"
   },
   "marketInsightsTimeAgoMinutes": {
-    "message": "Vor $1 Mon.",
+    "message": "Vor $1 Min.",
     "description": "Relative age of a market insights report in minutes. $1 is the number of minutes"
   },
   "marketInsightsTimeAgoNow": {
@@ -6108,10 +6108,6 @@
   },
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Was ist MetaMask Money Account?"
-  },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money ist an Ihre primäre geheime Wiederherstellungsphrase gebunden. Das ist die erste Phrase Ihrer Wallet: jene, die Sie bei der Einrichtung von MetaMask erstellt haben, oder die Sie als Erstes importiert haben. Eine Einzahlung von einem Konto mit einer anderen geheimen Wiederherstellungsphrase ändert daran nichts. Sichern Sie Ihre primäre geheime Wiederherstellungsphrase und bewahren Sie sie an einem sicheren Ort auf. Bei Verlust dieser Phrase verlieren Sie den Zugriff auf Ihr MetaMask-Money-Guthaben.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
   },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "Mit welcher geheimen Wiederherstellungsphrase ist „MetaMask Money“ verknüpft?",

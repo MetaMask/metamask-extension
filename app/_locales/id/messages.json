@@ -6113,10 +6113,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Apa itu Money Account MetaMask?"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money terhubung dengan Frasa Pemulihan Rahasia utama Anda. Ini adalah frasa pertama di dompet Anda: frasa yang Anda buat saat mengatur MetaMask, atau frasa pertama yang Anda impor. Menambahkan dana dari akun yang menggunakan Frasa Pemulihan Rahasia berbeda tidak akan mengubah ketentuan ini. Cadangkan Frasa Pemulihan Rahasia utama Anda dan simpan di tempat yang aman. Jika hilang, Anda akan kehilangan akses ke dana MetaMask Money Anda.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "Frasa Pemulihan Rahasia manakah yang terhubung dengan MetaMask Money?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."

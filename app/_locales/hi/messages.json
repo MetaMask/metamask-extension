@@ -6109,10 +6109,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "MetaMask Money Account क्या है?"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "MetaMask Money आपके प्राइमरी सीक्रेट रिकवरी फ्रेज़ से जुड़ा होता है। यह आपके वॉलेट में पहला वाला होता है: जिसे आपने MetaMask सेट अप करते समय बनाया था, या जिसे आपने इंपोर्ट किया था। किसी दूसरे सीक्रेट रिकवरी फ्रेज़ पर अकाउंट से फंड जोड़ने से इसमें कोई बदलाव नहीं होता है। अपने प्राइमरी सीक्रेट रिकवरी फ्रेज़ का बैकअप लें और इसे कहीं सुरक्षित रखें। अगर आप इसे खो देते हैं, तो आप अपने MetaMask Money फंड का एक्सेस खो देंगे।",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "MetaMask Money किस सीक्रेट रिकवरी फ्रेज़ से जुड़ा है?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."

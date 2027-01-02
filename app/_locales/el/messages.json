@@ -6109,10 +6109,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Τι είναι ένας Money Account στο MetaMask;"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "Το MetaMask Money συνδέεται με την κύρια Μυστική Φράση Ανάκτησής σας. Είναι η πρώτη φράση στο πορτοφόλι σας: αυτή που δημιουργήσατε κατά τη ρύθμιση του MetaMask ή η πρώτη που εισαγάγατε. Η προσθήκη χρημάτων από λογαριασμό που συνδέεται με διαφορετική Μυστική Φράση Ανάκτησης δεν αλλάζει αυτό. Δημιουργήστε αντίγραφο ασφαλείας της κύριας Μυστικής Φράσης Ανάκτησής σας και φυλάξτε το σε ασφαλές μέρος. Αν τη χάσετε, δεν θα έχετε πρόσβαση στα χρήματά σας στο MetaMask Money.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "Με ποια Μυστική Φράση Ανάκτησης συνδέεται το MetaMask Money;",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."

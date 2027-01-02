@@ -6109,10 +6109,6 @@
   "moneyHowItWorksFaqMoneyAccountQuestion": {
     "message": "Ano ang MetaMask Money account?"
   },
-  "moneyHowItWorksFaqPrimarySrpAnswer": {
-    "message": "Naka-link ang MetaMask Money sa iyong pangunahing Lihim na Parirala sa Pagbawi (Secret Recovery Phrase). Ito ang unang recovery phrase sa iyong wallet: ang ginawa mo noong unang i-set up ang MetaMask o ang unang recovery phrase na in-import mo. Hindi ito magbabago kahit magdagdag ka ng pondo mula sa isang account na gumagamit ng ibang Lihim na Parirala sa Pagbawi (Secret Recovery Phrase). Gumawa ng backup ng iyong pangunahing Secret Recovery Phrase at itago ito sa isang ligtas na lugar. Kapag nawala mo ito, mawawalan ka rin ng access sa iyong mga pondo sa MetaMask Money.",
-    "description": "Answer explaining that MetaMask Money is tied to the primary Secret Recovery Phrase and advising the user to back it up."
-  },
   "moneyHowItWorksFaqPrimarySrpQuestion": {
     "message": "Sa aling Lihim na Parirala sa Pagbawi (Secret Recovery Phrase) nakatali ang MetaMask Money?",
     "description": "Question about which Secret Recovery Phrase the MetaMask Money account is tied to."
